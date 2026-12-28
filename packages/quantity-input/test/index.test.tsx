@@ -113,6 +113,27 @@ describe('QuantityInput', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  test('Form 未设 initialValue 时提交默认数量', async () => {
+    const user = userEvent.setup();
+    const onFinish = vi.fn();
+    render(
+      <Wrapper>
+        <Form onFinish={onFinish}>
+          <Form.Item name="count" label="数量">
+            <QuantityInput max={5} />
+          </Form.Item>
+          <Button htmlType="submit">提交</Button>
+        </Form>
+      </Wrapper>,
+    );
+
+    expect(screen.getByRole('spinbutton')).toHaveValue('1');
+    await user.click(screen.getByRole('button', { name: /提\s*交/ }));
+    await waitFor(() => {
+      expect(onFinish).toHaveBeenCalledWith({ count: 1 });
+    });
+  });
+
   test('可放进 Form.Item 并提交', async () => {
     const user = userEvent.setup();
     const onFinish = vi.fn();

@@ -53,11 +53,17 @@ export const QuantityInput: FC<OwnProps> = (props) => {
   const size = props.size ?? (isMobile ? 'large' : 'middle');
   const tokenStyle = useMemo(() => createQuantityInputTokenStyle(token), [token]);
 
-  const [innerValue, setInnerValue] = useState<QuantityInputValue>(
-    () => readNumber(props.defaultValue) ?? min,
-  );
+  const [innerValue, setInnerValue] = useState<QuantityInputValue>(() => {
+    if (props.defaultValue === null && (props.allowEmpty ?? false)) {
+      return null;
+    }
+    return readNumber(props.defaultValue) ?? min;
+  });
   const [inputKey, setInputKey] = useState(0);
-  const mergedValue = props.value !== undefined ? readNumber(props.value) : innerValue;
+  const controlled = 'value' in props;
+  const mergedValue = controlled
+    ? (readNumber(props.value) ?? (allowEmpty ? null : (innerValue ?? min)))
+    : innerValue;
   const lastValidRef = useRef<number>(mergedValue ?? min);
   const restoringRef = useRef(false);
 
@@ -71,8 +77,17 @@ export const QuantityInput: FC<OwnProps> = (props) => {
     }
   }, [mergedValue]);
 
+  useEffect(() => {
+    // Form.Item 未设 initialValue 时 value 为 undefined，把展示中的默认数量写回表单。
+    if (controlled && props.value == null && !allowEmpty) {
+      props.onChange?.(innerValue ?? min);
+    }
+    // 只在挂载时同步一次默认展示值。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function commit(next: QuantityInputValue) {
-    if (props.value === undefined) {
+    if (!controlled) {
       setInnerValue(next);
     }
     if (next !== mergedValue) {
@@ -186,7 +201,14 @@ export const QuantityInput: FC<OwnProps> = (props) => {
           }
         }}
         onBlur={(event) => {
-          restoreIfEmpty();
+          const raw = event.target.value.trim();
+          const parsed = Number(raw);
+          if (raw !== '' && Number.isFinite(parsed)) {
+            commitSnapped(parsed);
+            setInputKey((value) => value + 1);
+          } else {
+            restoreIfEmpty();
+          }
           props.onBlur?.(event);
         }}
         onFocus={props.onFocus}
