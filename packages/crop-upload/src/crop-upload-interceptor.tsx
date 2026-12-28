@@ -68,6 +68,8 @@ export const CropUploadInterceptor: FC<CropUploadInterceptorProps> = (props) => 
   const areaRef = useRef<Area | null>(null);
   const queueRef = useRef<File[]>([]);
   const busyRef = useRef(false);
+  const confirmingRef = useRef(false);
+  const confirmSessionRef = useRef(0);
   const enqueueChainRef = useRef(Promise.resolve());
 
   const [open, setOpen] = useState(false);
@@ -148,10 +150,17 @@ export const CropUploadInterceptor: FC<CropUploadInterceptorProps> = (props) => 
   };
 
   const handleCancel = () => {
+    if (confirmingRef.current) {
+      return;
+    }
+    confirmSessionRef.current += 1;
     startNext();
   };
 
   const handleOk = async () => {
+    if (confirmingRef.current) {
+      return;
+    }
     const source = sourceRef.current;
     const cropArea = areaRef.current;
     const src = imageSrcRef.current;
@@ -160,6 +169,8 @@ export const CropUploadInterceptor: FC<CropUploadInterceptorProps> = (props) => 
       return;
     }
 
+    const session = confirmSessionRef.current;
+    confirmingRef.current = true;
     setConfirming(true);
     try {
       let cropped: File;
@@ -188,8 +199,12 @@ export const CropUploadInterceptor: FC<CropUploadInterceptorProps> = (props) => 
         return;
       }
 
+      if (session !== confirmSessionRef.current) {
+        return;
+      }
       startNext();
     } finally {
+      confirmingRef.current = false;
       setConfirming(false);
     }
   };

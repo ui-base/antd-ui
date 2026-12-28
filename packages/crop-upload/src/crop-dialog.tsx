@@ -143,9 +143,13 @@ export const CropDialog: FC<CropDialogProps> = (props) => {
         cancelText={props.cancelText}
         maxHeight="90dvh"
         maskClosable={false}
-        onClose={props.onCancel}
+        okDisabled={!props.areaReady || props.confirming}
+        onClose={() => {
+          if (!props.confirming) props.onCancel();
+        }}
         onOk={() => {
-          if (!props.confirming) props.onOk();
+          if (!props.areaReady || props.confirming) return;
+          props.onOk();
         }}
       >
         <CropDialogBody {...props} />
@@ -162,10 +166,16 @@ export const CropDialog: FC<CropDialogProps> = (props) => {
       okText={props.okText}
       cancelText={props.cancelText}
       okButtonProps={{ disabled: !props.areaReady }}
+      cancelButtonProps={{ disabled: props.confirming }}
       mask={{ closable: false }}
       destroyOnHidden
-      onCancel={props.onCancel}
-      onOk={props.onOk}
+      onCancel={() => {
+        if (!props.confirming) props.onCancel();
+      }}
+      onOk={() => {
+        if (!props.areaReady || props.confirming) return;
+        props.onOk();
+      }}
     >
       <CropDialogBody {...props} />
     </Modal>

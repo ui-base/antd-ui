@@ -34,6 +34,7 @@ export const CropUploadControl: FC<OwnProps> = (props) => {
   const valuesRef = useRef(values);
   valuesRef.current = values;
   const localUrlsRef = useRef(new Set<string>());
+  const mountedRef = useRef(true);
   const [uploading, setUploading] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewCurrent, setPreviewCurrent] = useState(0);
@@ -54,7 +55,9 @@ export const CropUploadControl: FC<OwnProps> = (props) => {
   }, [previewCurrent, previewOpen, values.length]);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       for (const url of localUrlsRef.current) URL.revokeObjectURL(url);
     };
   }, []);
@@ -63,7 +66,9 @@ export const CropUploadControl: FC<OwnProps> = (props) => {
     for (const url of localUrlsRef.current) {
       if (!next.includes(url)) URL.revokeObjectURL(url);
     }
-    localUrlsRef.current = new Set(next.filter(isBlobUrl));
+    localUrlsRef.current = new Set(
+      [...localUrlsRef.current].filter((url) => next.includes(url)),
+    );
     valuesRef.current = next;
     const nextValue = fromValues(next, maxCount);
     setInnerValue(nextValue);
@@ -78,12 +83,20 @@ export const CropUploadControl: FC<OwnProps> = (props) => {
 
     setUploading(true);
     try {
+      const createdLocally = !props.upload;
       const nextUrl = props.upload ? await props.upload(file) : URL.createObjectURL(file);
+      if (!mountedRef.current) {
+        if (createdLocally && isBlobUrl(nextUrl)) URL.revokeObjectURL(nextUrl);
+        return;
+      }
+      if (createdLocally && isBlobUrl(nextUrl)) {
+        localUrlsRef.current.add(nextUrl);
+      }
       const next =
         maxCount === 1 ? [nextUrl] : [...valuesRef.current, nextUrl].slice(0, maxCount);
       commitValues(next);
     } finally {
-      setUploading(false);
+      if (mountedRef.current) setUploading(false);
     }
     return;
   };
