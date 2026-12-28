@@ -1,4 +1,5 @@
 import { useTranslate } from '@antd-ui/config-provider';
+import { DeleteOutlined } from '@ant-design/icons';
 import { theme } from 'antd';
 import { useEffect, useMemo } from 'react';
 import type { FC, MouseEvent } from 'react';
@@ -9,7 +10,6 @@ import {
   ensureCropUploadFieldStyles,
 } from './field-styles.ts';
 import { canRemoveCount } from './count.ts';
-import { DeleteIcon } from './icons.tsx';
 import { i18n } from './i18n/index.ts';
 import type { CropShape, CropUploadPreset } from './types.ts';
 import { useCropUploadField } from './use-crop-upload-field.ts';
@@ -40,7 +40,7 @@ const PictureThumb: FC<{ index: number; shape?: CropShape }> = (props) => {
           aria-label={translate('remove')}
           onClick={handleRemove}
         >
-          <DeleteIcon />
+          <DeleteOutlined aria-hidden />
         </button>
       ) : null}
     </span>

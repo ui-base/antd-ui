@@ -11,10 +11,10 @@
 ## 1. 安装
 
 ```bash
-pnpm add @antd-ui/crop-upload @antd-ui/config-provider antd react react-dom
+pnpm add @antd-ui/crop-upload @antd-ui/config-provider @ant-design/icons antd react react-dom
 ```
 
-对等依赖：`@antd-ui/config-provider`、`antd`、`react`、`react-dom`。
+对等依赖：`@antd-ui/config-provider`、`@ant-design/icons`、`antd`、`react`、`react-dom`。
 
 建议放在 antd `App` 与 `@antd-ui/config-provider` 内使用。
 

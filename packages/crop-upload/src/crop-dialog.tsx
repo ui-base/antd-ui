@@ -1,10 +1,10 @@
 import { AdaptiveSelectOverlay } from '@antd-ui/adaptive-select-overlay';
 import { useIsMobile, useTranslate } from '@antd-ui/config-provider';
+import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import { Modal, Slider, theme } from 'antd';
 import { useEffect, useMemo } from 'react';
 import type { CSSProperties, FC, ReactNode } from 'react';
 import Cropper, { type Area } from 'react-easy-crop';
-import { PlusIcon } from './icons.tsx';
 import { i18n } from './i18n/index.ts';
 import { createCropUploadTokenStyle, ensureCropUploadStyles } from './styles.ts';
 import type { CropShape } from './types.ts';
@@ -102,7 +102,7 @@ const CropDialogBody: FC<CropDialogProps> = (props) => {
             disabled={props.zoom - ZOOM_STEP < props.minZoom}
             onClick={() => props.onZoomChange(+(props.zoom - ZOOM_STEP).toFixed(1))}
           >
-            <span className="antd-ui-crop-upload-zoom-minus" />
+            <MinusOutlined aria-hidden />
           </button>
           <Slider
             className="antd-ui-crop-upload-slider"
@@ -120,7 +120,7 @@ const CropDialogBody: FC<CropDialogProps> = (props) => {
             disabled={props.zoom + ZOOM_STEP > props.maxZoom}
             onClick={() => props.onZoomChange(+(props.zoom + ZOOM_STEP).toFixed(1))}
           >
-            <PlusIcon />
+            <PlusOutlined aria-hidden />
           </button>
         </div>
       ) : null}

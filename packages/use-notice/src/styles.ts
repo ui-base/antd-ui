@@ -150,6 +150,7 @@ const css = `
 
 .antd-ui-notice-toast-icon {
   flex-shrink: 0;
+  font-size: 28px;
 }
 
 .antd-ui-notice-toast-icon-info {

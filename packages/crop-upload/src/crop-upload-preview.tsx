@@ -1,4 +1,5 @@
 import { useTranslate } from '@antd-ui/config-provider';
+import { EyeOutlined, PlusOutlined } from '@ant-design/icons';
 import { theme } from 'antd';
 import { useEffect, useMemo } from 'react';
 import type { CSSProperties, FC, KeyboardEvent } from 'react';
@@ -7,7 +8,6 @@ import {
   ensureCropUploadFieldStyles,
 } from './field-styles.ts';
 import { CropUploadMobileRemove } from './crop-upload-mobile-remove.tsx';
-import { EyeIcon, PlusIcon } from './icons.tsx';
 import { i18n } from './i18n/index.ts';
 import { resolvePreviewSize } from './preview-size.ts';
 import type { CropUploadPreviewProps } from './types.ts';
@@ -57,10 +57,10 @@ function PreviewItem(props: {
       onClick={props.clickable ? props.onPreview : undefined}
       onKeyDown={handleKeyDown}
     >
-      {props.url ? <img src={props.url} alt="image" /> : <PlusIcon />}
+      {props.url ? <img src={props.url} alt="image" /> : <PlusOutlined aria-hidden />}
       {props.url && props.clickable ? (
         <span className="antd-ui-crop-upload-field-preview-mask" aria-hidden>
-          <EyeIcon />
+          <EyeOutlined aria-hidden />
         </span>
       ) : null}
     </span>

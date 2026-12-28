@@ -1,4 +1,10 @@
 import type { NoticeStyleConfig } from '@antd-ui/config-provider';
+import {
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  ExclamationCircleOutlined,
+  InfoCircleOutlined,
+} from '@ant-design/icons';
 import { createRoot, type Root } from 'react-dom/client';
 import type { CSSProperties, FC, ReactNode } from 'react';
 import { pickSemanticClass, pickSemanticStyle } from './semantic.ts';
@@ -21,81 +27,17 @@ const ToastIcon: FC<ToastIconProps> = (props) => {
     .filter(Boolean)
     .join(' ');
   if (props.type === 'success') {
-    return (
-      <svg
-        className={className}
-        style={props.style}
-        width="28"
-        height="28"
-        viewBox="0 0 24 24"
-        fill="none"
-      >
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
-        <path
-          d="M8 12.5 10.8 15 16 9.5"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
+    return <CheckCircleOutlined aria-hidden className={className} style={props.style} />;
   }
   if (props.type === 'warning') {
     return (
-      <svg
-        className={className}
-        style={props.style}
-        width="28"
-        height="28"
-        viewBox="0 0 24 24"
-        fill="none"
-      >
-        <path
-          d="M12 4.5 21 19.5H3L12 4.5Z"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        <path d="M12 10v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="12" cy="16.5" r="1" fill="currentColor" />
-      </svg>
+      <ExclamationCircleOutlined aria-hidden className={className} style={props.style} />
     );
   }
   if (props.type === 'error') {
-    return (
-      <svg
-        className={className}
-        style={props.style}
-        width="28"
-        height="28"
-        viewBox="0 0 24 24"
-        fill="none"
-      >
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
-        <path
-          d="M9 9l6 6M15 9l-6 6"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
+    return <CloseCircleOutlined aria-hidden className={className} style={props.style} />;
   }
-  return (
-    <svg
-      className={className}
-      style={props.style}
-      width="28"
-      height="28"
-      viewBox="0 0 24 24"
-      fill="none"
-    >
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
-      <path d="M12 11v5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="12" cy="8" r="1" fill="currentColor" />
-    </svg>
-  );
+  return <InfoCircleOutlined aria-hidden className={className} style={props.style} />;
 };
 
 type MobileToastContentProps = {

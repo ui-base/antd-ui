@@ -166,6 +166,9 @@ importers:
 
   .:
     devDependencies:
+      '@ant-design/icons':
+        specifier: ^6.3.4
+        version: 6.3.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@changesets/changelog-github':
         specifier: ^0.5.1
         version: 0.5.2
@@ -286,6 +289,9 @@ importers:
         specifier: workspace:^
         version: link:../config-provider
     devDependencies:
+      '@ant-design/icons':
+        specifier: ^6.3.4
+        version: 6.3.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       antd:
         specifier: ^6.7.5
         version: 6.7.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -348,6 +354,9 @@ importers:
         specifier: ^6.3.0
         version: 6.3.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
+      '@ant-design/icons':
+        specifier: ^6.3.4
+        version: 6.3.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@antd-ui/config-provider':
         specifier: workspace:^
         version: link:../config-provider
@@ -370,6 +379,31 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1(react@19.3.1)
     devDependencies:
+      '@ant-design/icons':
+        specifier: ^6.3.4
+        version: 6.3.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@antd-ui/config-provider':
+        specifier: workspace:^
+        version: link:../config-provider
+      antd:
+        specifier: ^6.7.5
+        version: 6.7.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+
+  packages/quantity-input:
+    dependencies:
+      '@i18nx/react':
+        specifier: ^0.3.1
+        version: 0.3.1(react@19.3.1)
+    devDependencies:
+      '@ant-design/icons':
+        specifier: ^6.3.4
+        version: 6.3.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@antd-ui/config-provider':
         specifier: workspace:^
         version: link:../config-provider
@@ -423,6 +457,9 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1(react@19.3.1)
     devDependencies:
+      '@ant-design/icons':
+        specifier: ^6.3.4
+        version: 6.3.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       antd:
         specifier: ^6.7.5
         version: 6.7.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -435,6 +472,9 @@ importers:
 
   playground:
     dependencies:
+      '@ant-design/icons':
+        specifier: ^6.3.4
+        version: 6.3.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@antd-ui/adaptive-date-picker':
         specifier: workspace:*
         version: link:../packages/adaptive-date-picker
@@ -459,6 +499,9 @@ importers:
       '@antd-ui/crop-upload-form-item':
         specifier: workspace:*
         version: link:../packages/crop-upload-form-item
+      '@antd-ui/quantity-input':
+        specifier: workspace:*
+        version: link:../packages/quantity-input
       '@antd-ui/tiptap':
         specifier: workspace:*
         version: link:../packages/tiptap

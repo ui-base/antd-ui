@@ -2,4 +2,4 @@
 '@antd-ui/adaptive-select': minor
 ---
 
-新增响应式选择器。PC 端保持 antd 下拉；H5 端改为底部抽屉和选项列表，选中项右侧显示打勾。搜索过滤列表选项。选项行高按触控加大，列表最高 50dvh。H5 确认层复用 AdaptiveSelectOverlay，最高 70dvh 且包含标题栏。支持 SSR。
+新增响应式选择器。PC 端保持 antd 下拉；H5 端改为底部抽屉和选项列表，选中项右侧显示打勾。打勾图标使用 `@ant-design/icons`，并作为对等依赖。搜索过滤列表选项。选项行高按触控加大，列表最高 50dvh。H5 确认层复用 AdaptiveSelectOverlay，最高 70dvh 且包含标题栏。支持 SSR。

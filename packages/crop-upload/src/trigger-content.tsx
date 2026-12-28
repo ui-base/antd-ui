@@ -1,8 +1,14 @@
 import { useTranslate } from '@antd-ui/config-provider';
+import {
+  CameraOutlined,
+  InboxOutlined,
+  LoadingOutlined,
+  PlusOutlined,
+  UploadOutlined,
+} from '@ant-design/icons';
 import { Button, ConfigProvider } from 'antd';
 import { useContext } from 'react';
 import type { FC } from 'react';
-import { CameraIcon, InboxIcon, LoadingIcon, PlusIcon, UploadIcon } from './icons.tsx';
 import { i18n } from './i18n/index.ts';
 import type { CropUploadTriggerVariant } from './types.ts';
 import { useCropUploadField } from './use-crop-upload-field.ts';
@@ -22,7 +28,11 @@ export const CropUploadTriggerContent: FC<{
     return (
       <>
         <p className={`${uploadPrefix}-drag-icon`}>
-          {loading ? <LoadingIcon className="antd-ui-crop-upload-spin" /> : <InboxIcon />}
+          {loading ? (
+            <LoadingOutlined aria-hidden className="antd-ui-crop-upload-spin" />
+          ) : (
+            <InboxOutlined aria-hidden />
+          )}
         </p>
         <p className={`${uploadPrefix}-text`}>{translate('dragTitle')}</p>
         <p className={`${uploadPrefix}-hint`}>{translate('dragHint')}</p>
@@ -35,21 +45,21 @@ export const CropUploadTriggerContent: FC<{
       <Button
         disabled={props.disabled}
         loading={loading}
-        icon={loading ? undefined : <UploadIcon />}
+        icon={loading ? undefined : <UploadOutlined aria-hidden />}
       >
         {translate('select')}
       </Button>
     );
   }
 
-  const Icon = props.variant === 'circle' ? CameraIcon : PlusIcon;
+  const Icon = props.variant === 'circle' ? CameraOutlined : PlusOutlined;
 
   return (
     <span className="antd-ui-crop-upload-card-trigger">
       {loading ? (
-        <LoadingIcon className="antd-ui-crop-upload-spin" />
+        <LoadingOutlined aria-hidden className="antd-ui-crop-upload-spin" />
       ) : (
-        <Icon className="antd-ui-crop-upload-card-trigger-icon" />
+        <Icon aria-hidden className="antd-ui-crop-upload-card-trigger-icon" />
       )}
       <span className="antd-ui-crop-upload-card-trigger-text">{translate('upload')}</span>
     </span>

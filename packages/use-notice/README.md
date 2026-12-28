@@ -9,10 +9,10 @@
 ## 1. 安装
 
 ```bash
-pnpm add @antd-ui/use-notice @antd-ui/config-provider antd react react-dom
+pnpm add @antd-ui/use-notice @antd-ui/config-provider @ant-design/icons antd react react-dom
 ```
 
-对等依赖：`antd`、`react`、`react-dom`。
+对等依赖：`@ant-design/icons`、`antd`、`react`、`react-dom`。
 
 `useNotice` 需要放在 antd 的 `App` 组件内使用。建议同时包裹 `@antd-ui/config-provider`，以便全局共享 `isMobile` 与 `language`。
 

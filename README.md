@@ -36,4 +36,5 @@ pnpm release    # 发布到 npm
 | [`adaptive-tooltip`](./packages/adaptive-tooltip)               | 响应式 Tooltip    |
 | [`crop-upload`](./packages/crop-upload)                         | 裁剪上传          |
 | [`crop-upload-form-item`](./packages/crop-upload-form-item)     | 裁剪上传表单项    |
+| [`quantity-input`](./packages/quantity-input)                   | 电商数量输入      |
 | [`tiptap`](./packages/tiptap)                                   | 富文本编辑器      |

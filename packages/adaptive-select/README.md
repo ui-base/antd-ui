@@ -9,10 +9,10 @@
 ## 1. 安装
 
 ```bash
-pnpm add @antd-ui/adaptive-select @antd-ui/config-provider antd react react-dom
+pnpm add @antd-ui/adaptive-select @antd-ui/config-provider @ant-design/icons antd react react-dom
 ```
 
-对等依赖：`antd`、`react`、`react-dom`。
+对等依赖：`@ant-design/icons`、`antd`、`react`、`react-dom`。
 
 ---
 

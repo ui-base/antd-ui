@@ -17,8 +17,10 @@
     "@antd-ui/touch-feedback": "workspace:*",
     "@antd-ui/crop-upload": "workspace:*",
     "@antd-ui/crop-upload-form-item": "workspace:*",
+    "@antd-ui/quantity-input": "workspace:*",
     "@antd-ui/tiptap": "workspace:*",
     "@antd-ui/use-notice": "workspace:*",
+    "@ant-design/icons": "^6.3.4",
     "antd": "^6.7.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

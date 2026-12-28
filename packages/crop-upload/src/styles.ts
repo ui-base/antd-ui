@@ -72,14 +72,6 @@ export function ensureCropUploadStyles(): void {
   cursor: default;
 }
 
-.antd-ui-crop-upload-zoom-minus {
-  display: block;
-  width: 12px;
-  height: 2px;
-  background: currentColor;
-  border-radius: 1px;
-}
-
 .antd-ui-crop-upload-slider {
   flex: 1;
   margin: 0;

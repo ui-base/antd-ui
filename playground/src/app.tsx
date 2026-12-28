@@ -26,6 +26,7 @@ import { useEffect, useState } from 'react';
 import { AdaptiveModalDemo } from './adaptive-modal-demo.tsx';
 import { CropUploadDemo } from './crop-upload-demo.tsx';
 import { loadAntdLocale } from './load-antd-locale.ts';
+import { QuantityInputDemo } from './quantity-input-demo.tsx';
 
 type Locale = NonNullable<ConfigProviderProps['locale']>;
 
@@ -47,6 +48,7 @@ const packages = [
   '@antd-ui/adaptive-tooltip',
   '@antd-ui/crop-upload',
   '@antd-ui/crop-upload-form-item',
+  '@antd-ui/quantity-input',
   '@antd-ui/tiptap',
 ] as const;
 
@@ -194,6 +196,7 @@ export function App() {
                 </AdaptiveTooltip>
                 <AdaptiveModalDemo />
                 <CropUploadDemo />
+                <QuantityInputDemo />
                 <TiptapEditor />
               </Space>
             </Layout>
