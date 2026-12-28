@@ -1,7 +1,7 @@
 import { I18n } from '@i18nx/react';
-import { Children, cloneElement, isValidElement, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { FC, ReactNode } from 'react';
-import { ConfigContext } from './context.ts';
+import { ConfigContext, PackVersionContext } from './context.ts';
 import { ensureI18nLanguage } from './i18n/create-i18n.ts';
 import type { OwnProps } from './types.ts';
 import { useDetectLanguage } from './use-detect-language.ts';
@@ -23,25 +23,28 @@ const I18nBridge: FC<I18nBridgeProps> = (props) => {
 
   useIsomorphicLayoutEffect(() => {
     let cancelled = false;
-    void ensureI18nLanguage(props.language).then(() => {
-      if (!cancelled) {
-        setPackVersion((value) => value + 1);
-      }
-    });
+    void ensureI18nLanguage(props.language)
+      .then(() => {
+        if (!cancelled) {
+          setPackVersion((value) => value + 1);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPackVersion((value) => value + 1);
+        }
+      });
     return () => {
       cancelled = true;
     };
   }, [props.language]);
 
-  // 语言包异步就绪后，需要让只订阅 I18n.Context 的子树重新取词。
-  void packVersion;
-
   return (
-    <I18n.Context.Provider value={props.language}>
-      {Children.map(props.children, (child) =>
-        isValidElement(child) ? cloneElement(child) : child,
-      )}
-    </I18n.Context.Provider>
+    <PackVersionContext.Provider value={packVersion}>
+      <I18n.Context.Provider value={props.language}>
+        {props.children}
+      </I18n.Context.Provider>
+    </PackVersionContext.Provider>
   );
 };
 

@@ -7,7 +7,8 @@ export {
   resolveI18nLanguage,
   resolveI18nLocaleFile,
 } from './i18n/languages.ts';
-export { I18n, useTranslate } from '@i18nx/react';
+export { I18n } from '@i18nx/react';
+export { useTranslate } from './use-translate.ts';
 export type { ConfigContextValue, OwnProps } from './types.ts';
 export type { I18nMessageTree, PackageI18n } from './i18n/create-i18n.ts';
 export type { I18nLanguage } from './i18n/languages.ts';
