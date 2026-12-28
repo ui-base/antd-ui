@@ -8,6 +8,7 @@
 - 对 `antd`、`react`、`react-dom` 使用 **peerDependencies**，不要打进产物
 - 包之间互相依赖时使用 `workspace:^`
 - 组件需同时考虑桌面与移动端交互，不要做成仅 PC 可用的封装
+- 组件和钩子需要支持 SSR：模块顶层和渲染阶段不要直接访问 `window` / `document`，浏览器 API 放到 effect 或事件里，并做好 `typeof window === 'undefined'` 防护
 - 样式优先消费 antd token；允许用户通过 ConfigProvider、组件 props 或单次调用覆盖 `className` / `classNames` / `styles`
 - 不要再做一个聚合全部组件的 `@antd-ui/antd-ui` 总包
 

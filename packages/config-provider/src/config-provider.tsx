@@ -1,11 +1,12 @@
 import { I18n } from '@i18nx/react';
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { Children, cloneElement, isValidElement, useMemo, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 import { ConfigContext } from './context.ts';
 import { ensureI18nLanguage } from './i18n/create-i18n.ts';
 import type { OwnProps } from './types.ts';
 import { useDetectLanguage } from './use-detect-language.ts';
 import { useDetectMobile } from './use-detect-mobile.ts';
+import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect.ts';
 
 type I18nBridgeProps = {
   language: string;
@@ -15,15 +16,16 @@ type I18nBridgeProps = {
 /**
  * 先加载各包语言资源，再写入 `@i18nx/react` 的语言上下文，
  * 供 `useTranslate` / `I18n.Translate` 订阅。
+ * 同步语言在 SSR 阶段即可读到对应文案；异步语言加载完成后再刷新一次。
  */
 const I18nBridge: FC<I18nBridgeProps> = (props) => {
-  const [language, setLanguage] = useState<string>();
+  const [packVersion, setPackVersion] = useState(0);
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     let cancelled = false;
     void ensureI18nLanguage(props.language).then(() => {
       if (!cancelled) {
-        setLanguage(props.language);
+        setPackVersion((value) => value + 1);
       }
     });
     return () => {
@@ -31,7 +33,16 @@ const I18nBridge: FC<I18nBridgeProps> = (props) => {
     };
   }, [props.language]);
 
-  return <I18n.Context.Provider value={language}>{props.children}</I18n.Context.Provider>;
+  // 语言包异步就绪后，需要让只订阅 I18n.Context 的子树重新取词。
+  void packVersion;
+
+  return (
+    <I18n.Context.Provider value={props.language}>
+      {Children.map(props.children, (child) =>
+        isValidElement(child) ? cloneElement(child) : child,
+      )}
+    </I18n.Context.Provider>
+  );
 };
 
 /**

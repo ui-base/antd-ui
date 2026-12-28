@@ -142,6 +142,10 @@ export function showMobileToast(
   duration = 2,
   options?: ShowMobileToastOptions,
 ): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
   ensureNoticeStyles();
 
   let el = document.getElementById('antd-ui-notice-mobile-toast');

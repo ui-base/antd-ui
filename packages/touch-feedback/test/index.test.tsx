@@ -1,0 +1,254 @@
+import { ConfigProvider } from '@antd-ui/config-provider';
+import {
+  Alert,
+  Anchor,
+  Breadcrumb,
+  Button,
+  Calendar,
+  Card,
+  Cascader,
+  Checkbox,
+  Collapse,
+  ColorPicker,
+  ConfigProvider as AntdConfigProvider,
+  DatePicker,
+  Drawer,
+  Dropdown,
+  FloatButton,
+  Input,
+  InputNumber,
+  Mentions,
+  Menu,
+  Modal,
+  Pagination,
+  Popconfirm,
+  Popover,
+  Radio,
+  Rate,
+  Segmented,
+  Select,
+  Slider,
+  Splitter,
+  Steps,
+  Switch,
+  Table,
+  Tabs,
+  Tag,
+  TimePicker,
+  Tooltip,
+  Transfer,
+  Tree,
+  TreeSelect,
+  Typography,
+  Upload,
+} from 'antd';
+import { render, screen, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, describe, expect, test } from 'vitest';
+import {
+  HOVER_GUARD,
+  rewriteHoverCssObject,
+  rewriteHoverSelector,
+  TOUCH_CLASS,
+  TOUCH_SELECTOR,
+} from '../src/hover.ts';
+import { TouchFeedback } from '../src/index.ts';
+
+function Wrapper(props: { children: ReactNode; isMobile?: boolean }) {
+  return (
+    <AntdConfigProvider>
+      <ConfigProvider isMobile={props.isMobile}>
+        <TouchFeedback>{props.children}</TouchFeedback>
+      </ConfigProvider>
+    </AntdConfigProvider>
+  );
+}
+
+function readStyleText(): string {
+  return [...document.querySelectorAll('style')]
+    .map((style) => style.textContent ?? '')
+    .join('\n');
+}
+
+function hoverSelectorParts(css: string): string[] {
+  return (css.match(/[^{}]+\{/g) ?? [])
+    .map((rule) => rule.slice(0, -1).trim())
+    .flatMap((selector) => selector.split(',').map((part) => part.trim()))
+    .filter((part) => part.includes(':hover'));
+}
+
+afterEach(() => {
+  document.documentElement.classList.remove(TOUCH_CLASS);
+});
+
+describe('rewriteHoverSelector', () => {
+  test('hover 选择器只在非触屏模式生效，触屏下改到按下态', () => {
+    expect(rewriteHoverSelector('.ant-btn:hover')).toBe(
+      `${HOVER_GUARD} .ant-btn:hover, ${TOUCH_SELECTOR} .ant-btn:active`,
+    );
+    expect(rewriteHoverSelector('&:hover')).toBe(
+      `${HOVER_GUARD} &:hover, ${TOUCH_SELECTOR} &:active`,
+    );
+    expect(rewriteHoverSelector('.a:hover, :is(.b, .c):hover')).toBe(
+      `${HOVER_GUARD} .a:hover, ${TOUCH_SELECTOR} .a:active, ${HOVER_GUARD} :is(.b, .c):hover, ${TOUCH_SELECTOR} :is(.b, .c):active`,
+    );
+    expect(rewriteHoverSelector('.ant-btn')).toBe('.ant-btn');
+  });
+
+  test('改写 cssinjs 嵌套 hover 选择器', () => {
+    expect(
+      rewriteHoverCssObject({ '&:hover': { color: 'red' }, 'color': 'blue' }),
+    ).toEqual({
+      [`${HOVER_GUARD} &:hover, ${TOUCH_SELECTOR} &:active`]: { color: 'red' },
+      color: 'blue',
+    });
+    expect(
+      rewriteHoverCssObject({
+        '.ant-segmented-item-disabled, .ant-segmented-item-disabled:hover, .ant-segmented-item-disabled:focus':
+          { color: 'gray' },
+      }),
+    ).toEqual({
+      [`.ant-segmented-item-disabled, ${HOVER_GUARD} & .ant-segmented-item-disabled:hover, ${TOUCH_SELECTOR} & .ant-segmented-item-disabled:active, .ant-segmented-item-disabled:focus`]:
+        { color: 'gray' },
+    });
+  });
+});
+
+describe('TouchFeedback', () => {
+  test('移动端挂上触屏 class，并注入反馈样式', async () => {
+    render(
+      <Wrapper isMobile>
+        <Button>保存</Button>
+      </Wrapper>,
+    );
+
+    await waitFor(() => {
+      expect(document.documentElement.classList.contains(TOUCH_CLASS)).toBe(true);
+    });
+    expect(
+      document.getElementById('antd-ui-touch-feedback-style')?.textContent,
+    ).toContain('.ant-btn::after');
+    expect(screen.getByRole('button', { name: /保\s*存/ })).toBeInTheDocument();
+  });
+
+  test('桌面端不挂触屏 class', async () => {
+    render(
+      <Wrapper isMobile={false}>
+        <Button>保存</Button>
+      </Wrapper>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /保\s*存/ })).toBeInTheDocument();
+    });
+    expect(document.documentElement.classList.contains(TOUCH_CLASS)).toBe(false);
+  });
+
+  test('antd 组件的 hover 规则在写入前被改写', () => {
+    render(
+      <Wrapper isMobile={false}>
+        <Button>保存</Button>
+        <Switch />
+        <Segmented
+          options={[
+            { label: '日', value: 'day' },
+            { label: '周', value: 'week', disabled: true },
+          ]}
+        />
+        <Select open options={[{ value: 'a', label: '选项' }]} />
+        <DatePicker open />
+        <TimePicker open />
+        <Checkbox>勾选</Checkbox>
+        <Radio>单选</Radio>
+        <Input />
+        <InputNumber />
+        <Mentions options={[{ value: 'a', label: '提及' }]} />
+        <Cascader open options={[{ value: 'a', label: '级联' }]} />
+        <TreeSelect open treeData={[{ title: '节点', value: '1' }]} />
+        <Tree treeData={[{ title: '节点', key: '1' }]} />
+        <Menu items={[{ key: '1', label: '菜单' }]} />
+        <Tabs items={[{ key: '1', label: '页签', children: '内容' }]} />
+        <Table
+          pagination={false}
+          dataSource={[{ key: '1', name: '行' }]}
+          columns={[{ title: '名称', dataIndex: 'name', sorter: true }]}
+        />
+        <Pagination total={50} />
+        <Dropdown open menu={{ items: [{ key: '1', label: '下拉' }] }}>
+          <Button>下拉</Button>
+        </Dropdown>
+        <Upload />
+        <Transfer
+          dataSource={[{ key: '1', title: '一项' }]}
+          render={(item) => item.title}
+        />
+        <Slider />
+        <Rate />
+        <Calendar fullscreen={false} />
+        <Card hoverable>卡片</Card>
+        <Collapse items={[{ key: '1', label: '折叠', children: '内容' }]} />
+        <Breadcrumb items={[{ title: '首页', href: '#' }]} />
+        <Anchor items={[{ key: '1', href: '#', title: '锚点' }]} />
+        <Steps items={[{ title: '步骤' }]} />
+        <Tag closable>标签</Tag>
+        <Alert title="提示" closable />
+        <Typography.Link href="#">链接</Typography.Link>
+        <Modal open title="弹窗">
+          内容
+        </Modal>
+        <Drawer open title="抽屉">
+          内容
+        </Drawer>
+        <Tooltip open title="提示">
+          <span>文字提示</span>
+        </Tooltip>
+        <Popover open content="气泡">
+          <span>气泡卡片</span>
+        </Popover>
+        <Popconfirm open title="确认">
+          <span>气泡确认</span>
+        </Popconfirm>
+        <FloatButton />
+        <ColorPicker open />
+        <Splitter>
+          <Splitter.Panel>左</Splitter.Panel>
+          <Splitter.Panel>右</Splitter.Panel>
+        </Splitter>
+      </Wrapper>,
+    );
+
+    const hoverParts = hoverSelectorParts(readStyleText());
+    expect(hoverParts.length).toBeGreaterThan(20);
+    expect(hoverParts.every((part) => part.startsWith(HOVER_GUARD))).toBe(true);
+
+    const joined = hoverParts.join('\n');
+    for (const token of [
+      'ant-btn',
+      'ant-switch',
+      'ant-segmented',
+      'ant-select',
+      'ant-picker',
+      'ant-checkbox',
+      'ant-menu',
+      'ant-tabs',
+      'ant-table',
+      'ant-pagination',
+      'ant-upload',
+      'ant-modal',
+    ]) {
+      expect(joined).toContain(token);
+    }
+
+    const checkboxHover = hoverParts.filter((part) => part.includes('ant-checkbox'));
+    expect(checkboxHover.length).toBeGreaterThan(0);
+    expect(
+      checkboxHover.every((part) => part.startsWith('html:not(.antd-ui-touch) ')),
+    ).toBe(true);
+    expect(readStyleText()).toContain('html.antd-ui-touch');
+    expect(readStyleText()).toMatch(/html\.antd-ui-touch [^{]*ant-picker-cell:active/);
+    expect(readStyleText()).not.toContain(':where(html');
+    expect(
+      document.getElementById('antd-ui-touch-feedback-style')?.textContent,
+    ).not.toContain(':where(');
+  });
+});

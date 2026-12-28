@@ -1,7 +1,7 @@
 import { useConfig, useTranslate } from '@antd-ui/config-provider';
 import type { NoticeStyleConfig } from '@antd-ui/config-provider';
 import { App, theme } from 'antd';
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { i18n } from './i18n/index.ts';
 import { resolveLocaleCode, resolveNoticeTexts } from './locale.ts';
@@ -125,7 +125,7 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
     ensureNoticeStyles();
   }, []);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     let cancelled = false;
     void i18n.changeLanguage(locale).then(() => {
       if (!cancelled) {

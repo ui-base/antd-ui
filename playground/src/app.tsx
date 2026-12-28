@@ -9,6 +9,7 @@ import {
 import { CropUpload } from '@antd-ui/crop-upload';
 import { CropUploadFormItem } from '@antd-ui/crop-upload-form-item';
 import { TiptapEditor } from '@antd-ui/tiptap';
+import { TouchFeedback } from '@antd-ui/touch-feedback';
 import { useNotice } from '@antd-ui/use-notice';
 import {
   App as AntdApp,
@@ -38,6 +39,7 @@ const languageOptions = I18N_LANGUAGES.map((code) => ({
 
 const packages = [
   '@antd-ui/config-provider',
+  '@antd-ui/touch-feedback',
   '@antd-ui/use-notice',
   '@antd-ui/adaptive-modal',
   '@antd-ui/adaptive-tooltip',
@@ -129,53 +131,55 @@ export function App() {
       }}
     >
       <ConfigProvider isMobile={isMobile}>
-        <AntdApp>
-          <Layout style={{ minHeight: '100vh', padding: 24 }}>
-            <Typography.Title level={3}>antd-ui playground</Typography.Title>
-            <Typography.Paragraph type="secondary">
-              基于 Ant Design 封装、可供 PC 和 H5 共享的组件与钩子。
-            </Typography.Paragraph>
-            <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-              <Space wrap>
-                <Typography.Text>端</Typography.Text>
-                <Segmented
-                  value={device}
-                  onChange={setDevice}
-                  options={[
-                    { value: 'auto', label: '自动' },
-                    { value: 'pc', label: 'PC' },
-                    { value: 'h5', label: 'H5' },
-                  ]}
-                />
-                <Typography.Text>语言</Typography.Text>
-                <Select
-                  showSearch
-                  optionFilterProp="label"
-                  value={language}
-                  style={{ width: 240 }}
-                  onChange={setLanguage}
-                  options={languageOptions}
-                />
-                <Typography.Text>暗色</Typography.Text>
-                <Switch checked={dark} onChange={setDark} />
+        <TouchFeedback>
+          <AntdApp>
+            <Layout style={{ minHeight: '100vh', padding: 24 }}>
+              <Typography.Title level={3}>antd-ui playground</Typography.Title>
+              <Typography.Paragraph type="secondary">
+                基于 Ant Design 封装、可供 PC 和 H5 共享的组件与钩子。
+              </Typography.Paragraph>
+              <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+                <Space wrap>
+                  <Typography.Text>端</Typography.Text>
+                  <Segmented
+                    value={device}
+                    onChange={setDevice}
+                    options={[
+                      { value: 'auto', label: '自动' },
+                      { value: 'pc', label: 'PC' },
+                      { value: 'h5', label: 'H5' },
+                    ]}
+                  />
+                  <Typography.Text>语言</Typography.Text>
+                  <Select
+                    showSearch
+                    optionFilterProp="label"
+                    value={language}
+                    style={{ width: 240 }}
+                    onChange={setLanguage}
+                    options={languageOptions}
+                  />
+                  <Typography.Text>暗色</Typography.Text>
+                  <Switch checked={dark} onChange={setDark} />
+                </Space>
+                <DatePicker />
+                <ul>
+                  {packages.map((name) => (
+                    <li key={name}>{name}</li>
+                  ))}
+                </ul>
+                <NoticeDemo />
+                <AdaptiveTooltip title="adaptive-tooltip">
+                  <Typography.Text>adaptive-tooltip 占位</Typography.Text>
+                </AdaptiveTooltip>
+                <AdaptiveModal open title="adaptive-modal" />
+                <CropUpload />
+                <CropUploadFormItem name="cover" label="封面" />
+                <TiptapEditor />
               </Space>
-              <DatePicker />
-              <ul>
-                {packages.map((name) => (
-                  <li key={name}>{name}</li>
-                ))}
-              </ul>
-              <NoticeDemo />
-              <AdaptiveTooltip title="adaptive-tooltip">
-                <Typography.Text>adaptive-tooltip 占位</Typography.Text>
-              </AdaptiveTooltip>
-              <AdaptiveModal open title="adaptive-modal" />
-              <CropUpload />
-              <CropUploadFormItem name="cover" label="封面" />
-              <TiptapEditor />
-            </Space>
-          </Layout>
-        </AntdApp>
+            </Layout>
+          </AntdApp>
+        </TouchFeedback>
       </ConfigProvider>
     </AntdConfigProvider>
   );

@@ -7,3 +7,5 @@
 端类型与语言读取 `@antd-ui/config-provider`。按钮文案以 `zh-CN` 为母本，中英同步提供，其余语言按需加载；可用 `texts` 或单次调用覆盖。
 
 外观默认跟随 antd token，可通过 ConfigProvider、`useNotice` 与单次调用覆盖 `className`、`classNames` 与 `styles`，语义节点对齐 antd。
+
+支持 SSR：Hook 可在服务端调用，命令式反馈在客户端触发。

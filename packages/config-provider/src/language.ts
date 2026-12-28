@@ -7,9 +7,12 @@ export function normalizeLanguage(input?: string): I18nLanguage {
   return resolveI18nLanguage(input ?? '') ?? fallbackLanguage;
 }
 
-/** 读取浏览器语言。 */
+/**
+ * 读取浏览器语言。
+ * Node 也有 `navigator`，SSR 时不能拿它当用户语言。
+ */
 export function readNavigatorLanguage(): string | undefined {
-  if (typeof navigator === 'undefined') {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
     return undefined;
   }
   return navigator.language;
@@ -19,8 +22,9 @@ export function readNavigatorLanguage(): string | undefined {
 export function resolveLanguage(params: {
   language?: string;
   antdLocale?: string;
+  browserLanguage?: string;
 }): I18nLanguage {
   return normalizeLanguage(
-    params.language ?? params.antdLocale ?? readNavigatorLanguage() ?? fallbackLanguage,
+    params.language ?? params.antdLocale ?? params.browserLanguage ?? fallbackLanguage,
   );
 }

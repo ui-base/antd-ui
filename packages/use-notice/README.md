@@ -16,6 +16,8 @@ pnpm add @antd-ui/use-notice @antd-ui/config-provider antd react react-dom
 
 `useNotice` 需要放在 antd 的 `App` 组件内使用。建议同时包裹 `@antd-ui/config-provider`，以便全局共享 `isMobile` 与 `language`。
 
+Hook 可以在服务端调用。`alert`、`confirm`、`toast`、`notification` 依赖 DOM，请在客户端事件里触发。
+
 ---
 
 ## 2. 用法

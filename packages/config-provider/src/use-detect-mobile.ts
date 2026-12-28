@@ -1,20 +1,20 @@
-import { useLayoutEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
-/** 按视口宽度判断是否为移动端。 */
+function getMobileQuery(breakpoint: number): string {
+  return `(max-width: ${breakpoint - 1}px)`;
+}
+
+/** 按视口宽度判断是否为移动端。SSR 与水合阶段回退为 `false`。 */
 export function useDetectMobile(breakpoint: number): boolean {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useLayoutEffect(() => {
-    const media = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
-    const update = () => {
-      setIsMobile(media.matches);
-    };
-    update();
-    media.addEventListener('change', update);
-    return () => {
-      media.removeEventListener('change', update);
-    };
-  }, [breakpoint]);
-
-  return isMobile;
+  return useSyncExternalStore(
+    (onStoreChange) => {
+      const media = window.matchMedia(getMobileQuery(breakpoint));
+      media.addEventListener('change', onStoreChange);
+      return () => {
+        media.removeEventListener('change', onStoreChange);
+      };
+    },
+    () => window.matchMedia(getMobileQuery(breakpoint)).matches,
+    () => false,
+  );
 }

@@ -100,6 +100,8 @@ describe('language', () => {
   test('显式 language 优先于 antd locale', () => {
     expect(resolveLanguage({ language: 'en-US', antdLocale: 'zh-cn' })).toBe('en-US');
     expect(resolveLanguage({ antdLocale: 'zh-cn' })).toBe('zh-CN');
+    expect(resolveLanguage({ browserLanguage: 'ja-JP' })).toBe('ja-JP');
+    expect(resolveLanguage({})).toBe('zh-CN');
   });
 });
 

@@ -94,6 +94,8 @@ export function AppDemo({ children }: { children?: React.ReactNode }) {
 
 未包裹 `ConfigProvider` 时，这些 Hook 仍会自动判断，便于单独使用。
 
+支持 SSR。服务端读不到视口和浏览器语言：未传 `isMobile` 时按 PC 输出，未传 `language` 且没有 antd locale 时回退 `zh-CN`，水合后再按视口和 `navigator.language` 更新。若要首屏就准确，请显式传入 `isMobile` 与 `language`。`zh-CN` / `en-US` / `en-GB` 可直接渲染；其它语言请在服务端渲染前调用 `ensureI18nLanguage`。
+
 其它组件包的文案按 aomex 约定组织：`src/i18n/locales/zh-cn.ts` 为母本，`en-us.ts` 同步打进主包，其余语言 `export default` 并由 `createI18n` + `loadI18nLocale` 懒加载。`en-GB` 复用英文包。
 
 i18n 运行时使用 `@i18nx/react`。`createI18n` 返回 `I18n` 实例；`ConfigProvider` 会先 `ensureI18nLanguage`，再写入 `I18n.Context`。组件内可用 `useTranslate(i18n)` 或 `<i18n.Translate path="ok" />` 读取文案。语言包用 `I18n.define` / `I18n.satisfies(zh).define` 定义。

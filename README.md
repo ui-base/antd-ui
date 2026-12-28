@@ -20,13 +20,14 @@ pnpm release    # 发布到 npm
 # 预览：pnpm add @antd-ui/<pkg>@next
 ```
 
-工具链对齐 [aomex-contrib](https://github.com/aomex/aomex-contrib)：Node >= 24、pnpm、Prettier、commitlint、husky、TypeScript、vitest、tsdown、Changesets。本仓是前端库，构建目标为 browser，测试环境为 happy-dom。
+工具链对齐 [aomex-contrib](https://github.com/aomex/aomex-contrib)：Node >= 24、pnpm、Prettier、commitlint、husky、TypeScript、vitest、tsdown、Changesets。本仓是前端库，构建目标为 browser，测试环境为 happy-dom。组件和钩子支持 SSR。
 
 ## 包
 
 | 包                                                          | 说明              |
 | ----------------------------------------------------------- | ----------------- |
 | [`config-provider`](./packages/config-provider)             | 共享配置 Provider |
+| [`touch-feedback`](./packages/touch-feedback)               | antd 触屏交互     |
 | [`use-notice`](./packages/use-notice)                       | 响应式反馈 Hook   |
 | [`adaptive-modal`](./packages/adaptive-modal)               | 响应式弹窗        |
 | [`adaptive-tooltip`](./packages/adaptive-tooltip)           | 响应式 Tooltip    |
