@@ -6,7 +6,7 @@ import {
   useConfig,
   type I18nLanguage,
 } from '@antd-ui/config-provider';
-import { TiptapEditor } from '@antd-ui/tiptap';
+import { TiptapDemo } from './tiptap-demo.tsx';
 import { TouchFeedback } from '@antd-ui/touch-feedback';
 import { useNotice } from '@antd-ui/use-notice';
 import {
@@ -205,9 +205,13 @@ export function App() {
                       label: '复制图标 · copy-icon',
                       children: <CopyIconDemo />,
                     },
+                    {
+                      key: 'tiptap',
+                      label: '富文本 · tiptap',
+                      children: <TiptapDemo />,
+                    },
                   ]}
                 />
-                <TiptapEditor />
               </Space>
             </Layout>
           </AntdApp>

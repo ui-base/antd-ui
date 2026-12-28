@@ -1,0 +1,30 @@
+export const PRESET_TEXT_COLORS = [
+  '#000000',
+  '#262626',
+  '#595959',
+  '#8c8c8c',
+  '#cf1322',
+  '#d4380d',
+  '#d46b08',
+  '#d4b106',
+  '#389e0d',
+  '#0958d9',
+  '#531dab',
+  '#c41d7f',
+  '#ffffff',
+] as const;
+
+export const PRESET_HIGHLIGHTS = [
+  '#fff566',
+  '#ffe58f',
+  '#ffd666',
+  '#ffbb96',
+  '#ffccc7',
+  '#bae0ff',
+  '#d3adf7',
+  '#b7eb8f',
+  '#e6f4ff',
+  '#f9f0ff',
+  '#f5f5f5',
+  '#434343',
+] as const;

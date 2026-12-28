@@ -8,7 +8,7 @@
 - 对 `antd`、`@ant-design/icons`、`react`、`react-dom` 使用 **peerDependencies**，不要打进产物
 - 包之间互相依赖时使用 `workspace:^`
 - 组件需同时考虑桌面与移动端交互，不要做成仅 PC 可用的封装
-- 组件和钩子需要支持 SSR：模块顶层和渲染阶段不要直接访问 `window` / `document`，浏览器 API 放到 effect 或事件里，并做好 `typeof window === 'undefined'` 防护
+- 组件和钩子**必须支持 SSR**：模块顶层和渲染阶段不要直接访问 `window` / `document`，浏览器 API 放到 effect 或事件里，并做好 `typeof window === 'undefined'` 防护。每个包补 `test/ssr.test.tsx`，用 `@vitest-environment node` 和 `renderToString` 验证无 DOM 时可渲染
 - 样式优先消费 antd token；允许用户通过 ConfigProvider、组件 props 或单次调用覆盖 `className` / `classNames` / `styles`
 - 不要再做一个聚合全部组件的 `@antd-ui/antd-ui` 总包
 
@@ -37,7 +37,7 @@ export const Xxxx: FC<OwnProps> = (props) => {};
 - 运行时：`node >= 24`，包管理：`pnpm`
 - 提交信息：conventional commits（commitlint）
 - 格式化：Prettier；提交前 husky 会跑 `prettier --check` 与 `tsc`
-- 测试：vitest + happy-dom + Testing Library
+- 测试：vitest + happy-dom + Testing Library；SSR 用例走 node 环境
 - 构建：各包 `prepublishOnly`（tsdown，`platform: browser`）；默认走仓库根 `tsdown.config.ts`
 - 本地预览：`pnpm dev`（`playground`）
 
