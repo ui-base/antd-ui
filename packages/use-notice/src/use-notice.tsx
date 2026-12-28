@@ -146,6 +146,7 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
       dialogOptions: ConfirmOptions,
       mode: 'alert' | 'confirm',
       settle: (confirmed: boolean) => void,
+      fail: (error: unknown) => void,
     ) => {
       const { maskClosable, type, onOk, onCancel, ...dialogRest } = dialogOptions;
       const rest = omitStyleConfig(dialogRest);
@@ -195,20 +196,32 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
             classNames={styleConfig.classNames}
             styles={styleConfig.styles}
             onOk={async () => {
-              await onOk?.();
-              hook.destroy();
-              settle(true);
+              try {
+                await onOk?.();
+                hook.destroy();
+                settle(true);
+              } catch (error) {
+                fail(error);
+              }
             }}
             onCancel={async () => {
-              await onCancel?.();
-              hook.destroy();
-              settle(false);
+              try {
+                await onCancel?.();
+                hook.destroy();
+                settle(false);
+              } catch (error) {
+                fail(error);
+              }
             }}
           />
         ),
         onCancel: async () => {
-          await onCancel?.();
-          settle(false);
+          try {
+            await onCancel?.();
+            settle(false);
+          } catch (error) {
+            fail(error);
+          }
         },
       });
     };
@@ -228,7 +241,7 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
         };
 
         if (isMobile) {
-          showMobileDialog(dialogOptions, 'alert', settle);
+          showMobileDialog(dialogOptions, 'alert', settle, reject);
           return;
         }
 
@@ -300,7 +313,7 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
         };
 
         if (isMobile) {
-          showMobileDialog(dialogOptions, 'confirm', settle);
+          showMobileDialog(dialogOptions, 'confirm', settle, reject);
           return;
         }
 

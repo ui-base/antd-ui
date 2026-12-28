@@ -107,6 +107,7 @@ export function showMobileToast(
     .filter(Boolean)
     .join(' ');
   el.classList.remove('antd-ui-notice-toast-visible');
+  el.removeAttribute('style');
   if (options?.tokenStyle) {
     applyNoticeTokenStyle(el, options.tokenStyle);
   }
@@ -127,6 +128,11 @@ export function showMobileToast(
 
   if (mobileToastTimer) {
     clearTimeout(mobileToastTimer);
+    mobileToastTimer = null;
+  }
+  // duration 为 0 时与 antd Message 一致：不自动关闭。
+  if (duration === 0) {
+    return;
   }
   mobileToastTimer = setTimeout(() => {
     el?.classList.remove('antd-ui-notice-toast-visible');

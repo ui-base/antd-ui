@@ -1,4 +1,5 @@
 import type { NoticeStyleConfig } from '@antd-ui/config-provider';
+import { useRef, useState } from 'react';
 import type { CSSProperties, FC, ReactNode } from 'react';
 import { pickSemanticClass, pickSemanticStyle } from './semantic.ts';
 import type { NoticeType } from './types.ts';
@@ -31,10 +32,26 @@ function mergeClassName(...values: Array<string | undefined>): string {
   return values.filter(Boolean).join(' ');
 }
 
-/** 移动端对话框底部操作按钮。 */
+/** 移动端对话框底部操作按钮。异步确认期间忽略重复点击。 */
 export const MobileDialogActions: FC<OwnProps> = (props) => {
   const okStyle: CSSProperties | undefined = props.styles?.okButton;
   const cancelStyle: CSSProperties | undefined = props.styles?.cancelButton;
+  const pendingRef = useRef(false);
+  const [pending, setPending] = useState(false);
+
+  const run = async (action: () => void | Promise<void>) => {
+    if (pendingRef.current) {
+      return;
+    }
+    pendingRef.current = true;
+    setPending(true);
+    try {
+      await action();
+    } finally {
+      pendingRef.current = false;
+      setPending(false);
+    }
+  };
 
   return (
     <div
@@ -52,8 +69,9 @@ export const MobileDialogActions: FC<OwnProps> = (props) => {
             props.classNames?.cancelButton,
           )}
           style={cancelStyle}
+          disabled={pending}
           onClick={() => {
-            void props.onCancel();
+            void run(props.onCancel);
           }}
         >
           {props.cancelText}
@@ -66,8 +84,9 @@ export const MobileDialogActions: FC<OwnProps> = (props) => {
           props.classNames?.okButton,
         )}
         style={okStyle}
+        disabled={pending}
         onClick={() => {
-          void props.onOk();
+          void run(props.onOk);
         }}
       >
         {props.okText}
