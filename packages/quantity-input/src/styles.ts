@@ -11,9 +11,7 @@ function px(value: number): string {
 export function createQuantityInputTokenStyle(token: GlobalToken): CSSProperties {
   return {
     '--antd-ui-quantity-input-width': '128px',
-    '--antd-ui-quantity-input-width-mobile': '152px',
     '--antd-ui-quantity-input-control-height': px(token.controlHeight),
-    '--antd-ui-quantity-input-control-height-lg': px(token.controlHeightLG),
     '--antd-ui-quantity-input-color-text': token.colorText,
     '--antd-ui-quantity-input-color-border': token.colorBorder,
   } as CSSProperties;
@@ -39,10 +37,6 @@ export function ensureQuantityInputStyles(): void {
   vertical-align: middle;
 }
 
-.antd-ui-quantity-input-mobile {
-  width: var(--antd-ui-quantity-input-width-mobile, 152px);
-}
-
 .antd-ui-quantity-input .ant-input-number {
   flex: 1 1 auto;
   width: auto;
@@ -56,10 +50,6 @@ export function ensureQuantityInputStyles(): void {
 .antd-ui-quantity-input .ant-btn {
   padding-inline: 0;
   width: var(--antd-ui-quantity-input-control-height, 32px);
-}
-
-.antd-ui-quantity-input-mobile .ant-btn {
-  width: var(--antd-ui-quantity-input-control-height-lg, 40px);
 }
 
 @media (hover: none) {

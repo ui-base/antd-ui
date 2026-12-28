@@ -21,7 +21,7 @@ export const QuantityInputDemo: FC = () => {
   return (
     <Space direction="vertical" size="middle" style={{ width: '100%' }}>
       <Typography.Text type="secondary">
-        电商数量输入。左侧减少、中间可输入、右侧增加。H5 默认更大尺寸。
+        电商数量输入。左侧减少、中间可输入、右侧增加。
       </Typography.Text>
       <Scene title="受控数量" desc="默认最小 1，当前库存上限 8。">
         <QuantityInput

@@ -40,7 +40,10 @@ export type OwnProps = {
    * 默认值：`false`
    */
   readOnly?: boolean;
-  /** 尺寸。未传时 H5 使用 `large`，PC 使用 `middle`。 */
+  /**
+   * 尺寸。
+   * 默认值：`middle`
+   */
   size?: InputNumberProps['size'];
   /** 校验状态。 */
   status?: InputNumberProps['status'];

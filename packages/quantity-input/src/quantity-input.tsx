@@ -1,4 +1,4 @@
-import { useIsMobile, useTranslate } from '@antd-ui/config-provider';
+import { useTranslate } from '@antd-ui/config-provider';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, InputNumber, Space, theme } from 'antd';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -37,10 +37,8 @@ function readNumber(value: QuantityInputValue | undefined): number | null {
 /**
  * 电商数量输入。左侧减少、中间数字、右侧增加。
  * 失焦时按 `step` 对齐，并夹在 `min` / `max` 之间。
- * 跟随 `@antd-ui/config-provider` 的 `isMobile`：H5 默认更大尺寸。
  */
 export const QuantityInput: FC<OwnProps> = (props) => {
-  const isMobile = useIsMobile();
   const translate = useTranslate(i18n);
   const { token } = theme.useToken();
   const min = resolveMin(props.min);
@@ -50,7 +48,7 @@ export const QuantityInput: FC<OwnProps> = (props) => {
   const disabled = props.disabled ?? false;
   const readOnly = props.readOnly ?? false;
   const allowEmpty = props.allowEmpty ?? false;
-  const size = props.size ?? (isMobile ? 'large' : 'middle');
+  const size = props.size ?? 'middle';
   const tokenStyle = useMemo(() => createQuantityInputTokenStyle(token), [token]);
 
   const [innerValue, setInnerValue] = useState<QuantityInputValue>(() => {
@@ -140,7 +138,6 @@ export const QuantityInput: FC<OwnProps> = (props) => {
     <Space.Compact
       className={mergeClassName(
         'antd-ui-quantity-input',
-        isMobile ? 'antd-ui-quantity-input-mobile' : undefined,
         props.className,
         props.classNames?.root,
       )}

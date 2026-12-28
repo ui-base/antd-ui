@@ -155,14 +155,16 @@ describe('QuantityInput', () => {
     });
   });
 
-  test('H5 使用更大尺寸 class', () => {
+  test('H5 默认尺寸与 PC 一致', () => {
     const { container } = render(
       <Wrapper isMobile>
         <QuantityInput />
       </Wrapper>,
     );
 
-    expect(container.querySelector('.antd-ui-quantity-input-mobile')).toBeTruthy();
+    expect(container.querySelector('.antd-ui-quantity-input-mobile')).toBeNull();
+    expect(container.querySelector('.ant-btn-lg')).toBeNull();
+    expect(container.querySelector('.ant-input-number-lg')).toBeNull();
   });
 
   test('点击控件不会冒泡到外层', async () => {
