@@ -63,7 +63,7 @@ export function ensureQuantityInputStyles(): void {
 }
 
 @media (hover: none) {
-  .antd-ui-quantity-input .ant-btn:hover {
+  .antd-ui-quantity-input .ant-btn:not(:disabled):hover {
     color: var(--antd-ui-quantity-input-color-text, rgba(0, 0, 0, 0.88));
     border-color: var(--antd-ui-quantity-input-color-border, #d9d9d9);
   }
