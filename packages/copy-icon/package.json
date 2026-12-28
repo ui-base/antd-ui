@@ -1,0 +1,54 @@
+{
+  "name": "@antd-ui/copy-icon",
+  "version": "0.0.0",
+  "description": "基于 Typography 的复制图标，支持自定义 children，兼容 PC 与 H5",
+  "repository": "git@github.com:ui-base/antd-ui.git",
+  "homepage": "https://github.com/ui-base/antd-ui",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "prepublishOnly": "tsdown"
+  },
+  "types": "src/index.ts",
+  "exports": "./src/index.ts",
+  "files": [
+    "dist",
+    "LICENSE",
+    "package.json",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "types": "dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@ant-design/icons": "^6.0.0",
+    "@antd-ui/config-provider": "workspace:^",
+    "antd": "^6.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "@antd-ui/adaptive-tooltip": "workspace:^",
+    "@antd-ui/use-notice": "workspace:^",
+    "@i18nx/react": "^0.3.1"
+  },
+  "devDependencies": {
+    "@ant-design/icons": "^6.3.4",
+    "@antd-ui/adaptive-tooltip": "workspace:^",
+    "@antd-ui/config-provider": "workspace:^",
+    "@antd-ui/use-notice": "workspace:^",
+    "antd": "^6.7.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

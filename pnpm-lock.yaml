@@ -315,7 +315,14 @@ importers:
         version: 19.3.1(react@19.3.1)
 
   packages/adaptive-tooltip:
+    dependencies:
+      '@antd-ui/use-notice':
+        specifier: workspace:^
+        version: link:../use-notice
     devDependencies:
+      '@antd-ui/config-provider':
+        specifier: workspace:^
+        version: link:../config-provider
       antd:
         specifier: ^6.7.5
         version: 6.7.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -332,6 +339,34 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1(react@19.3.1)
     devDependencies:
+      antd:
+        specifier: ^6.7.5
+        version: 6.7.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+
+  packages/copy-icon:
+    dependencies:
+      '@antd-ui/adaptive-tooltip':
+        specifier: workspace:^
+        version: link:../adaptive-tooltip
+      '@antd-ui/use-notice':
+        specifier: workspace:^
+        version: link:../use-notice
+      '@i18nx/react':
+        specifier: ^0.3.1
+        version: 0.3.1(react@19.3.1)
+    devDependencies:
+      '@ant-design/icons':
+        specifier: ^6.3.4
+        version: 6.3.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@antd-ui/config-provider':
+        specifier: workspace:^
+        version: link:../config-provider
       antd:
         specifier: ^6.7.5
         version: 6.7.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -493,6 +528,9 @@ importers:
       '@antd-ui/config-provider':
         specifier: workspace:*
         version: link:../packages/config-provider
+      '@antd-ui/copy-icon':
+        specifier: workspace:*
+        version: link:../packages/copy-icon
       '@antd-ui/crop-upload':
         specifier: workspace:*
         version: link:../packages/crop-upload

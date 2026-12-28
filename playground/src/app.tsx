@@ -1,6 +1,5 @@
 import { AdaptiveDatePicker, AdaptiveTimePicker } from '@antd-ui/adaptive-date-picker';
 import { AdaptiveSelect } from '@antd-ui/adaptive-select';
-import { AdaptiveTooltip } from '@antd-ui/adaptive-tooltip';
 import {
   ConfigProvider,
   I18N_LANGUAGES,
@@ -13,6 +12,7 @@ import { useNotice } from '@antd-ui/use-notice';
 import {
   App as AntdApp,
   Button,
+  Collapse,
   ConfigProvider as AntdConfigProvider,
   Layout,
   Segmented,
@@ -24,6 +24,9 @@ import {
 import type { ConfigProviderProps } from 'antd';
 import { useEffect, useState } from 'react';
 import { AdaptiveModalDemo } from './adaptive-modal-demo.tsx';
+import { AdaptiveSelectDemo } from './adaptive-select-demo.tsx';
+import { AdaptiveTooltipDemo } from './adaptive-tooltip-demo.tsx';
+import { CopyIconDemo } from './copy-icon-demo.tsx';
 import { CropUploadDemo } from './crop-upload-demo.tsx';
 import { loadAntdLocale } from './load-antd-locale.ts';
 import { QuantityInputDemo } from './quantity-input-demo.tsx';
@@ -37,21 +40,6 @@ const languageOptions = I18N_LANGUAGES.map((code) => ({
   label: `${code} · ${languageNames.of(code) ?? code}`,
 }));
 
-const packages = [
-  '@antd-ui/config-provider',
-  '@antd-ui/touch-feedback',
-  '@antd-ui/use-notice',
-  '@antd-ui/adaptive-modal',
-  '@antd-ui/adaptive-select',
-  '@antd-ui/adaptive-select-overlay',
-  '@antd-ui/adaptive-date-picker',
-  '@antd-ui/adaptive-tooltip',
-  '@antd-ui/crop-upload',
-  '@antd-ui/crop-upload-form-item',
-  '@antd-ui/quantity-input',
-  '@antd-ui/tiptap',
-] as const;
-
 function NoticeDemo() {
   const notice = useNotice();
   const config = useConfig();
@@ -59,7 +47,6 @@ function NoticeDemo() {
 
   return (
     <Space direction="vertical" size="middle">
-      <Typography.Title level={4}>use-notice</Typography.Title>
       <Typography.Text type="secondary">
         当前端：{config.isMobile ? 'H5' : 'PC'}，语言：{config.language}
         。按钮文字默认走内置 i18n，也可在调用时传入。
@@ -167,36 +154,59 @@ export function App() {
                   <Typography.Text>暗色</Typography.Text>
                   <Switch checked={dark} onChange={setDark} />
                 </Space>
-                <AdaptiveSelect
-                  placeholder="选择水果"
-                  style={{ width: 240 }}
-                  title="选择水果"
-                  options={[
-                    { value: 'apple', label: '苹果' },
-                    { value: 'banana', label: '香蕉' },
-                    { value: 'orange', label: '橙子' },
-                    { value: 'grape', label: '葡萄' },
-                    { value: 'peach', label: '桃子' },
+                <Collapse
+                  items={[
+                    {
+                      key: 'adaptive-select',
+                      label: '下拉选择 · adaptive-select',
+                      children: <AdaptiveSelectDemo />,
+                    },
+                    {
+                      key: 'adaptive-date-picker',
+                      label: '日期选择 · adaptive-date-picker',
+                      children: (
+                        <Space direction="vertical" size="middle">
+                          <AdaptiveDatePicker title="选择日期" />
+                          <AdaptiveDatePicker showTime title="选择日期时间" />
+                          <AdaptiveDatePicker.RangePicker title="选择区间" />
+                          <AdaptiveDatePicker.MonthPicker title="选择月份" />
+                          <AdaptiveTimePicker title="选择时间" />
+                          <AdaptiveTimePicker.RangePicker title="选择时间区间" />
+                        </Space>
+                      ),
+                    },
+                    {
+                      key: 'use-notice',
+                      label: '反馈提示 · use-notice',
+                      children: <NoticeDemo />,
+                    },
+                    {
+                      key: 'adaptive-tooltip',
+                      label: '提示 · adaptive-tooltip',
+                      children: <AdaptiveTooltipDemo />,
+                    },
+                    {
+                      key: 'adaptive-modal',
+                      label: '弹窗 · adaptive-modal',
+                      children: <AdaptiveModalDemo />,
+                    },
+                    {
+                      key: 'crop-upload',
+                      label: '裁剪上传 · crop-upload',
+                      children: <CropUploadDemo />,
+                    },
+                    {
+                      key: 'quantity-input',
+                      label: '数量输入 · quantity-input',
+                      children: <QuantityInputDemo />,
+                    },
+                    {
+                      key: 'copy-icon',
+                      label: '复制图标 · copy-icon',
+                      children: <CopyIconDemo />,
+                    },
                   ]}
                 />
-                <AdaptiveDatePicker title="选择日期" />
-                <AdaptiveDatePicker showTime title="选择日期时间" />
-                <AdaptiveDatePicker.RangePicker title="选择区间" />
-                <AdaptiveDatePicker.MonthPicker title="选择月份" />
-                <AdaptiveTimePicker title="选择时间" />
-                <AdaptiveTimePicker.RangePicker title="选择时间区间" />
-                <ul>
-                  {packages.map((name) => (
-                    <li key={name}>{name}</li>
-                  ))}
-                </ul>
-                <NoticeDemo />
-                <AdaptiveTooltip title="adaptive-tooltip">
-                  <Typography.Text>adaptive-tooltip 占位</Typography.Text>
-                </AdaptiveTooltip>
-                <AdaptiveModalDemo />
-                <CropUploadDemo />
-                <QuantityInputDemo />
                 <TiptapEditor />
               </Space>
             </Layout>

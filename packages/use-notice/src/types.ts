@@ -55,8 +55,8 @@ export type ToastOptions = NoticeStyleConfig & {
   content: ReactNode;
   type?: NoticeType;
   /**
-   * 持续时间，单位秒。
-   * 默认值：`2`
+   * 持续时间，单位毫秒。
+   * 默认值：`2000`
    */
   duration?: number;
 };
@@ -67,8 +67,8 @@ export type NotificationOptions = NoticeStyleConfig & {
   content?: ReactNode;
   type?: NoticeType;
   /**
-   * 持续时间，单位秒。
-   * 默认值：`4.5`
+   * 持续时间，单位毫秒。
+   * 默认值：`4500`
    */
   duration?: number;
 };

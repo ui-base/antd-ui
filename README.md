@@ -37,4 +37,5 @@ pnpm release    # 发布到 npm
 | [`crop-upload`](./packages/crop-upload)                         | 裁剪上传          |
 | [`crop-upload-form-item`](./packages/crop-upload-form-item)     | 裁剪上传表单项    |
 | [`quantity-input`](./packages/quantity-input)                   | 电商数量输入      |
+| [`copy-icon`](./packages/copy-icon)                             | 复制图标          |
 | [`tiptap`](./packages/tiptap)                                   | 富文本编辑器      |

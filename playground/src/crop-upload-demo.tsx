@@ -45,12 +45,9 @@ export const CropUploadDemo: FC = () => {
 
   return (
     <Space direction="vertical" size="large" style={{ width: '100%' }}>
-      <div>
-        <Typography.Title level={4}>crop-upload</Typography.Title>
-        <Typography.Text type="secondary">
-          未接上传接口时使用本地预览地址。默认卡片当前值：{cover ?? '空'}
-        </Typography.Text>
-      </div>
+      <Typography.Text type="secondary">
+        未接上传接口时使用本地预览地址。默认卡片当前值：{cover ?? '空'}
+      </Typography.Text>
 
       <Typography.Title level={5}>内置布局</Typography.Title>
       <Scene title="默认卡片" desc="未传 preset 时使用 card。单张再次上传会覆盖原图。">

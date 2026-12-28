@@ -81,7 +81,7 @@ let mobileToastRoot: Root | null = null;
 export function showMobileToast(
   content: ReactNode,
   type: NoticeType,
-  duration = 2,
+  duration = 2000,
   options?: ShowMobileToastOptions,
 ): void {
   if (typeof document === 'undefined') {
@@ -130,5 +130,5 @@ export function showMobileToast(
   }
   mobileToastTimer = setTimeout(() => {
     el?.classList.remove('antd-ui-notice-toast-visible');
-  }, duration * 1000);
+  }, duration);
 }

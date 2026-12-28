@@ -28,7 +28,6 @@ export const AdaptiveModalDemo: FC = () => {
 
   return (
     <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-      <Typography.Title level={4}>adaptive-modal</Typography.Title>
       <Typography.Text type="secondary">
         PC 使用居中偏上的 Modal，H5 使用底部 Drawer。可用上方「端」切换查看。
       </Typography.Text>

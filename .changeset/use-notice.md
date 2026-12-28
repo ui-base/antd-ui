@@ -9,3 +9,5 @@
 外观默认跟随 antd token，可通过 ConfigProvider、`useNotice` 与单次调用覆盖 `className`、`classNames` 与 `styles`，语义节点对齐 antd。H5 toast 图标使用 `@ant-design/icons`，并作为对等依赖。
 
 支持 SSR：Hook 可在服务端调用，命令式反馈在客户端触发。
+
+`toast` 与 `notification` 的 `duration` 单位为毫秒。toast 默认 2000，notification 默认 4500。

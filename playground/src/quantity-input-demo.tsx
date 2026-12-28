@@ -20,7 +20,6 @@ export const QuantityInputDemo: FC = () => {
 
   return (
     <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-      <Typography.Title level={4}>quantity-input</Typography.Title>
       <Typography.Text type="secondary">
         电商数量输入。左侧减少、中间可输入、右侧增加。H5 默认更大尺寸。
       </Typography.Text>

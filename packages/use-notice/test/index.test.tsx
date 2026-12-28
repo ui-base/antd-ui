@@ -218,6 +218,44 @@ describe('useNotice', () => {
     expect(screen.getByText('你有一条通知')).toBeInTheDocument();
   });
 
+  test('PC toast duration 按毫秒关闭', async () => {
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+
+    result.current.toast({ content: '短提示', duration: 400 });
+    expect(await screen.findByText('短提示')).toBeInTheDocument();
+    await waitFor(
+      () => {
+        const notice = document.querySelector('.ant-message-notice');
+        expect(
+          notice == null || notice.className.includes('ant-message-fade-leave'),
+        ).toBe(true);
+      },
+      { timeout: 1200 },
+    );
+  });
+
+  test('H5 toast duration 按毫秒关闭', async () => {
+    mockMatchMedia(true);
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+
+    await waitFor(() => {
+      expect(result.current.isMobile).toBe(true);
+    });
+
+    result.current.toast({ content: '手机短提示', duration: 400 });
+    expect(await screen.findByText('手机短提示')).toBeInTheDocument();
+    await waitFor(
+      () => {
+        expect(
+          document
+            .getElementById('antd-ui-notice-mobile-toast')
+            ?.classList.contains('antd-ui-notice-toast-visible'),
+        ).toBe(false);
+      },
+      { timeout: 1200 },
+    );
+  });
+
   test('移动端 alert 使用自定义底部按钮', async () => {
     mockMatchMedia(true);
     const user = userEvent.setup();

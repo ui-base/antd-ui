@@ -1,7 +1,7 @@
 {
   "name": "@antd-ui/adaptive-tooltip",
   "version": "0.0.0",
-  "description": "响应式 Tooltip：PC 端悬停展示，H5 端点击展示",
+  "description": "响应式 Tooltip：PC 悬停展示，H5 可选长按、toast、按下或隐藏",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",
   "license": "MIT",
@@ -31,11 +31,17 @@
     "access": "public"
   },
   "peerDependencies": {
+    "@antd-ui/config-provider": "workspace:^",
     "antd": "^6.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   },
+  "dependencies": {
+    "@antd-ui/use-notice": "workspace:^"
+  },
   "devDependencies": {
+    "@antd-ui/config-provider": "workspace:^",
+    "@antd-ui/use-notice": "workspace:^",
     "antd": "^6.7.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

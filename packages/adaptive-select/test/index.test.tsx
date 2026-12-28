@@ -43,6 +43,25 @@ describe('flattenOptions', () => {
 });
 
 describe('AdaptiveSelect', () => {
+  test('默认不超过父元素宽度', () => {
+    const { container } = render(
+      <Wrapper isMobile={false}>
+        <div style={{ width: 200 }}>
+          <AdaptiveSelect
+            mode="multiple"
+            options={options}
+            placeholder="请选择"
+            style={{ width: 320 }}
+          />
+        </div>
+      </Wrapper>,
+    );
+
+    const select = container.querySelector<HTMLElement>('.ant-select');
+    expect(select?.style.maxWidth).toBe('100%');
+    expect(select?.style.width).toBe('320px');
+  });
+
   test('桌面端仍使用 antd 下拉', async () => {
     const user = userEvent.setup();
     render(
@@ -54,6 +73,25 @@ describe('AdaptiveSelect', () => {
     await user.click(screen.getByRole('combobox'));
     expect(await screen.findByText('苹果')).toBeInTheDocument();
     expect(document.querySelector('.antd-ui-adaptive-select-drawer')).toBeNull();
+  });
+
+  test('桌面端选中项右侧显示打勾', async () => {
+    const user = userEvent.setup();
+    render(
+      <Wrapper isMobile={false}>
+        <AdaptiveSelect options={options} defaultValue="apple" placeholder="请选择" />
+      </Wrapper>,
+    );
+
+    await user.click(screen.getByRole('combobox'));
+    const selected = document.querySelector('.ant-select-item-option-selected');
+    expect(selected?.textContent).toContain('苹果');
+    expect(selected?.querySelector('.ant-select-item-option-state svg')).toBeTruthy();
+    expect(
+      document
+        .querySelector('.ant-select-item-option[title="香蕉"]')
+        ?.querySelector('.ant-select-item-option-state svg'),
+    ).toBeNull();
   });
 
   test('移动端打开底部列表，确认后提交', async () => {

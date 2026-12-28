@@ -365,7 +365,7 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
     const toast = (input: ReactNode | ToastOptions) => {
       assertAppReady(modal);
       const toastOptions = normalizeToast(input);
-      const { content, type = 'info', duration = 2 } = toastOptions;
+      const { content, type = 'info', duration = 2000 } = toastOptions;
       const styleConfig = resolveStyle(toastOptions);
 
       if (isMobile) {
@@ -379,7 +379,7 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
       message.open({
         type,
         content,
-        duration,
+        duration: duration / 1000,
         className: mergeClassName(
           styleConfig.className,
           pickSemanticClass(styleConfig.classNames, 'root', 'toast'),
@@ -402,14 +402,14 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
       assertAppReady(modal);
       ensureNoticeStyles();
       const notificationOptions = normalizeNotification(input);
-      const { title, content, type = 'info', duration = 4.5 } = notificationOptions;
+      const { title, content, type = 'info', duration = 4500 } = notificationOptions;
       const styleConfig = resolveStyle(notificationOptions);
 
       notification.open({
         type,
         title,
         description: content,
-        duration,
+        duration: duration / 1000,
         placement: isMobile ? 'top' : 'topRight',
         className: mergeClassName(
           isMobile ? 'antd-ui-notice-mobile' : undefined,

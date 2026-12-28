@@ -1,4 +1,5 @@
 import { useIsMobile } from '@antd-ui/config-provider';
+import { CheckOutlined } from '@ant-design/icons';
 import { Select } from 'antd';
 import { useState } from 'react';
 import type { FC } from 'react';
@@ -16,6 +17,10 @@ export const AdaptiveSelect: FC<OwnProps> = (props) => {
   const mergedProps: OwnProps = {
     ...props,
     value: mergedValue,
+    style: {
+      maxWidth: '100%',
+      ...props.style,
+    },
     onChange: (value, option) => {
       if (props.value === undefined) {
         setInnerValue(value);
@@ -25,12 +30,24 @@ export const AdaptiveSelect: FC<OwnProps> = (props) => {
   };
 
   if (!isMobile) {
-    const { title, okText, cancelText, maxHeight, ...selectProps } = mergedProps;
+    const { title, okText, cancelText, maxHeight, menuItemSelectedIcon, ...selectProps } =
+      mergedProps;
     void title;
     void okText;
     void cancelText;
     void maxHeight;
-    return <Select {...selectProps} />;
+    return (
+      <Select
+        menuItemSelectedIcon={
+          menuItemSelectedIcon !== undefined ? (
+            menuItemSelectedIcon
+          ) : (
+            <CheckOutlined aria-hidden />
+          )
+        }
+        {...selectProps}
+      />
+    );
   }
 
   return <MobileSelect {...mergedProps} />;

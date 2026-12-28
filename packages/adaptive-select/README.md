@@ -1,6 +1,6 @@
 # @antd-ui/adaptive-select
 
-响应式选择器。PC 端使用 antd `Select` 下拉；H5 端改为底部抽屉和选项列表。列表配色和选中态对齐 Select 下拉，选中项右侧显示打勾；选项行高按触控加大。搜索会过滤列表选项。列表最高 `50dvh`，超出后在列表内滚动。
+响应式选择器。PC 端使用 antd `Select` 下拉；H5 端改为底部抽屉和选项列表。PC 下拉与 H5 列表的选中项右侧都显示打勾。列表配色和选中态对齐 Select 下拉；选项行高按触控加大。搜索会过滤列表选项。列表最高 `50dvh`，超出后在列表内滚动。
 
 跟随 `@antd-ui/config-provider` 的 `isMobile`。支持 SSR：服务端按 PC 选择器输出，抽屉在客户端打开后挂载。
 
@@ -38,7 +38,7 @@ export function Demo() {
 }
 ```
 
-`options`、`value`、`onChange`、`mode`、`showSearch` 与 antd `Select` 一致。H5 抽屉的确定 / 取消文字默认读取 antd locale，也可通过 `okText`、`cancelText` 覆盖。H5 抽屉最高高度包含标题栏，默认 `70dvh`，可通过 `maxHeight` 覆盖。抽屉底部会留出 `safe-area-inset-bottom`；页面需设置 `viewport-fit=cover` 才能读到这块区域。
+`options`、`value`、`onChange`、`mode`、`showSearch` 与 antd `Select` 一致。默认 `maxWidth: 100%`，避免窄容器里把输入框撑出父元素；可通过 `style` 覆盖。H5 抽屉的确定 / 取消文字默认读取 antd locale，也可通过 `okText`、`cancelText` 覆盖。H5 抽屉最高高度包含标题栏，默认 `70dvh`，可通过 `maxHeight` 覆盖。抽屉底部会留出 `safe-area-inset-bottom`；页面需设置 `viewport-fit=cover` 才能读到这块区域。
 
 ---
 

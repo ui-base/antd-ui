@@ -140,6 +140,8 @@ notice.alert({
 | `notification(content \| options)` | 通知提醒。H5 置于顶部                      |
 | `isMobile`                         | 当前是否为移动端，来自全局配置             |
 
+`toast` 与 `notification` 的 `duration` 单位为毫秒。toast 默认 `2000`，notification 默认 `4500`。
+
 ---
 
 ## 4. 本地开发
