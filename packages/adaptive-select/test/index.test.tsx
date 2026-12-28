@@ -264,4 +264,47 @@ describe('AdaptiveSelect', () => {
       document.getElementById('antd-ui-adaptive-select-style')?.textContent ?? '',
     ).toContain('.antd-ui-adaptive-select-empty');
   });
+
+  test('移动端 maxCount 会限制多选数量', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <Wrapper isMobile>
+        <AdaptiveSelect
+          mode="multiple"
+          maxCount={1}
+          options={options}
+          placeholder="请选择"
+          onChange={onChange}
+        />
+      </Wrapper>,
+    );
+
+    await user.click(screen.getByRole('combobox'));
+    await user.click(screen.getByRole('option', { name: '苹果' }));
+    await user.click(screen.getByRole('option', { name: '香蕉' }));
+    await user.click(screen.getByRole('button', { name: '确定' }));
+    expect(onChange).toHaveBeenCalledWith(['apple'], expect.anything());
+  });
+
+  test('移动端 tags 可创建并提交新标签', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <Wrapper isMobile>
+        <AdaptiveSelect
+          mode="tags"
+          options={options}
+          placeholder="请选择"
+          onChange={onChange}
+        />
+      </Wrapper>,
+    );
+
+    await user.click(screen.getByRole('combobox'));
+    await user.type(screen.getByPlaceholderText('请选择'), '葡萄');
+    await user.click(screen.getByRole('button', { name: '葡萄' }));
+    await user.click(screen.getByRole('button', { name: '确定' }));
+    expect(onChange).toHaveBeenCalledWith(['葡萄'], expect.anything());
+  });
 });
