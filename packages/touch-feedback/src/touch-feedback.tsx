@@ -73,6 +73,9 @@ html.${TOUCH_CLASS} .${prefixCls}-picker:not(${btn}):not([class*='antd-ui-notice
 `;
 }
 
+let touchCount = 0;
+let stopIosActiveFix: (() => void) | null = null;
+
 function startIosActiveFix(): () => void {
   if (typeof document === 'undefined') {
     return () => {};
@@ -83,6 +86,29 @@ function startIosActiveFix(): () => void {
   return () => {
     document.removeEventListener('touchstart', onTouchStart, true);
   };
+}
+
+function acquireTouchMode(): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  if (touchCount === 0) {
+    document.documentElement.classList.add(TOUCH_CLASS);
+    stopIosActiveFix = startIosActiveFix();
+  }
+  touchCount += 1;
+}
+
+function releaseTouchMode(): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  touchCount = Math.max(0, touchCount - 1);
+  if (touchCount === 0) {
+    document.documentElement.classList.remove(TOUCH_CLASS);
+    stopIosActiveFix?.();
+    stopIosActiveFix = null;
+  }
 }
 
 /**
@@ -104,21 +130,13 @@ export const TouchFeedback: FC<OwnProps> = (props) => {
   }, [prefixCls]);
 
   useIsomorphicLayoutEffect(() => {
-    if (typeof document === 'undefined') {
+    if (typeof document === 'undefined' || !touch) {
       return;
     }
 
-    const root = document.documentElement;
-    if (!touch) {
-      root.classList.remove(TOUCH_CLASS);
-      return;
-    }
-
-    root.classList.add(TOUCH_CLASS);
-    const stopActive = startIosActiveFix();
+    acquireTouchMode();
     return () => {
-      root.classList.remove(TOUCH_CLASS);
-      stopActive();
+      releaseTouchMode();
     };
   }, [touch]);
 
