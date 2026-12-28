@@ -109,6 +109,7 @@ export const AdaptiveTooltip: FC<OwnProps> = (props) => {
   const pressTimerRef = useRef<number | undefined>(undefined);
   const hideTimerRef = useRef<number | undefined>(undefined);
   const prevTitleRef = useRef(props.title);
+  const stopHoldListenRef = useRef<(() => void) | undefined>(undefined);
 
   useEffect(() => {
     ensureAdaptiveTooltipStyles();
@@ -119,6 +120,7 @@ export const AdaptiveTooltip: FC<OwnProps> = (props) => {
       if (hideTimerRef.current != null) {
         window.clearTimeout(hideTimerRef.current);
       }
+      stopHoldListenRef.current?.();
     };
   }, []);
 
@@ -171,12 +173,31 @@ export const AdaptiveTooltip: FC<OwnProps> = (props) => {
     }
   }, [props.title, timedOpen, duration]);
 
+  function stopHoldListen() {
+    stopHoldListenRef.current?.();
+    stopHoldListenRef.current = undefined;
+  }
+
   function endHold() {
     holdingRef.current = false;
     clearPressTimer();
+    stopHoldListen();
     if (openRef.current) {
       scheduleHide();
     }
+  }
+
+  function startHoldListen() {
+    stopHoldListen();
+    const onRelease = () => {
+      endHold();
+    };
+    window.addEventListener('pointerup', onRelease);
+    window.addEventListener('pointercancel', onRelease);
+    stopHoldListenRef.current = () => {
+      window.removeEventListener('pointerup', onRelease);
+      window.removeEventListener('pointercancel', onRelease);
+    };
   }
 
   function showPressedTooltip() {
@@ -195,6 +216,8 @@ export const AdaptiveTooltip: FC<OwnProps> = (props) => {
           longPressedRef.current = false;
           clearPressTimer();
           clearHideTimer();
+          event.currentTarget.setPointerCapture?.(event.pointerId);
+          startHoldListen();
           pressTimerRef.current = window.setTimeout(() => {
             if (!holdingRef.current) {
               return;
