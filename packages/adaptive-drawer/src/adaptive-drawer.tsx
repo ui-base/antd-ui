@@ -42,6 +42,7 @@ export const AdaptiveDrawer: FC<OwnProps> = (props) => {
       onClose={props.onClose}
       closeIcon={null}
       destroyOnHidden
+      mask={{ closable: props.maskClosable ?? true }}
       styles={{
         wrapper: {
           '--antd-ui-adaptive-drawer-max-height-fallback': maxHeight.fallback,

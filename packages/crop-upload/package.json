@@ -1,7 +1,7 @@
 {
   "name": "@antd-ui/crop-upload",
   "version": "0.0.0",
-  "description": "响应式图片上传与裁剪，支持 PC 与 H5 手势缩放",
+  "description": "内置 Upload 的裁剪上传，支持 PC 与 H5 手势缩放",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",
   "license": "MIT",
@@ -31,13 +31,21 @@
     "access": "public"
   },
   "peerDependencies": {
+    "@antd-ui/config-provider": "workspace:^",
     "antd": "^6.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
+    "@antd-ui/adaptive-drawer": "workspace:^",
+    "@antd-ui/config-provider": "workspace:^",
     "antd": "^6.7.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "dependencies": {
+    "@antd-ui/adaptive-drawer": "workspace:^",
+    "@i18nx/react": "^0.3.1",
+    "react-easy-crop": "^6.3.0"
   }
 }

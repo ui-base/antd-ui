@@ -37,7 +37,7 @@ export function Demo(props: { open: boolean; onClose: () => void; onOk: () => vo
 }
 ```
 
-确定 / 取消文字默认读取 antd locale，也可通过 `okText`、`cancelText` 覆盖。`maxHeight` 默认 `70dvh`，高度包含标题栏。页面需设置 `viewport-fit=cover` 才能读到 `safe-area-inset-bottom`。
+确定 / 取消文字默认读取 antd locale，也可通过 `okText`、`cancelText` 覆盖。`maxHeight` 默认 `70dvh`，高度包含标题栏。`maskClosable` 默认 `true`，可设为 `false` 禁止点击蒙层关闭。页面需设置 `viewport-fit=cover` 才能读到 `safe-area-inset-bottom`。
 
 ---
 

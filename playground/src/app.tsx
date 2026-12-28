@@ -8,8 +8,6 @@ import {
   useConfig,
   type I18nLanguage,
 } from '@antd-ui/config-provider';
-import { CropUpload } from '@antd-ui/crop-upload';
-import { CropUploadFormItem } from '@antd-ui/crop-upload-form-item';
 import { TiptapEditor } from '@antd-ui/tiptap';
 import { TouchFeedback } from '@antd-ui/touch-feedback';
 import { useNotice } from '@antd-ui/use-notice';
@@ -26,6 +24,7 @@ import {
 } from 'antd';
 import type { ConfigProviderProps } from 'antd';
 import { useEffect, useState } from 'react';
+import { CropUploadDemo } from './crop-upload-demo.tsx';
 import { loadAntdLocale } from './load-antd-locale.ts';
 
 type Locale = NonNullable<ConfigProviderProps['locale']>;
@@ -194,8 +193,7 @@ export function App() {
                   <Typography.Text>adaptive-tooltip 占位</Typography.Text>
                 </AdaptiveTooltip>
                 <AdaptiveModal open title="adaptive-modal" />
-                <CropUpload />
-                <CropUploadFormItem name="cover" label="封面" />
+                <CropUploadDemo />
                 <TiptapEditor />
               </Space>
             </Layout>

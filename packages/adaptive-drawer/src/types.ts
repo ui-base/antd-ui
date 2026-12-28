@@ -18,6 +18,11 @@ export type OwnProps = {
    * 默认值：`70dvh`
    */
   maxHeight?: string;
+  /**
+   * 点击蒙层是否关闭。
+   * 默认值：`true`
+   */
+  maskClosable?: boolean;
   /** 关闭抽屉。 */
   onClose: () => void;
   /** 点击确定。 */
