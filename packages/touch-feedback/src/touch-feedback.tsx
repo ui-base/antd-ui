@@ -32,7 +32,7 @@ html.${TOUCH_CLASS} {
   -webkit-tap-highlight-color: transparent;
 }
 
-html.${TOUCH_CLASS} a:active {
+html.${TOUCH_CLASS} a:active:not([disabled]):not([aria-disabled='true']):not([class*='-disabled']) {
   opacity: 0.8;
 }
 
@@ -54,20 +54,20 @@ html.${TOUCH_CLASS} ${btn}:not(:disabled):not(${btn}-disabled):active::after {
   opacity: 0.08;
 }
 
-html.${TOUCH_CLASS} button:not(${btn}):not([class*='antd-ui-notice-action']):active,
+html.${TOUCH_CLASS} button:not(${btn}):not([class*='antd-ui-notice-action']):not(:disabled):active,
 html.${TOUCH_CLASS} label:not(${btn}):not([class*='antd-ui-notice-action']):active,
 html.${TOUCH_CLASS} summary:not(${btn}):not([class*='antd-ui-notice-action']):active,
-html.${TOUCH_CLASS} [role='button']:not(${btn}):not([class*='antd-ui-notice-action']):active,
-html.${TOUCH_CLASS} [role='tab']:not(${btn}):not([class*='antd-ui-notice-action']):active,
-html.${TOUCH_CLASS} [role='menuitem']:not(${btn}):not([class*='antd-ui-notice-action']):active,
-html.${TOUCH_CLASS} [role='option']:not(${btn}):not([class*='antd-ui-notice-action']):active,
-html.${TOUCH_CLASS} .${prefixCls}-tabs-tab:not(${btn}):not([class*='antd-ui-notice-action']):active,
-html.${TOUCH_CLASS} .${prefixCls}-menu-item:not(${btn}):not([class*='antd-ui-notice-action']):active,
+html.${TOUCH_CLASS} [role='button']:not(${btn}):not([class*='antd-ui-notice-action']):not([aria-disabled='true']):active,
+html.${TOUCH_CLASS} [role='tab']:not(${btn}):not([class*='antd-ui-notice-action']):not([aria-disabled='true']):active,
+html.${TOUCH_CLASS} [role='menuitem']:not(${btn}):not([class*='antd-ui-notice-action']):not([aria-disabled='true']):active,
+html.${TOUCH_CLASS} [role='option']:not(${btn}):not([class*='antd-ui-notice-action']):not([aria-disabled='true']):active,
+html.${TOUCH_CLASS} .${prefixCls}-tabs-tab:not(${btn}):not([class*='antd-ui-notice-action']):not(.${prefixCls}-tabs-tab-disabled):active,
+html.${TOUCH_CLASS} .${prefixCls}-menu-item:not(${btn}):not([class*='antd-ui-notice-action']):not(.${prefixCls}-menu-item-disabled):active,
 html.${TOUCH_CLASS} .${prefixCls}-menu-submenu-title:not(${btn}):not([class*='antd-ui-notice-action']):active,
 html.${TOUCH_CLASS} .${prefixCls}-pagination-item:not(${btn}):not([class*='antd-ui-notice-action']):active,
-html.${TOUCH_CLASS} .${prefixCls}-select-item:not(${btn}):not([class*='antd-ui-notice-action']):active,
-html.${TOUCH_CLASS} .${prefixCls}-dropdown-menu-item:not(${btn}):not([class*='antd-ui-notice-action']):active,
-html.${TOUCH_CLASS} .${prefixCls}-picker:not(${btn}):not([class*='antd-ui-notice-action']):active {
+html.${TOUCH_CLASS} .${prefixCls}-select-item:not(${btn}):not([class*='antd-ui-notice-action']):not(.${prefixCls}-select-item-option-disabled):active,
+html.${TOUCH_CLASS} .${prefixCls}-dropdown-menu-item:not(${btn}):not([class*='antd-ui-notice-action']):not(.${prefixCls}-dropdown-menu-item-disabled):active,
+html.${TOUCH_CLASS} .${prefixCls}-picker:not(${btn}):not([class*='antd-ui-notice-action']):not(.${prefixCls}-picker-disabled):active {
   opacity: 0.72;
 }
 `;

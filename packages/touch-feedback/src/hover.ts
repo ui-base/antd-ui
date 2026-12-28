@@ -3,12 +3,25 @@ import type { CSSObject, Transformer } from '@ant-design/cssinjs';
 /** 触屏模式 class，挂在 `document.documentElement` 上。 */
 export const TOUCH_CLASS = 'antd-ui-touch';
 
-/** 触屏守卫。`:hover` 只在 `html` 未挂触屏 class 时生效。 */
-export const HOVER_GUARD = `html:not(.${TOUCH_CLASS})`;
-/** 触屏按下态。触屏下把原来的 hover 反馈接到 `:active`。 */
-export const TOUCH_SELECTOR = `html.${TOUCH_CLASS}`;
+/**
+ * 触屏守卫。`:hover` 只在 `html` 未挂触屏 class 时生效。
+ * 用 `:where()` 包住 html 条件，避免改写后抬高特异性、压过禁用态文字颜色。
+ */
+export const HOVER_GUARD = `:where(html:not(.${TOUCH_CLASS}))`;
+/**
+ * 触屏按下态。触屏下把原来的 hover 反馈接到 `:active`。
+ * 同样用 `:where()`，保持与原始 hover 选择器相同的特异性。
+ */
+export const TOUCH_SELECTOR = `:where(html.${TOUCH_CLASS})`;
 const HOVER_PSEUDO = /(^|[^\\]):hover\b/;
 const HOVER_PSEUDO_ALL = /(^|[^\\]):hover\b/g;
+/**
+ * 触屏按下态跳过禁用元素。
+ * 覆盖原生 disabled、aria-disabled，以及 antd 的 `-disabled` class
+ *（如 Typography.Link、href 按钮）。包在 `:where()` 里，避免抬高特异性。
+ */
+export const ACTIVE_DISABLED_GUARD =
+  ':where(:not(:disabled):not([disabled]):not([aria-disabled="true"]):not([class*="-disabled"]))';
 
 /** 按顶层逗号拆分选择器，忽略括号内的逗号。 */
 function splitSelectors(selector: string): string[] {
@@ -40,7 +53,7 @@ function splitSelectors(selector: string): string[] {
 }
 
 function toActiveSelector(selector: string): string {
-  return selector.replace(HOVER_PSEUDO_ALL, '$1:active');
+  return selector.replace(HOVER_PSEUDO_ALL, `$1:active${ACTIVE_DISABLED_GUARD}`);
 }
 
 function withParent(selector: string, nested: boolean): string {
@@ -72,7 +85,7 @@ function rewriteSelector(selector: string, nested: boolean): string {
     .join(', ');
 }
 
-/** 让完整选择器里的 `:hover` 只在非触屏模式生效，触屏下改到 `:active`。 */
+/** 让完整选择器里的 `:hover` 只在非触屏模式生效，触屏下改到未禁用元素的 `:active`。 */
 export function rewriteHoverSelector(selector: string): string {
   return rewriteSelector(selector, false);
 }

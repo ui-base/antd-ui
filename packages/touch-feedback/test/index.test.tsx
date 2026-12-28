@@ -46,6 +46,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
 import {
+  ACTIVE_DISABLED_GUARD,
   HOVER_GUARD,
   rewriteHoverCssObject,
   rewriteHoverSelector,
@@ -84,22 +85,35 @@ afterEach(() => {
 describe('rewriteHoverSelector', () => {
   test('hover 选择器只在非触屏模式生效，触屏下改到按下态', () => {
     expect(rewriteHoverSelector('.ant-btn:hover')).toBe(
-      `${HOVER_GUARD} .ant-btn:hover, ${TOUCH_SELECTOR} .ant-btn:active`,
+      `${HOVER_GUARD} .ant-btn:hover, ${TOUCH_SELECTOR} .ant-btn:active${ACTIVE_DISABLED_GUARD}`,
     );
     expect(rewriteHoverSelector('&:hover')).toBe(
-      `${HOVER_GUARD} &:hover, ${TOUCH_SELECTOR} &:active`,
+      `${HOVER_GUARD} &:hover, ${TOUCH_SELECTOR} &:active${ACTIVE_DISABLED_GUARD}`,
     );
     expect(rewriteHoverSelector('.a:hover, :is(.b, .c):hover')).toBe(
-      `${HOVER_GUARD} .a:hover, ${TOUCH_SELECTOR} .a:active, ${HOVER_GUARD} :is(.b, .c):hover, ${TOUCH_SELECTOR} :is(.b, .c):active`,
+      `${HOVER_GUARD} .a:hover, ${TOUCH_SELECTOR} .a:active${ACTIVE_DISABLED_GUARD}, ${HOVER_GUARD} :is(.b, .c):hover, ${TOUCH_SELECTOR} :is(.b, .c):active${ACTIVE_DISABLED_GUARD}`,
     );
     expect(rewriteHoverSelector('.ant-btn')).toBe('.ant-btn');
+  });
+
+  test('触屏按下态跳过禁用元素，且不抬高选择器特异性', () => {
+    expect(rewriteHoverSelector('a:hover')).toBe(
+      `${HOVER_GUARD} a:hover, ${TOUCH_SELECTOR} a:active${ACTIVE_DISABLED_GUARD}`,
+    );
+    expect(HOVER_GUARD.startsWith(':where(')).toBe(true);
+    expect(TOUCH_SELECTOR.startsWith(':where(')).toBe(true);
+    expect(ACTIVE_DISABLED_GUARD.startsWith(':where(')).toBe(true);
+    expect(ACTIVE_DISABLED_GUARD).toContain('[aria-disabled="true"]');
+    expect(ACTIVE_DISABLED_GUARD).toContain('[class*="-disabled"]');
   });
 
   test('改写 cssinjs 嵌套 hover 选择器', () => {
     expect(
       rewriteHoverCssObject({ '&:hover': { color: 'red' }, 'color': 'blue' }),
     ).toEqual({
-      [`${HOVER_GUARD} &:hover, ${TOUCH_SELECTOR} &:active`]: { color: 'red' },
+      [`${HOVER_GUARD} &:hover, ${TOUCH_SELECTOR} &:active${ACTIVE_DISABLED_GUARD}`]: {
+        color: 'red',
+      },
       color: 'blue',
     });
     expect(
@@ -108,7 +122,7 @@ describe('rewriteHoverSelector', () => {
           { color: 'gray' },
       }),
     ).toEqual({
-      [`.ant-segmented-item-disabled, ${HOVER_GUARD} & .ant-segmented-item-disabled:hover, ${TOUCH_SELECTOR} & .ant-segmented-item-disabled:active, .ant-segmented-item-disabled:focus`]:
+      [`.ant-segmented-item-disabled, ${HOVER_GUARD} & .ant-segmented-item-disabled:hover, ${TOUCH_SELECTOR} & .ant-segmented-item-disabled:active${ACTIVE_DISABLED_GUARD}, .ant-segmented-item-disabled:focus`]:
         { color: 'gray' },
     });
   });
@@ -128,6 +142,11 @@ describe('TouchFeedback', () => {
     expect(
       document.getElementById('antd-ui-touch-feedback-style')?.textContent,
     ).toContain('.ant-btn::after');
+    expect(
+      document.getElementById('antd-ui-touch-feedback-style')?.textContent,
+    ).toContain(
+      "a:active:not([disabled]):not([aria-disabled='true']):not([class*='-disabled'])",
+    );
     expect(screen.getByRole('button', { name: /保\s*存/ })).toBeInTheDocument();
   });
 
@@ -241,12 +260,12 @@ describe('TouchFeedback', () => {
 
     const checkboxHover = hoverParts.filter((part) => part.includes('ant-checkbox'));
     expect(checkboxHover.length).toBeGreaterThan(0);
-    expect(
-      checkboxHover.every((part) => part.startsWith('html:not(.antd-ui-touch) ')),
-    ).toBe(true);
-    expect(readStyleText()).toContain('html.antd-ui-touch');
-    expect(readStyleText()).toMatch(/html\.antd-ui-touch [^{]*ant-picker-cell:active/);
-    expect(readStyleText()).not.toContain(':where(html');
+    expect(checkboxHover.every((part) => part.startsWith(`${HOVER_GUARD} `))).toBe(true);
+    expect(readStyleText()).toContain(TOUCH_SELECTOR);
+    expect(readStyleText()).toMatch(
+      /:where\(html\.antd-ui-touch\) [^{]*ant-picker-cell:active:where\(:not\(:disabled\):not\(\[disabled\]\):not\(\[aria-disabled="true"\]\):not\(\[class\*="-disabled"\]\)\)/,
+    );
+    expect(readStyleText()).toContain(':where(html');
     expect(
       document.getElementById('antd-ui-touch-feedback-style')?.textContent,
     ).not.toContain(':where(');
