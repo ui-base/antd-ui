@@ -76,6 +76,7 @@ export const AdaptiveSelectOverlay: FC<OwnProps> = (props) => {
         <button
           type="button"
           className="antd-ui-adaptive-select-overlay-ok"
+          disabled={props.okDisabled}
           onClick={props.onOk}
         >
           {props.okText ?? readLocaleText(locale?.Modal?.okText, '确定')}

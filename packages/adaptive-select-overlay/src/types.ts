@@ -27,5 +27,7 @@ export type OwnProps = {
   onClose: () => void;
   /** 点击确定。 */
   onOk: () => void;
+  /** 禁用确定按钮。 */
+  okDisabled?: boolean;
   children?: ReactNode;
 };
