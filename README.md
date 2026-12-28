@@ -1,0 +1,35 @@
+# antd-ui
+
+基于 Ant Design 封装一系列可供 **PC 和 H5 共享** 的组件或钩子。
+
+- 一组件一包，独立发包
+- npm 包使用 scope：`@antd-ui/*`
+- 版本与 changelog：Changesets
+- `develop` 推送后对有 changeset 的包发 npm `next` 预览版；正式版走 `main`
+
+## 开发
+
+```bash
+pnpm install
+pnpm dev        # playground
+pnpm test
+pnpm build
+pnpm changeset  # 记录变更
+pnpm version    # bump 版本并写 CHANGELOG
+pnpm release    # 发布到 npm
+# 预览：pnpm add @antd-ui/<pkg>@next
+```
+
+工具链对齐 [aomex-contrib](https://github.com/aomex/aomex-contrib)：Node >= 24、pnpm、Prettier、commitlint、husky、TypeScript、vitest、tsdown、Changesets。本仓是前端库，构建目标为 browser，测试环境为 happy-dom。
+
+## 包
+
+| 包                                                          | 说明              |
+| ----------------------------------------------------------- | ----------------- |
+| [`config-provider`](./packages/config-provider)             | 共享配置 Provider |
+| [`use-notice`](./packages/use-notice)                       | 响应式反馈 Hook   |
+| [`adaptive-modal`](./packages/adaptive-modal)               | 响应式弹窗        |
+| [`adaptive-tooltip`](./packages/adaptive-tooltip)           | 响应式 Tooltip    |
+| [`crop-upload`](./packages/crop-upload)                     | 图片上传与裁剪    |
+| [`crop-upload-form-item`](./packages/crop-upload-form-item) | 裁剪上传表单项    |
+| [`tiptap`](./packages/tiptap)                               | 富文本编辑器      |

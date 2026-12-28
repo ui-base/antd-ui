@@ -1,0 +1,47 @@
+{
+  "name": "@antd-ui/crop-upload-form-item",
+  "version": "0.0.0",
+  "description": "将 crop-upload 接入 Form.Item 的表单字段",
+  "repository": "git@github.com:ui-base/antd-ui.git",
+  "homepage": "https://github.com/ui-base/antd-ui",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "prepublishOnly": "tsdown"
+  },
+  "types": "src/index.ts",
+  "exports": "./src/index.ts",
+  "files": [
+    "dist",
+    "LICENSE",
+    "package.json",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "types": "dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "access": "public"
+  },
+  "peerDependencies": {
+    "antd": "^6.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "@antd-ui/crop-upload": "workspace:^"
+  },
+  "devDependencies": {
+    "antd": "^6.7.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@antd-ui/crop-upload": "workspace:^"
+  }
+}

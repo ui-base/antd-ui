@@ -1,0 +1,10 @@
+packages:
+  - packages/*
+  - playground
+
+allowBuilds:
+  esbuild: true
+
+permissions:
+  tsdown:
+    skills: false

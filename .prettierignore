@@ -1,0 +1,6 @@
+dist/
+pnpm-lock.yaml
+CHANGELOG.md
+coverage/
+.changeset/
+!.changeset/config.json
