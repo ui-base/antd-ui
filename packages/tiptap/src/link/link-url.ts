@@ -4,8 +4,10 @@ const DOMAIN_LABEL = String.raw`[a-zA-Z0-9_-]+`;
 const URL_PORT = String.raw`:([1-9][0-9]{0,4})`;
 const URL_PORT_OPTIONAL = String.raw`(?::[1-9][0-9]{0,4})?`;
 const URL_HOST = String.raw`(?:(?:${DOMAIN_LABEL}\.)+${DOMAIN_LABEL}|${DOMAIN_LABEL}(?=${URL_PORT}))`;
-const URL_PATH = String.raw`(?:\/[a-zA-Z0-9_/-]*)?`;
-const AUTO_LINK_URL_BODY = String.raw`${URL_HOST}${URL_PORT_OPTIONAL}${URL_PATH}`;
+const URL_PATH = String.raw`(?:\/[^\s?#]*)?`;
+const URL_QUERY = String.raw`(?:\?[^\s#]*)?`;
+const URL_HASH = String.raw`(?:#[^\s]*)?`;
+const AUTO_LINK_URL_BODY = String.raw`${URL_HOST}${URL_PORT_OPTIONAL}${URL_PATH}${URL_QUERY}${URL_HASH}`;
 
 /** 匹配含下划线/连字符域名的 URL（linkifyjs 无协议时会漏掉带 _ 的域名） */
 const DOMAIN_URL_REGEX = new RegExp(

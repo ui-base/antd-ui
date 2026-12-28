@@ -34,13 +34,13 @@ export function getMainDomain(hostname: string): string {
   return parts.slice(-2).join('.');
 }
 
-/** 判断图片 URL 是否已属于当前站点（按 location.href 主域名匹配，含子域） */
+/** 判断图片 URL 是否已属于当前站点（当前 host 或其子域） */
 export function isOwnDomainImageUrl(src: string): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    const imageDomain = getMainDomain(new URL(src, window.location.origin).hostname);
-    const ownDomain = getMainDomain(new URL(window.location.href).hostname);
-    return imageDomain === ownDomain;
+    const imageHost = new URL(src, window.location.origin).hostname.toLowerCase();
+    const ownHost = new URL(window.location.href).hostname.toLowerCase();
+    return imageHost === ownHost || imageHost.endsWith(`.${ownHost}`);
   } catch {
     return false;
   }
@@ -109,7 +109,6 @@ export async function uploadTiptapImage(
 ): Promise<number | undefined> {
   const uploadId = crypto.randomUUID();
   const previewSrc = URL.createObjectURL(file);
-  const size = await resolveImageDisplaySize(editorLike, file);
 
   const imageType = editorLike.state.schema.nodes['image'];
   if (!imageType) {
@@ -121,8 +120,8 @@ export async function uploadTiptapImage(
     src: previewSrc,
     uploading: true,
     uploadId,
-    width: size.width,
-    height: size.height,
+    width: 320,
+    height: 180,
   });
 
   let nextPos: number | undefined;
@@ -130,9 +129,26 @@ export async function uploadTiptapImage(
     editorLike.dispatch(editorLike.state.tr.replaceSelectionWith(placeholder));
     nextPos = editorLike.state.selection.from;
   } else {
-    const insertPos = options?.pos ?? editorLike.state.selection.from;
+    const maxPos = editorLike.state.doc.content.size;
+    const rawPos = options?.pos ?? editorLike.state.selection.from;
+    const insertPos = Math.max(0, Math.min(rawPos, maxPos));
     editorLike.dispatch(editorLike.state.tr.insert(insertPos, placeholder));
     nextPos = insertPos + placeholder.nodeSize;
+  }
+
+  const size = await resolveImageDisplaySize(editorLike, file);
+  const sizedPos = findImagePosByUploadId(editorLike.state.doc, uploadId);
+  if (sizedPos !== null) {
+    const sizedNode = editorLike.state.doc.nodeAt(sizedPos);
+    if (sizedNode) {
+      editorLike.dispatch(
+        editorLike.state.tr.setNodeMarkup(sizedPos, undefined, {
+          ...sizedNode.attrs,
+          width: size.width,
+          height: size.height,
+        }),
+      );
+    }
   }
 
   try {
@@ -192,6 +208,21 @@ export async function uploadTiptapImages(
       pos = nextPos;
     }
   }
+}
+
+/** 文档里是否还有上传中的图片或 blob 预览地址。 */
+export function editorHasPendingImageUpload(editorLike: EditorLike): boolean {
+  let pending = false;
+  editorLike.state.doc.descendants((node) => {
+    if (node.type.name !== 'image') return;
+    const src = typeof node.attrs['src'] === 'string' ? node.attrs['src'] : '';
+    if (node.attrs['uploading'] === true || src.startsWith('blob:')) {
+      pending = true;
+      return false;
+    }
+    return undefined;
+  });
+  return pending;
 }
 
 function needsImageUpload(src: string, handlers: TiptapImageUploadHandlers): boolean {
@@ -287,12 +318,28 @@ async function uploadTiptapImageAtPos(
   }
 }
 
+function collectImageSrcsFromHtml(html: string): Set<string> {
+  const srcs = new Set<string>();
+  if (!html.trim() || typeof DOMParser === 'undefined') return srcs;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.body.querySelectorAll('img').forEach((img) => {
+    const src =
+      img.getAttribute('src') ||
+      img.getAttribute('data-src') ||
+      img.getAttribute('data-original');
+    if (src) srcs.add(src);
+  });
+  return srcs;
+}
+
 export async function reuploadExternalImagesInDocument(
   editorLike: EditorLike,
   handlers: TiptapImageUploadHandlers,
   clipboardFiles?: File[],
+  pastedHtml?: string,
 ) {
   const pending: Array<{ pos: number; src: string }> = [];
+  const pastedSrcs = pastedHtml ? collectImageSrcsFromHtml(pastedHtml) : null;
 
   editorLike.state.doc.descendants((node, pos) => {
     if (node.type.name !== 'image') return;
@@ -300,12 +347,16 @@ export async function reuploadExternalImagesInDocument(
 
     const src = node.attrs['src'] as string | undefined;
     if (!src || !needsImageUpload(src, handlers)) return;
+    if (pastedSrcs && pastedSrcs.size > 0 && !pastedSrcs.has(src)) return;
 
     pending.push({ pos, src });
   });
 
+  const pairedFiles =
+    clipboardFiles && clipboardFiles.length === pending.length ? clipboardFiles : null;
+
   for (const [index, item] of pending.entries()) {
-    const clipboardFile = clipboardFiles?.[index];
+    const clipboardFile = pairedFiles?.[index];
     await uploadTiptapImageAtPos(
       editorLike,
       item.pos,
@@ -349,14 +400,10 @@ function getImageFilesFromClipboard(event: ClipboardEvent): File[] {
 export function createTiptapImageEditorProps(
   getHandlers: () => TiptapImageUploadHandlers,
 ): Pick<EditorProps, 'handlePaste' | 'handleDrop' | 'transformPastedHTML'> {
-  let pasteUploading = false;
+  let pasteChain = Promise.resolve();
 
   const runPasteUpload = (task: () => Promise<void>) => {
-    if (pasteUploading) return;
-    pasteUploading = true;
-    void task().finally(() => {
-      pasteUploading = false;
-    });
+    pasteChain = pasteChain.then(task, task);
   };
 
   return {
@@ -374,13 +421,19 @@ export function createTiptapImageEditorProps(
         return true;
       }
 
-      if (hasRichHtml && (pastedHtmlContainsImages(html) || files.length > 0)) {
+      if (
+        (hasRichHtml || isPasteImageOnlyHtml(html)) &&
+        (pastedHtmlContainsImages(html) || files.length > 0)
+      ) {
         setTimeout(() => {
           if (pastedHtmlContainsImages(html)) {
-            void reuploadExternalImagesInDocument(
-              view,
-              getHandlers(),
-              files.length > 0 ? files : undefined,
+            runPasteUpload(() =>
+              reuploadExternalImagesInDocument(
+                view,
+                getHandlers(),
+                files.length > 0 ? files : undefined,
+                html,
+              ),
             );
             return;
           }

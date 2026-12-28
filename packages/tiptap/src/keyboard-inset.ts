@@ -47,6 +47,7 @@ export function useKeyboardInset(
     ).virtualKeyboard;
 
     if (virtualKeyboard) {
+      const previousOverlaysContent = virtualKeyboard.overlaysContent;
       virtualKeyboard.overlaysContent = true;
       const onGeometry = () => {
         write(virtualKeyboard.boundingRect.height);
@@ -55,6 +56,7 @@ export function useKeyboardInset(
       virtualKeyboard.addEventListener('geometrychange', onGeometry);
       return () => {
         virtualKeyboard.removeEventListener('geometrychange', onGeometry);
+        virtualKeyboard.overlaysContent = previousOverlaysContent;
         node.style.setProperty('--antd-ui-tiptap-keyboard-inset', '0px');
       };
     }

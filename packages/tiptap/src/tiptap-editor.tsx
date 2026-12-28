@@ -1,6 +1,7 @@
 import { AdaptiveModal } from '@antd-ui/adaptive-modal';
 import { useIsMobile, useLanguage, useTranslate } from '@antd-ui/config-provider';
 import { useNotice } from '@antd-ui/use-notice';
+import { isAllowedUri } from '@tiptap/extension-link';
 import { isValidYoutubeUrl } from '@tiptap/extension-youtube';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
 import { Button, Form, Input, theme } from 'antd';
@@ -25,6 +26,7 @@ import { i18n } from './i18n/index.ts';
 import { readFileAsDataUrl } from './image/default-upload.ts';
 import {
   createTiptapImageEditorProps,
+  editorHasPendingImageUpload,
   reuploadExternalImagesInDocument,
   uploadTiptapImage,
   type TiptapImageUploadHandlers,
@@ -51,6 +53,19 @@ function resolveToolbarPosition(
   return isMobile ? 'bottom' : 'top';
 }
 
+function normalizeImageUrl(raw: string): string | null {
+  if (raw.startsWith('/')) return raw;
+  try {
+    const parsed = raw.startsWith('//') ? new URL(`https:${raw}`) : new URL(raw);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return null;
+    }
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * 基于 Tiptap 与 Ant Design 的富文本编辑器。
  * 跟随 `@antd-ui/config-provider` 的 `isMobile`。
@@ -65,9 +80,12 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
   const { token } = theme.useToken();
   const { status } = Form.Item.useStatus();
   const preset = props.preset ?? 'full';
+  const featuresKey = JSON.stringify(props.features ?? {});
   const features = useMemo(
     () => resolveFeatures(preset, props.features),
-    [preset, props.features],
+    // 按内容比较，避免调用方每次渲染传入新的 features 对象导致编辑器重建。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [preset, featuresKey],
   );
   const toolbarPosition = resolveToolbarPosition(props.toolbarPosition, isMobile);
   const disabled = (props.disabled ?? false) || (props.readOnly ?? false);
@@ -89,7 +107,12 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
   const editorInstanceRef = useRef<Editor | null>(null);
   const valueRef = useRef(value);
   const onChangeRef = useRef(props.onChange);
-  const lastEmittedHtmlRef = useRef<string | null>(null);
+  const onFocusRef = useRef(props.onFocus);
+  const onBlurRef = useRef(props.onBlur);
+  const onReadyRef = useRef(props.onReady);
+  const readyEditorRef = useRef<Editor | null>(null);
+  const controlledRef = useRef(props.value !== undefined);
+  const emitHtmlRef = useRef<() => void>(() => {});
   const [changeCounter, setChangeCounter] = useState(0);
 
   const t = translate as unknown as (key: string) => string;
@@ -164,11 +187,11 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
       },
       onFocus: () => {
         setFocused(true);
-        props.onFocus?.();
+        onFocusRef.current?.();
       },
       onBlur: () => {
         setFocused(false);
-        props.onBlur?.();
+        onBlurRef.current?.();
       },
     },
     [extensions],
@@ -184,29 +207,45 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
     editorRef.current = editor;
     valueRef.current = value;
     onChangeRef.current = props.onChange;
+    onFocusRef.current = props.onFocus;
+    onBlurRef.current = props.onBlur;
+    onReadyRef.current = props.onReady;
+    controlledRef.current = props.value !== undefined;
   });
 
   useEffect(() => {
-    if (editor) {
-      props.onReady?.(editor);
+    if (!editor || readyEditorRef.current === editor) return;
+    readyEditorRef.current = editor;
+    onReadyRef.current?.(editor);
+  }, [editor]);
+
+  const emitHtml = () => {
+    const currentEditor = editorRef.current;
+    if (!currentEditor || currentEditor.isDestroyed) return;
+    if (editorHasPendingImageUpload(currentEditor.view)) return;
+    const html = normalizeEditorHtml(currentEditor.getHTML());
+    if (html === normalizeEditorHtml(valueRef.current)) return;
+    if (!controlledRef.current) {
+      setInnerValue(html);
     }
-  }, [editor, props.onReady]);
+    onChangeRef.current?.(html);
+  };
+  emitHtmlRef.current = emitHtml;
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      if (!editorRef.current) return;
-      const html = normalizeEditorHtml(editorRef.current.getHTML());
-      if (html === normalizeEditorHtml(valueRef.current)) return;
-      lastEmittedHtmlRef.current = html;
-      if (props.value === undefined) {
-        setInnerValue(html);
-      }
-      onChangeRef.current?.(html);
+      emitHtmlRef.current();
     }, 200);
     return () => window.clearTimeout(timer);
   }, [changeCounter, props.value]);
 
-  useImperativeHandle(props.ref, () => ({ editor: editorRef.current }), []);
+  useEffect(() => {
+    return () => {
+      emitHtmlRef.current();
+    };
+  }, []);
+
+  useImperativeHandle(props.ref, () => ({ editor }), [editor]);
 
   useEffect(() => {
     editorRef.current?.setEditable(!disabled);
@@ -229,7 +268,6 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
   useEffect(() => {
     if (!editorRef.current) return;
     const normalizedValue = normalizeEditorHtml(value ?? '');
-    if (lastEmittedHtmlRef.current === normalizedValue) return;
     const editorHtml = normalizeEditorHtml(editorRef.current.getHTML());
     if (editorHtml === normalizedValue) return;
     editorRef.current.commands.setContent(normalizedValue, {
@@ -256,6 +294,10 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
     if (!currentEditor) return;
     const url = linkUrl.trim();
     if (currentEditor.isActive('image')) {
+      if (url && !isAllowedUri(url)) {
+        notice.toast({ content: translate('linkUrlInvalid'), type: 'error' });
+        return;
+      }
       currentEditor
         .chain()
         .focus()
@@ -264,10 +306,19 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
     } else if (!url) {
       currentEditor.chain().focus().extendMarkRange('link').unsetLink().run();
     } else {
-      currentEditor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+      const ok = currentEditor
+        .chain()
+        .focus()
+        .extendMarkRange('link')
+        .setLink({ href: url })
+        .run();
+      if (!ok) {
+        notice.toast({ content: translate('linkUrlInvalid'), type: 'error' });
+        return;
+      }
     }
     setLinkOpen(false);
-  }, [linkUrl]);
+  }, [linkUrl, notice, translate]);
 
   const removeLink = useCallback(() => {
     const currentEditor = editorRef.current;
@@ -288,21 +339,15 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
       notice.toast({ content: translate('imageUrlRequired'), type: 'warning' });
       return;
     }
-    let normalized = raw;
-    try {
-      const origin =
-        typeof window === 'undefined' ? 'http://localhost' : window.location.origin;
-      const parsed = new URL(raw, origin);
-      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-        notice.toast({ content: translate('imageUrlHttpsOnly'), type: 'error' });
-        return;
-      }
-      normalized = parsed.href;
-    } catch {
-      if (!raw.startsWith('/')) {
-        notice.toast({ content: translate('imageUrlInvalid'), type: 'error' });
-        return;
-      }
+    const normalized = normalizeImageUrl(raw);
+    if (!normalized) {
+      notice.toast({
+        content: /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(raw)
+          ? translate('imageUrlHttpsOnly')
+          : translate('imageUrlInvalid'),
+        type: 'error',
+      });
+      return;
     }
     const ok = currentEditor.chain().focus().setImage({ src: normalized }).run();
     if (!ok) {

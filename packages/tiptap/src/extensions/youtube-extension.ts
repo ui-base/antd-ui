@@ -165,12 +165,15 @@ export const TiptapYoutube = Youtube.extend({
           const el = element as HTMLElement;
           const iframe = el.querySelector('iframe');
           const style = el.getAttribute('style') ?? '';
+          const marginLeftAuto = /margin-left:\s*auto/.test(style);
+          const marginRightAuto = /margin-right:\s*auto/.test(style);
+          const marginRightZero = /margin-right:\s*0(?:px)?/.test(style);
           const textAlign =
-            style.includes('margin-left: auto') && style.includes('margin-right: auto')
-              ? style.includes('margin-right: 0')
+            marginLeftAuto && marginRightAuto
+              ? 'center'
+              : marginLeftAuto && marginRightZero
                 ? 'right'
-                : 'center'
-              : undefined;
+                : undefined;
           const widthMatch = style.match(/width:\s*(\d+)px/);
           const heightMatch = style.match(/height:\s*(\d+)px/);
 

@@ -21,7 +21,7 @@ describe('SSR', () => {
                 <TiptapEditor defaultValue="<p>你好</p>" />
               </Form.Item>
             </Form>
-            <TiptapReview html="<p>预览内容</p>" />
+            <TiptapReview html="<p>预览内容</p><script>alert(1)</script>" />
           </App>
         </ConfigProvider>
       </AntdConfigProvider>,
@@ -30,6 +30,7 @@ describe('SSR', () => {
     expect(html).toContain('antd-ui-tiptap');
     expect(html).toContain('请输入正文');
     expect(html).toContain('预览内容');
+    expect(html).not.toContain('<script>');
     expect(() => ensureTiptapStyles()).not.toThrow();
   });
 });

@@ -1,5 +1,11 @@
 import Image from '@tiptap/extension-image';
+import { isAllowedUri } from '@tiptap/extension-link';
 import { mergeAttributes, ResizableNodeView } from '@tiptap/react';
+
+function readSafeHref(href: string | null | undefined): string | null {
+  if (!href) return null;
+  return isAllowedUri(href) ? href : null;
+}
 
 function createImageUploadIndicator() {
   const element = document.createElement('div');
@@ -108,7 +114,7 @@ export const TiptapImage = Image.extend({
         default: null,
         parseHTML: (element) => {
           const anchor = element.closest('a');
-          return anchor?.getAttribute('href') ?? null;
+          return readSafeHref(anchor?.getAttribute('href'));
         },
       },
       referrerpolicy: {
@@ -147,7 +153,7 @@ export const TiptapImage = Image.extend({
           const anchor = img.closest('a');
           const textAlign = img.style.textAlign;
           return {
-            href: anchor?.getAttribute('href') ?? null,
+            href: readSafeHref(anchor?.getAttribute('href')),
             ...(textAlign ? { textAlign } : {}),
           };
         },
@@ -163,7 +169,8 @@ export const TiptapImage = Image.extend({
       'img',
       mergeAttributes(this.options.HTMLAttributes, imgAttributes),
     ];
-    if (!href) return img;
+    const safeHref = readSafeHref(typeof href === 'string' ? href : null);
+    if (!safeHref) return img;
 
     const linkClass = ['tiptap-image-link'];
     if (textAlign === 'center') linkClass.push('tiptap-image-link--center');
@@ -172,7 +179,7 @@ export const TiptapImage = Image.extend({
     return [
       'a',
       {
-        href,
+        href: safeHref,
         rel: 'noopener noreferrer',
         target: '_blank',
         class: linkClass.join(' '),

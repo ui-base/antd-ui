@@ -5,6 +5,7 @@ import { zh } from './zh-cn.ts';
 export default I18n.satisfies(zh).define({
   imageInsertUrlPlaceholder: 'https://example.com/image.png',
   linkPlaceholder: 'https://',
+  linkUrlInvalid: '請輸入有效的連結',
   youtubePlaceholder: 'https://www.youtube.com/watch?v=… / https://youtu.be/…',
   fontGeorgia: 'Georgia',
   fontArial: 'Arial',

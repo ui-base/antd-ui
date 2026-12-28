@@ -75,6 +75,7 @@ export const zh = I18n.define({
   imageLinkTitle: '图片链接',
   removeLink: '移除链接',
   linkPlaceholder: 'https://',
+  linkUrlInvalid: '请输入有效的链接',
   youtubeTitle: '嵌入 YouTube',
   youtubeUrlRequired: '请输入 YouTube 链接',
   youtubeUrlInvalid: '不是有效的 YouTube 链接（支持 watch、youtu.be、embed 等格式）',

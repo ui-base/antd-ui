@@ -1,6 +1,7 @@
 import { theme } from 'antd';
 import { useEffect, useMemo } from 'react';
 import type { FC } from 'react';
+import { sanitizeReviewHtml } from './html/sanitize.ts';
 import { createTiptapTokenStyle, ensureTiptapStyles } from './styles.ts';
 import type { TiptapReviewProps } from './types.ts';
 import { mergeClassName, mergeStyle } from './utils.ts';
@@ -18,7 +19,7 @@ export const TiptapReview: FC<TiptapReviewProps> = (props) => {
     <div
       className={mergeClassName('antd-ui-tiptap-review', props.className)}
       style={mergeStyle(tokenStyle, props.style)}
-      dangerouslySetInnerHTML={{ __html: props.html }}
+      dangerouslySetInnerHTML={{ __html: sanitizeReviewHtml(props.html) }}
     />
   );
 };

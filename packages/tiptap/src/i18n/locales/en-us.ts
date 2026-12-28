@@ -77,6 +77,7 @@ export const en = I18n.satisfies(zh).define({
   imageLinkTitle: 'Image link',
   removeLink: 'Remove link',
   linkPlaceholder: 'https://',
+  linkUrlInvalid: 'Please enter a valid link',
   youtubeTitle: 'Embed YouTube',
   youtubeUrlRequired: 'Please enter a YouTube URL',
   youtubeUrlInvalid: 'Invalid YouTube URL (supports watch, youtu.be, embed, etc.)',
