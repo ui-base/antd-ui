@@ -1,12 +1,276 @@
-import { render, screen } from '@testing-library/react';
-import { expect, test } from 'vitest';
-import { ConfigProvider } from '../src/index.ts';
+import { ConfigProvider as AntdConfigProvider } from 'antd';
+import byBY from 'antd/locale/by_BY';
+import enUS from 'antd/locale/en_US';
+import sqAL from 'antd/locale/sq_AL';
+import zhCN from 'antd/locale/zh_CN';
+import { render, renderHook, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, describe, expect, test } from 'vitest';
+import {
+  ConfigProvider,
+  createI18n,
+  I18N_LANGUAGES,
+  loadI18nLocale,
+  useConfig,
+  useIsMobile,
+  useLanguage,
+  useTranslate,
+} from '../src/index.ts';
+import { i18nLanguageAlias, resolveI18nLanguage } from '../src/i18n/languages.ts';
+import { normalizeLanguage, resolveLanguage } from '../src/language.ts';
 
-test('透传 children', () => {
-  render(
-    <ConfigProvider>
-      <span>ready</span>
-    </ConfigProvider>,
-  );
-  expect(screen.getByText('ready')).toBeInTheDocument();
+function mockMatchMedia(matches: boolean) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: (query: string) => ({
+      matches,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  });
+}
+
+afterEach(() => {
+  mockMatchMedia(false);
+});
+
+describe('language', () => {
+  test('规范常见语言码', () => {
+    expect(normalizeLanguage('zh')).toBe('zh-CN');
+    expect(normalizeLanguage('zh-Hans')).toBe('zh-CN');
+    expect(normalizeLanguage('zh_TW')).toBe('zh-TW');
+    expect(normalizeLanguage('zh-HK')).toBe('zh-HK');
+    expect(normalizeLanguage('en-GB')).toBe('en-GB');
+    expect(normalizeLanguage('ja')).toBe('ja-JP');
+    expect(normalizeLanguage('pt')).toBe('pt-PT');
+    expect(normalizeLanguage('xx-YY')).toBe('zh-CN');
+  });
+
+  test('resolveI18nLanguage 按 RFC 4647 回退', () => {
+    expect(resolveI18nLanguage('zh-Hans-CN')).toBe('zh-CN');
+    expect(resolveI18nLanguage('zh-Hant')).toBe('zh-TW');
+    expect(resolveI18nLanguage('en')).toBe('en-US');
+    expect(resolveI18nLanguage('*')).toBeUndefined();
+    expect(resolveI18nLanguage('xx-YY')).toBeUndefined();
+  });
+
+  test('语言列表与 antd locale 对齐，并识别横线、下划线和大小写', () => {
+    expect(I18N_LANGUAGES).toHaveLength(73);
+    expect(I18N_LANGUAGES).toContain('sq-AL');
+    expect(I18N_LANGUAGES).toContain('be-BY');
+    expect(I18N_LANGUAGES).toContain('tk-TM');
+
+    expect(resolveI18nLanguage('zh_CN')).toBe('zh-CN');
+    expect(resolveI18nLanguage('zh-cn')).toBe('zh-CN');
+    expect(resolveI18nLanguage('zh_cn')).toBe('zh-CN');
+    expect(resolveI18nLanguage('ZH-CN')).toBe('zh-CN');
+    expect(resolveI18nLanguage('ZH_CN')).toBe('zh-CN');
+    expect(resolveI18nLanguage('Zh_cN')).toBe('zh-CN');
+
+    expect(resolveI18nLanguage('by')).toBe('be-BY');
+    expect(resolveI18nLanguage('by_BY')).toBe('be-BY');
+    expect(resolveI18nLanguage('BY-by')).toBe('be-BY');
+    expect(resolveI18nLanguage('tk_TK')).toBe('tk-TM');
+    expect(resolveI18nLanguage('TK-tk')).toBe('tk-TM');
+    expect(resolveI18nLanguage('sq')).toBe('sq-AL');
+    expect(resolveI18nLanguage('sq_AL')).toBe('sq-AL');
+    expect(resolveI18nLanguage('uz-latn')).toBe('uz-UZ');
+    expect(resolveI18nLanguage('ku')).toBe('kmr-IQ');
+    expect(resolveI18nLanguage('ku_IQ')).toBe('ku-IQ');
+  });
+
+  test('i18nx 别名覆盖横线、下划线和大小写', () => {
+    expect(i18nLanguageAlias['zh-CN']).toBe('zh-CN');
+    expect(i18nLanguageAlias['zh_CN']).toBe('zh-CN');
+    expect(i18nLanguageAlias['zh-cn']).toBe('zh-CN');
+    expect(i18nLanguageAlias['zh_cn']).toBe('zh-CN');
+    expect(i18nLanguageAlias['ZH-CN']).toBe('zh-CN');
+    expect(i18nLanguageAlias['ZH_CN']).toBe('zh-CN');
+    expect(i18nLanguageAlias['Zh_cN']).toBe('zh-CN');
+    expect(i18nLanguageAlias['by_BY']).toBe('be-BY');
+    expect(i18nLanguageAlias['TK-tk']).toBe('tk-TM');
+    expect(i18nLanguageAlias['UZ_latn']).toBe('uz-UZ');
+  });
+
+  test('显式 language 优先于 antd locale', () => {
+    expect(resolveLanguage({ language: 'en-US', antdLocale: 'zh-cn' })).toBe('en-US');
+    expect(resolveLanguage({ antdLocale: 'zh-cn' })).toBe('zh-CN');
+  });
+});
+
+describe('ConfigProvider', () => {
+  test('透传 children', () => {
+    render(
+      <ConfigProvider>
+        <span>ready</span>
+      </ConfigProvider>,
+    );
+    expect(screen.getByText('ready')).toBeInTheDocument();
+  });
+
+  test('可通过 props 覆盖 isMobile 与 language', () => {
+    function Demo() {
+      const config = useConfig();
+      return (
+        <span>
+          {config.isMobile ? 'H5' : 'PC'}-{config.language}
+        </span>
+      );
+    }
+
+    render(
+      <ConfigProvider isMobile language="en-US">
+        <Demo />
+      </ConfigProvider>,
+    );
+    expect(screen.getByText('H5-en-US')).toBeInTheDocument();
+  });
+
+  test('可下发组件局部样式配置', () => {
+    function Demo() {
+      const config = useConfig();
+      return <span>{config.components?.notice?.className}</span>;
+    }
+
+    render(
+      <ConfigProvider components={{ notice: { className: 'notice-local' } }}>
+        <Demo />
+      </ConfigProvider>,
+    );
+    expect(screen.getByText('notice-local')).toBeInTheDocument();
+  });
+
+  test('未传 language 时跟随 antd locale', () => {
+    function Demo() {
+      return <span>{useLanguage()}</span>;
+    }
+
+    render(
+      <AntdConfigProvider locale={enUS}>
+        <ConfigProvider>
+          <Demo />
+        </ConfigProvider>
+      </AntdConfigProvider>,
+    );
+    expect(screen.getByText('en-US')).toBeInTheDocument();
+  });
+
+  test('跟随 antd 非规范 locale 字段', () => {
+    function Demo() {
+      return <span>{useLanguage()}</span>;
+    }
+
+    const { rerender } = render(
+      <AntdConfigProvider locale={byBY}>
+        <ConfigProvider>
+          <Demo />
+        </ConfigProvider>
+      </AntdConfigProvider>,
+    );
+    expect(screen.getByText('be-BY')).toBeInTheDocument();
+
+    rerender(
+      <AntdConfigProvider locale={sqAL}>
+        <ConfigProvider>
+          <Demo />
+        </ConfigProvider>
+      </AntdConfigProvider>,
+    );
+    expect(screen.getByText('sq-AL')).toBeInTheDocument();
+  });
+
+  test('视口变化时自动判断 isMobile', () => {
+    mockMatchMedia(true);
+
+    function Demo() {
+      return <span>{useIsMobile() ? 'H5' : 'PC'}</span>;
+    }
+
+    render(
+      <ConfigProvider>
+        <Demo />
+      </ConfigProvider>,
+    );
+    expect(screen.getByText('H5')).toBeInTheDocument();
+  });
+});
+
+describe('useConfig fallback', () => {
+  test('未包裹 Provider 时仍可读取全局判断结果', () => {
+    const wrapper = (props: { children: ReactNode }) => (
+      <AntdConfigProvider locale={zhCN}>{props.children}</AntdConfigProvider>
+    );
+    const { result } = renderHook(() => useConfig(), { wrapper });
+    expect(result.current.isMobile).toBe(false);
+    expect(result.current.language).toBe('zh-CN');
+  });
+});
+
+describe('createI18n', () => {
+  test('中英同步，缺语言包时回退英文', async () => {
+    const i18n = createI18n({
+      zh: { hello: '你好' },
+      en: { hello: 'Hello' },
+      load: async (file) => {
+        if (file === 'ja-jp') {
+          return { default: { hello: 'こんにちは' } };
+        }
+        const error = new Error(`missing ${file}`) as NodeJS.ErrnoException;
+        error.code = 'ERR_MODULE_NOT_FOUND';
+        throw error;
+      },
+    });
+
+    expect(i18n.t('hello', {}, 'zh-CN')).toBe('你好');
+    expect(i18n.t('hello', {}, 'zh_cn')).toBe('你好');
+    expect(i18n.t('hello', {}, 'ZH_CN')).toBe('你好');
+    expect(i18n.t('hello', {}, 'en-GB')).toBe('Hello');
+    expect(i18n.t('hello', {}, 'EN_us')).toBe('Hello');
+    expect(i18n.t('hello', {}, 'ja-JP')).toBe('你好');
+    await i18n.changeLanguage('ja-JP');
+    expect(i18n.t('hello', {}, 'ja-JP')).toBe('こんにちは');
+    await i18n.changeLanguage('JA_jp');
+    expect(i18n.t('hello', {}, 'JA_jp')).toBe('こんにちは');
+    await i18n.changeLanguage('de-DE');
+    expect(i18n.t('hello', {}, 'de-DE')).toBe('Hello');
+  });
+
+  test('ConfigProvider 加载语言后 useTranslate 可读到对应文案', async () => {
+    const i18n = createI18n({
+      zh: { hello: '你好' },
+      en: { hello: 'Hello' },
+      load: async (file) => {
+        if (file === 'ja-jp') {
+          return { default: { hello: 'こんにちは' } };
+        }
+        const error = new Error(`missing ${file}`) as NodeJS.ErrnoException;
+        error.code = 'ERR_MODULE_NOT_FOUND';
+        throw error;
+      },
+    });
+
+    function Demo() {
+      const t = useTranslate(i18n);
+      return <span>{t('hello')}</span>;
+    }
+
+    render(
+      <ConfigProvider language="ja-JP">
+        <Demo />
+      </ConfigProvider>,
+    );
+
+    expect(await screen.findByText('こんにちは')).toBeInTheDocument();
+  });
+
+  test('loadI18nLocale 拒绝非法文件名', async () => {
+    await expect(loadI18nLocale(import.meta.url, '../zh-cn')).rejects.toThrow(
+      '非法的语言包文件名',
+    );
+  });
 });

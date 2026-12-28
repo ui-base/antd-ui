@@ -39,5 +39,8 @@
     "antd": "^6.7.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "dependencies": {
+    "@i18nx/react": "^0.3.1"
   }
 }

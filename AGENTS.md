@@ -8,6 +8,7 @@
 - 对 `antd`、`react`、`react-dom` 使用 **peerDependencies**，不要打进产物
 - 包之间互相依赖时使用 `workspace:^`
 - 组件需同时考虑桌面与移动端交互，不要做成仅 PC 可用的封装
+- 样式优先消费 antd token；允许用户通过 ConfigProvider、组件 props 或单次调用覆盖 `className` / `classNames` / `styles`
 - 不要再做一个聚合全部组件的 `@antd-ui/antd-ui` 总包
 
 ## 组件写法
@@ -38,6 +39,16 @@ export const Xxxx: FC<OwnProps> = (props) => {};
 - 测试：vitest + happy-dom + Testing Library
 - 构建：各包 `prepublishOnly`（tsdown，`platform: browser`）；默认走仓库根 `tsdown.config.ts`
 - 本地预览：`pnpm dev`（`playground`）
+
+## 国际化
+
+- 语言码使用 BCP 47 闭集（`I18N_LANGUAGES`），与 antd locale 对齐，母本为 `zh-CN`；解析走 `resolveI18nLanguage`
+- 横线 / 下划线 / 大小写，以及 antd 的 `by_BY`、`tk_TK`、`zh_CN`、`uz-latn` 等写法走别名，归一到规范码
+- i18n 运行时使用 `@i18nx/react`：`createI18n` 返回 `I18n` 实例；`ConfigProvider` 加载语言后写入 `I18n.Context`；组件用 `useTranslate` / `i18n.Translate` 读文案
+- 有文案的包把语言包放在 `src/i18n/locales/`：`zh-cn.ts` 为母本并用 `I18n.define`，`en-us.ts` 用 `I18n.satisfies(zh).define` 同步打进主包，其余语言 `export default I18n.satisfies(zh).define(...)`
+- `en-GB`、`fr-BE`、`fr-CA`、`nl-BE`、`es-US` 走文件别名，不单独建文件
+- 根目录 `tsdown.config.ts` 必须从 `tsdown.shared.ts` 导入 `defineConfig`，由构建钩子把语言包编到 `dist/locales`
+- 语言包加载写 `load: (file) => loadI18nLocale(import.meta.url, file)`，从 `@antd-ui/config-provider` 导入
 
 ## 发包
 

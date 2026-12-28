@@ -1,0 +1,36 @@
+import type { ReactNode } from 'react';
+import type { I18nLanguage } from './i18n/languages.ts';
+import type { ComponentConfig } from './style.ts';
+
+/** `ConfigProvider` 自身 props。 */
+export type OwnProps = {
+  children?: ReactNode;
+  /**
+   * 是否移动端。未传时按视口宽度自动判断。
+   */
+  isMobile?: boolean;
+  /**
+   * 语言。未传时依次跟随 antd `ConfigProvider` locale、浏览器语言。
+   * 默认值：跟随上下文，最终回退 `zh-CN`
+   */
+  language?: string;
+  /**
+   * 移动端断点，单位 px。视口宽度小于该值时视为移动端。
+   * 默认值：`768`
+   */
+  mobileBreakpoint?: number;
+  /**
+   * 组件局部样式配置。主题色、圆角、字号等请优先改 antd `ConfigProvider` 的 token。
+   */
+  components?: ComponentConfig;
+};
+
+/** 全局共享配置。 */
+export type ConfigContextValue = {
+  /** 当前是否为移动端。 */
+  isMobile: boolean;
+  /** 当前语言，已规范为闭集中的 BCP 47 语言码，如 `zh-CN`、`en-US`。 */
+  language: I18nLanguage;
+  /** 组件局部样式配置。 */
+  components?: ComponentConfig;
+};

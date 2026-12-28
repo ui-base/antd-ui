@@ -1,0 +1,9 @@
+import { I18n } from '@i18nx/react';
+import { zh } from './zh-cn.ts';
+
+/** mk-mk */
+export default I18n.satisfies(zh).define({
+  ok: 'Во ред',
+  cancel: 'Откажи',
+  iSee: 'Разбрав',
+});

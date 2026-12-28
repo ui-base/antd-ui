@@ -1,6 +1,8 @@
 # @antd-ui/config-provider
 
-共享配置 Provider，供其它组件读取端类型与主题等。当前为脚手架阶段，正式 API 尚未实现。
+共享配置 Provider，全局提供 `isMobile` 与 `language`，供其它组件和钩子读取。
+
+未传 `isMobile` 时，按视口宽度自动判断；未传 `language` 时，依次跟随 antd `ConfigProvider` locale、浏览器语言，最终回退 `zh-CN`。语言码使用与 antd locale 对齐的 BCP 47 闭集（如 `zh-CN`、`en-US`、`ja-JP`）。`zh_CN`、`zh-cn`、`ZH_CN` 等横线 / 下划线 / 大小写写法，以及 antd 的 `by`、`tk_TK`、`uz-latn` 会归一到规范码。
 
 ---
 
@@ -12,21 +14,93 @@ pnpm add @antd-ui/config-provider antd react react-dom
 
 对等依赖：`antd`、`react`、`react-dom`。
 
+若要跟随 antd locale，请把本 Provider 放在 antd `ConfigProvider` 内部。
+
 ---
 
 ## 2. 用法
 
 ```tsx
-import { ConfigProvider } from '@antd-ui/config-provider';
+import { ConfigProvider as AntdConfigProvider } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
+import {
+  ConfigProvider,
+  useConfig,
+  useIsMobile,
+  useLanguage,
+} from '@antd-ui/config-provider';
 
-export function Demo({ children }: { children?: React.ReactNode }) {
-  return <ConfigProvider>{children}</ConfigProvider>;
+function Demo() {
+  const { isMobile, language } = useConfig();
+  const mobile = useIsMobile();
+  const lang = useLanguage();
+
+  return (
+    <span>
+      {isMobile || mobile ? 'H5' : 'PC'} / {language || lang}
+    </span>
+  );
 }
+
+export function AppDemo({ children }: { children?: React.ReactNode }) {
+  return (
+    <AntdConfigProvider locale={zhCN}>
+      <ConfigProvider>
+        <Demo />
+        {children}
+      </ConfigProvider>
+    </AntdConfigProvider>
+  );
+}
+```
+
+也可以显式覆盖：
+
+```tsx
+<ConfigProvider isMobile language="en-US" mobileBreakpoint={768}>
+  {children}
+</ConfigProvider>
+```
+
+主题色、圆角、字号请优先改 antd `ConfigProvider` 的 token。组件局部样式可通过 `components` 下发：
+
+```tsx
+<ConfigProvider components={{ notice: { className: 'notice-local' } }}>
+  {children}
+</ConfigProvider>
 ```
 
 ---
 
-## 3. 本地开发
+## 3. API
+
+### `ConfigProvider`
+
+| 参数               | 说明                               | 默认值                                               |
+| ------------------ | ---------------------------------- | ---------------------------------------------------- |
+| `isMobile`         | 是否移动端                         | 视口宽度小于 `mobileBreakpoint` 时为 `true`          |
+| `language`         | BCP 47 语言码，如 `zh-CN`、`en-US` | 跟随 antd locale，再跟随浏览器语言，最终回退 `zh-CN` |
+| `mobileBreakpoint` | 移动端断点，单位 px                | `768`                                                |
+| `components`       | 组件局部样式配置                   | -                                                    |
+| `children`         | 子节点                             | -                                                    |
+
+### Hooks
+
+| Hook            | 说明                          |
+| --------------- | ----------------------------- |
+| `useConfig()`   | 返回 `{ isMobile, language }` |
+| `useIsMobile()` | 返回当前是否为移动端          |
+| `useLanguage()` | 返回当前语言                  |
+
+未包裹 `ConfigProvider` 时，这些 Hook 仍会自动判断，便于单独使用。
+
+其它组件包的文案按 aomex 约定组织：`src/i18n/locales/zh-cn.ts` 为母本，`en-us.ts` 同步打进主包，其余语言 `export default` 并由 `createI18n` + `loadI18nLocale` 懒加载。`en-GB` 复用英文包。
+
+i18n 运行时使用 `@i18nx/react`。`createI18n` 返回 `I18n` 实例；`ConfigProvider` 会先 `ensureI18nLanguage`，再写入 `I18n.Context`。组件内可用 `useTranslate(i18n)` 或 `<i18n.Translate path="ok" />` 读取文案。语言包用 `I18n.define` / `I18n.satisfies(zh).define` 定义。
+
+---
+
+## 4. 本地开发
 
 在仓库根目录：
 

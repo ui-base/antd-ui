@@ -1,11 +1,40 @@
 import { AdaptiveModal } from '@antd-ui/adaptive-modal';
 import { AdaptiveTooltip } from '@antd-ui/adaptive-tooltip';
-import { ConfigProvider } from '@antd-ui/config-provider';
+import {
+  ConfigProvider,
+  I18N_LANGUAGES,
+  useConfig,
+  type I18nLanguage,
+} from '@antd-ui/config-provider';
 import { CropUpload } from '@antd-ui/crop-upload';
 import { CropUploadFormItem } from '@antd-ui/crop-upload-form-item';
 import { TiptapEditor } from '@antd-ui/tiptap';
 import { useNotice } from '@antd-ui/use-notice';
-import { Button, Layout, Space, Typography } from 'antd';
+import {
+  App as AntdApp,
+  Button,
+  ConfigProvider as AntdConfigProvider,
+  DatePicker,
+  Layout,
+  Segmented,
+  Select,
+  Space,
+  Switch,
+  Typography,
+  theme,
+} from 'antd';
+import type { ConfigProviderProps } from 'antd';
+import { useEffect, useState } from 'react';
+import { loadAntdLocale } from './load-antd-locale.ts';
+
+type Locale = NonNullable<ConfigProviderProps['locale']>;
+
+const languageNames = new Intl.DisplayNames(['zh-CN'], { type: 'language' });
+
+const languageOptions = I18N_LANGUAGES.map((code) => ({
+  value: code,
+  label: `${code} · ${languageNames.of(code) ?? code}`,
+}));
 
 const packages = [
   '@antd-ui/config-provider',
@@ -17,32 +46,137 @@ const packages = [
   '@antd-ui/tiptap',
 ] as const;
 
-export function App() {
+function NoticeDemo() {
   const notice = useNotice();
+  const config = useConfig();
+  const [confirmResult, setConfirmResult] = useState('尚未确认');
 
   return (
-    <ConfigProvider>
-      <Layout style={{ minHeight: '100vh', padding: 24 }}>
-        <Typography.Title level={3}>antd-ui playground</Typography.Title>
-        <Typography.Paragraph type="secondary">
-          基于 Ant Design 封装、可供 PC 和 H5 共享的组件与钩子。当前各包仍为脚手架占位。
-        </Typography.Paragraph>
-        <Space direction="vertical" size="middle">
-          <ul>
-            {packages.map((name) => (
-              <li key={name}>{name}</li>
-            ))}
-          </ul>
-          <AdaptiveTooltip title="adaptive-tooltip">
-            <Typography.Text>adaptive-tooltip 占位</Typography.Text>
-          </AdaptiveTooltip>
-          <Button onClick={() => notice.toast('ok')}>use-notice 占位</Button>
-          <AdaptiveModal open title="adaptive-modal" />
-          <CropUpload />
-          <CropUploadFormItem name="cover" label="封面" />
-          <TiptapEditor />
-        </Space>
-      </Layout>
-    </ConfigProvider>
+    <Space direction="vertical" size="middle">
+      <Typography.Title level={4}>use-notice</Typography.Title>
+      <Typography.Text type="secondary">
+        当前端：{config.isMobile ? 'H5' : 'PC'}，语言：{config.language}
+        。按钮文字默认走内置 i18n，也可在调用时传入。
+      </Typography.Text>
+      <Space wrap>
+        <Button onClick={() => notice.toast('已保存')}>toast</Button>
+        <Button onClick={() => notice.toast({ content: '保存失败', type: 'error' })}>
+          toast error
+        </Button>
+        <Button onClick={() => notice.alert({ title: '提示', content: '操作已完成' })}>
+          alert
+        </Button>
+        <Button
+          onClick={() =>
+            notice.alert({
+              title: '自定义按钮',
+              content: '这次传入了 okText',
+              okText: '关闭',
+            })
+          }
+        >
+          alert 自定义文字
+        </Button>
+        <Button
+          onClick={async () => {
+            const ok = await notice.confirm({
+              title: '删除确认',
+              content: '删除后不可恢复',
+            });
+            setConfirmResult(ok ? '已确认' : '已取消');
+          }}
+        >
+          confirm
+        </Button>
+        <Button
+          onClick={() =>
+            notice.notification({ title: '新消息', content: '你有一条通知' })
+          }
+        >
+          notification
+        </Button>
+      </Space>
+      <Typography.Text>confirm 结果：{confirmResult}</Typography.Text>
+    </Space>
+  );
+}
+
+type DeviceMode = 'auto' | 'pc' | 'h5';
+
+export function App() {
+  const [language, setLanguage] = useState<I18nLanguage>('zh-CN');
+  const [antdLocale, setAntdLocale] = useState<Locale>();
+  const [device, setDevice] = useState<DeviceMode>('auto');
+  const [dark, setDark] = useState(false);
+  const isMobile = device === 'auto' ? undefined : device === 'h5';
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadAntdLocale(language).then((next) => {
+      if (!cancelled) setAntdLocale(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [language]);
+
+  return (
+    <AntdConfigProvider
+      locale={antdLocale}
+      theme={{
+        algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
+        token: { colorInfo: '#1677ff' },
+      }}
+    >
+      <ConfigProvider isMobile={isMobile}>
+        <AntdApp>
+          <Layout style={{ minHeight: '100vh', padding: 24 }}>
+            <Typography.Title level={3}>antd-ui playground</Typography.Title>
+            <Typography.Paragraph type="secondary">
+              基于 Ant Design 封装、可供 PC 和 H5 共享的组件与钩子。
+            </Typography.Paragraph>
+            <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+              <Space wrap>
+                <Typography.Text>端</Typography.Text>
+                <Segmented
+                  value={device}
+                  onChange={setDevice}
+                  options={[
+                    { value: 'auto', label: '自动' },
+                    { value: 'pc', label: 'PC' },
+                    { value: 'h5', label: 'H5' },
+                  ]}
+                />
+                <Typography.Text>语言</Typography.Text>
+                <Select
+                  showSearch
+                  optionFilterProp="label"
+                  value={language}
+                  style={{ width: 240 }}
+                  onChange={setLanguage}
+                  options={languageOptions}
+                />
+                <Typography.Text>暗色</Typography.Text>
+                <Switch checked={dark} onChange={setDark} />
+              </Space>
+              <DatePicker />
+              <ul>
+                {packages.map((name) => (
+                  <li key={name}>{name}</li>
+                ))}
+              </ul>
+              <NoticeDemo />
+              <AdaptiveTooltip title="adaptive-tooltip">
+                <Typography.Text>adaptive-tooltip 占位</Typography.Text>
+              </AdaptiveTooltip>
+              <AdaptiveModal open title="adaptive-modal" />
+              <CropUpload />
+              <CropUploadFormItem name="cover" label="封面" />
+              <TiptapEditor />
+            </Space>
+          </Layout>
+        </AntdApp>
+      </ConfigProvider>
+    </AntdConfigProvider>
   );
 }

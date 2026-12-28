@@ -1,0 +1,405 @@
+import { ConfigProvider as AntdUiConfigProvider } from '@antd-ui/config-provider';
+import { App, ConfigProvider, Modal } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
+import enUS from 'antd/locale/en_US';
+import { render, renderHook, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
+import { afterEach, describe, expect, test } from 'vitest';
+import { loadNoticeTexts, resolveLocaleCode, resolveNoticeTexts } from '../src/locale.ts';
+import { zh } from '../src/i18n/locales/zh-cn.ts';
+import { useNotice } from '../src/index.ts';
+
+function createWrapper(locale = zhCN) {
+  return function Wrapper(props: { children: ReactNode }) {
+    return (
+      <ConfigProvider locale={locale}>
+        <AntdUiConfigProvider>
+          <App>{props.children}</App>
+        </AntdUiConfigProvider>
+      </ConfigProvider>
+    );
+  };
+}
+
+function mockMatchMedia(matches: boolean) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: (query: string) => ({
+      matches,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  });
+}
+
+function buttonName(text: string) {
+  return new RegExp(text.split('').join('\\s*'));
+}
+
+afterEach(() => {
+  mockMatchMedia(false);
+  Modal.destroyAll();
+  document.getElementById('antd-ui-notice-mobile-toast')?.remove();
+});
+
+describe('locale', () => {
+  test('规范常见语言码', () => {
+    expect(resolveLocaleCode('zh')).toBe('zh-CN');
+    expect(resolveLocaleCode('zh-Hans')).toBe('zh-CN');
+    expect(resolveLocaleCode('zh_TW')).toBe('zh-TW');
+    expect(resolveLocaleCode('zh-HK')).toBe('zh-HK');
+    expect(resolveLocaleCode('en-GB')).toBe('en-GB');
+    expect(resolveLocaleCode('ja')).toBe('ja-JP');
+    expect(resolveLocaleCode('pt')).toBe('pt-PT');
+    expect(resolveLocaleCode('zh_cn')).toBe('zh-CN');
+    expect(resolveLocaleCode('ZH_CN')).toBe('zh-CN');
+    expect(resolveLocaleCode('by_BY')).toBe('be-BY');
+    expect(resolveLocaleCode('tk_TK')).toBe('tk-TM');
+    expect(resolveLocaleCode('sq')).toBe('sq-AL');
+  });
+
+  test('自定义文字覆盖内置 i18n', () => {
+    expect(resolveNoticeTexts({ locale: 'zh-CN' })).toEqual({
+      ok: '确定',
+      cancel: '取消',
+      iSee: '知道了',
+    });
+    expect(
+      resolveNoticeTexts({
+        locale: 'en-US',
+        texts: { ok: '继续', iSee: '关闭' },
+      }),
+    ).toEqual({
+      ok: '继续',
+      cancel: 'Cancel',
+      iSee: '关闭',
+    });
+  });
+
+  test('en-GB 复用英文包，ja-JP 懒加载日文包', async () => {
+    expect(resolveNoticeTexts({ locale: 'en-GB' })).toEqual({
+      ok: 'OK',
+      cancel: 'Cancel',
+      iSee: 'Got it',
+    });
+    await expect(loadNoticeTexts({ locale: 'ja-JP' })).resolves.toEqual({
+      ok: 'OK',
+      cancel: 'キャンセル',
+      iSee: '了解',
+    });
+    await expect(loadNoticeTexts({ locale: 'fr-CA' })).resolves.toEqual({
+      ok: 'OK',
+      cancel: 'Annuler',
+      iSee: 'Compris',
+    });
+    await expect(loadNoticeTexts({ locale: 'sq_AL' })).resolves.toEqual({
+      ok: 'OK',
+      cancel: 'Anulo',
+      iSee: 'E kuptova',
+    });
+  });
+
+  test('语言包键与母本一致', async () => {
+    const modules = import.meta.glob('../src/i18n/locales/*.ts', { eager: true });
+    const expectedKeys = Object.keys(zh).sort();
+
+    for (const [path, mod] of Object.entries(modules)) {
+      const pack = path.endsWith('zh-cn.ts')
+        ? (mod as { zh: typeof zh }).zh
+        : path.endsWith('en-us.ts')
+          ? (mod as { en: typeof zh }).en
+          : (mod as { default: typeof zh }).default;
+      expect(Object.keys(pack).sort(), path).toEqual(expectedKeys);
+    }
+  });
+});
+
+describe('useNotice', () => {
+  test('返回命令式反馈方法', () => {
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+    expect(typeof result.current.alert).toBe('function');
+    expect(typeof result.current.confirm).toBe('function');
+    expect(typeof result.current.toast).toBe('function');
+    expect(typeof result.current.notification).toBe('function');
+  });
+
+  test('未包裹 antd App 时抛出错误', async () => {
+    const { result } = renderHook(() => useNotice());
+    await expect(result.current.alert('提示')).rejects.toThrow(
+      'useNotice 必须在 antd 的 App 组件内使用',
+    );
+  });
+
+  test('alert 使用内置中文按钮，并在确认后结束', async () => {
+    const user = userEvent.setup();
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+    const pending = result.current.alert('保存成功');
+
+    expect(await screen.findByText('保存成功')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '知道了' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '知道了' }));
+    await pending;
+  });
+
+  test('跟随 antd 英文 locale', async () => {
+    const { result } = renderHook(() => useNotice(), {
+      wrapper: createWrapper(enUS),
+    });
+    void result.current.alert('Saved');
+
+    expect(await screen.findByRole('button', { name: 'Got it' })).toBeInTheDocument();
+  });
+
+  test('日文 locale 会加载对应按钮文案', async () => {
+    await loadNoticeTexts({ locale: 'ja-JP' });
+    const { result } = renderHook(() => useNotice({ locale: 'ja-JP' }), {
+      wrapper: createWrapper(),
+    });
+    void result.current.alert('保存しました');
+
+    expect(
+      await screen.findByRole('button', { name: buttonName('了解') }),
+    ).toBeInTheDocument();
+  });
+
+  test('单次调用可覆盖按钮文字', async () => {
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+    void result.current.alert({ content: '自定义', okText: '关闭' });
+
+    expect(
+      await screen.findByRole('button', { name: buttonName('关闭') }),
+    ).toBeInTheDocument();
+  });
+
+  test('hook 级 texts 覆盖内置文案', async () => {
+    const { result } = renderHook(() => useNotice({ texts: { iSee: '收下' } }), {
+      wrapper: createWrapper(),
+    });
+    void result.current.alert('覆盖');
+
+    expect(
+      await screen.findByRole('button', { name: buttonName('收下') }),
+    ).toBeInTheDocument();
+  });
+
+  test('confirm 确认返回 true，取消返回 false', async () => {
+    const user = userEvent.setup();
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+
+    const confirmed = result.current.confirm('删除这条记录？');
+    expect(await screen.findByText('删除这条记录？')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: buttonName('确定') }));
+    await expect(confirmed).resolves.toBe(true);
+
+    const cancelled = result.current.confirm({
+      content: '还要继续吗？',
+      cancelText: '再想想',
+    });
+    expect(await screen.findByText('还要继续吗？')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '再想想' }));
+    await expect(cancelled).resolves.toBe(false);
+  });
+
+  test('toast 与 notification 可展示内容', async () => {
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+
+    result.current.toast('已复制');
+    expect(await screen.findByText('已复制')).toBeInTheDocument();
+
+    result.current.notification({ title: '新消息', content: '你有一条通知' });
+    expect(await screen.findByText('新消息')).toBeInTheDocument();
+    expect(screen.getByText('你有一条通知')).toBeInTheDocument();
+  });
+
+  test('移动端 alert 使用自定义底部按钮', async () => {
+    mockMatchMedia(true);
+    const user = userEvent.setup();
+    const { result } = renderHook(() => useNotice({ locale: 'zh-CN' }), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.isMobile).toBe(true);
+    });
+
+    const pending = result.current.alert({ title: '提示', content: '移动端内容' });
+    expect(await screen.findByText('移动端内容')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '知道了' }));
+    await pending;
+  });
+
+  test('移动端 notification 使用顶部铺满容器', async () => {
+    mockMatchMedia(true);
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+
+    await waitFor(() => {
+      expect(result.current.isMobile).toBe(true);
+    });
+
+    result.current.notification({ title: '新消息', content: '你有一条通知' });
+    expect(await screen.findByText('新消息')).toBeInTheDocument();
+    expect(document.querySelector('.antd-ui-notice-mobile')).toBeTruthy();
+    expect(document.querySelector('.ant-notification-top')).toBeTruthy();
+  });
+
+  test('移动端 toast 渲染居中轻提示', async () => {
+    mockMatchMedia(true);
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+
+    await waitFor(() => {
+      expect(result.current.isMobile).toBe(true);
+    });
+
+    result.current.toast({ content: '手机提示', type: 'success' });
+    expect(await screen.findByText('手机提示')).toBeInTheDocument();
+    expect(document.getElementById('antd-ui-notice-mobile-toast')).toBeTruthy();
+  });
+
+  test('移动端对话框写入 antd token 变量，并允许 className 覆盖', async () => {
+    mockMatchMedia(true);
+    const { result } = renderHook(
+      () =>
+        useNotice({ className: 'custom-notice', classNames: { okButton: 'custom-ok' } }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => {
+      expect(result.current.isMobile).toBe(true);
+    });
+
+    void result.current.alert({ title: '提示', content: '可覆盖样式' });
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.className).toContain('custom-notice');
+    expect(dialog.style.getPropertyValue('--antd-ui-notice-color-info')).toBeTruthy();
+    expect(document.querySelector('.custom-ok')).toBeTruthy();
+  });
+
+  test('移动端可用 styles.root 覆盖对话框宽度', async () => {
+    mockMatchMedia(true);
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+
+    await waitFor(() => {
+      expect(result.current.isMobile).toBe(true);
+    });
+
+    void result.current.alert({
+      title: '提示',
+      content: '自定义宽度',
+      styles: { root: { width: 280 } },
+    });
+    const dialog = await screen.findByRole('dialog');
+    const modal = dialog.classList.contains('ant-modal')
+      ? dialog
+      : dialog.querySelector('.ant-modal');
+    expect(modal).toBeTruthy();
+    expect((modal as HTMLElement).style.width).toBe('280px');
+  });
+
+  test('PC 端 okButton / body 语义节点可覆盖', async () => {
+    const { result } = renderHook(
+      () =>
+        useNotice({
+          classNames: { okButton: 'pc-ok', body: 'pc-body' },
+        }),
+      { wrapper: createWrapper() },
+    );
+
+    void result.current.confirm('确认样式');
+    expect(await screen.findByText('确认样式')).toBeInTheDocument();
+    expect(document.querySelector('.pc-ok')).toBeTruthy();
+    expect(document.querySelector('.pc-body')).toBeTruthy();
+  });
+
+  test('单次调用可覆盖 toast 样式', async () => {
+    mockMatchMedia(true);
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+
+    await waitFor(() => {
+      expect(result.current.isMobile).toBe(true);
+    });
+
+    result.current.toast({
+      content: '自定义 toast',
+      className: 'custom-toast',
+      styles: { toast: { letterSpacing: '1px' } },
+    });
+    expect(await screen.findByText('自定义 toast')).toBeInTheDocument();
+    const toast = document.getElementById('antd-ui-notice-mobile-toast');
+    expect(toast?.className).toContain('custom-toast');
+    expect(toast?.style.letterSpacing).toBe('1px');
+    expect(toast?.style.getPropertyValue('--antd-ui-notice-toast-bg')).toBeTruthy();
+  });
+
+  test('修改 antd token 后反馈样式跟随变化', async () => {
+    mockMatchMedia(true);
+    const wrapper = (props: { children: ReactNode }) => (
+      <ConfigProvider locale={zhCN} theme={{ token: { colorInfo: '#123456' } }}>
+        <AntdUiConfigProvider>
+          <App>{props.children}</App>
+        </AntdUiConfigProvider>
+      </ConfigProvider>
+    );
+    const { result } = renderHook(() => useNotice(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.isMobile).toBe(true);
+    });
+
+    void result.current.alert('token');
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.style.getPropertyValue('--antd-ui-notice-color-info')).toBe('#123456');
+  });
+
+  test('ConfigProvider 可局部覆盖 notice 样式', async () => {
+    mockMatchMedia(true);
+    const wrapper = (props: { children: ReactNode }) => (
+      <ConfigProvider locale={zhCN}>
+        <AntdUiConfigProvider components={{ notice: { className: 'provider-notice' } }}>
+          <App>{props.children}</App>
+        </AntdUiConfigProvider>
+      </ConfigProvider>
+    );
+    const { result } = renderHook(() => useNotice(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.isMobile).toBe(true);
+    });
+
+    void result.current.alert('局部配置');
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.className).toContain('provider-notice');
+  });
+});
+
+describe('render smoke', () => {
+  test('可在页面中调用 toast', async () => {
+    function Demo() {
+      const notice = useNotice();
+      return (
+        <button type="button" onClick={() => notice.toast('ok')}>
+          toast
+        </button>
+      );
+    }
+
+    const user = userEvent.setup();
+    render(
+      <ConfigProvider locale={zhCN}>
+        <AntdUiConfigProvider>
+          <App>
+            <Demo />
+          </App>
+        </AntdUiConfigProvider>
+      </ConfigProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'toast' }));
+    expect(await screen.findByText('ok')).toBeInTheDocument();
+  });
+});
