@@ -96,9 +96,16 @@ export const TimePanel: FC<OwnProps> = (props) => {
                     ]
                       .filter(Boolean)
                       .join(' ')}
+                    disabled={(disabled?.disabledHours?.() ?? []).includes(
+                      (value.hour() % 12) + (label === 'PM' ? 12 : 0),
+                    )}
                     onClick={() => {
                       const hour = value.hour() % 12;
-                      commit(value.hour(label === 'PM' ? hour + 12 : hour));
+                      const nextHour = label === 'PM' ? hour + 12 : hour;
+                      if ((disabled?.disabledHours?.() ?? []).includes(nextHour)) {
+                        return;
+                      }
+                      commit(value.hour(nextHour));
                     }}
                   >
                     {label}

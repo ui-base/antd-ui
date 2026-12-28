@@ -2,7 +2,7 @@ import { ConfigProvider } from '@antd-ui/config-provider';
 import { ConfigProvider as AntdConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import dayjs from 'dayjs';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, test, vi } from 'vitest';
@@ -105,6 +105,25 @@ describe('AdaptiveDatePicker', () => {
         .querySelector<HTMLElement>('.ant-drawer-content-wrapper')
         ?.getAttribute('style') ?? '',
     ).toContain('100dvh');
+  });
+
+  test('移动端可清空已选日期', async () => {
+    const onChange = vi.fn();
+    render(
+      <Wrapper isMobile>
+        <AdaptiveDatePicker
+          defaultValue={dayjs('2026-12-01')}
+          allowClear
+          onChange={onChange}
+        />
+      </Wrapper>,
+    );
+
+    const clear = document.querySelector('.ant-picker-clear');
+    expect(clear).toBeTruthy();
+    fireEvent.click(clear!);
+    expect(onChange).toHaveBeenCalled();
+    expect(onChange.mock.calls[0]?.[0]).toBeNull();
   });
 });
 

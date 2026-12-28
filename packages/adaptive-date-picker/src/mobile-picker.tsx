@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ComponentType, FC, ReactNode } from 'react';
 import { formatPickerValue } from './format.ts';
 import { MobilePanel } from './mobile-panel.tsx';
+import { asDayjs } from './panel-utils.ts';
 import type { DisabledDate, DisabledTime } from './panel-utils.ts';
 import {
   createAdaptiveDatePickerTokenStyle,
@@ -16,7 +17,8 @@ type PickerLikeProps = {
   format?: unknown;
   picker?: string;
   showTime?: unknown;
-  disabled?: boolean;
+  disabled?: boolean | boolean[];
+  allowClear?: boolean;
   open?: boolean;
   hourStep?: number;
   minuteStep?: number;
@@ -27,6 +29,10 @@ type PickerLikeProps = {
   maxDate?: unknown;
   showNow?: boolean;
   showToday?: boolean;
+  use12Hours?: boolean;
+  defaultOpenValue?: unknown;
+  order?: boolean;
+  multiple?: boolean;
   onOpenChange?: (open: boolean) => void;
   onChange?: (value: unknown, dateString: unknown) => void;
   inputReadOnly?: boolean;
@@ -46,6 +52,38 @@ export type OwnProps = {
 
 function isRangeComplete(value: unknown): boolean {
   return Array.isArray(value) && !!value[0] && !!value[1];
+}
+
+function isPickerDisabled(disabled: PickerLikeProps['disabled']): boolean {
+  if (Array.isArray(disabled)) {
+    return disabled.length > 0 && disabled.every(Boolean);
+  }
+  return Boolean(disabled);
+}
+
+function isEmptyPickerValue(value: unknown): boolean {
+  if (value == null) {
+    return true;
+  }
+  return Array.isArray(value) && value.every((item) => item == null);
+}
+
+function resolveOpenDraft(props: OwnProps): unknown {
+  if (!isEmptyPickerValue(props.mergedValue)) {
+    return props.mergedValue;
+  }
+  const isTime = props.pickerProps.picker === 'time';
+  if (!isTime) {
+    return props.range ? [null, null] : props.pickerProps.multiple ? [] : null;
+  }
+  const fallback =
+    asDayjs(props.pickerProps.defaultOpenValue) ??
+    asDayjs(new Date())?.hour(0).minute(0).second(0).millisecond(0) ??
+    null;
+  if (props.pickerProps.multiple) {
+    return [];
+  }
+  return props.range ? [fallback, fallback] : fallback;
 }
 
 /** H5 日期时间选择：输入框触发底部抽屉，面板内改 draft，确定后提交。 */
@@ -85,15 +123,24 @@ export const MobilePicker: FC<OwnProps> = (props) => {
         value={props.mergedValue}
         open={false}
         inputReadOnly
+        onChange={(next, dateString) => {
+          if (props.pickerProps.allowClear === false) {
+            return;
+          }
+          if (isEmptyPickerValue(next)) {
+            props.onCommit(null, dateString);
+          }
+        }}
         onOpenChange={(nextOpen) => {
-          if (props.pickerProps.disabled) {
+          if (isPickerDisabled(props.pickerProps.disabled)) {
             return;
           }
           if (nextOpen) {
-            setDraft(props.mergedValue ?? (props.range ? [null, null] : null));
+            const nextDraft = resolveOpenDraft(props);
+            setDraft(nextDraft);
             setDraftString(
               formatPickerValue(
-                props.mergedValue,
+                nextDraft,
                 props.pickerProps.format as never,
                 props.pickerProps.picker,
                 props.pickerProps.showTime,
@@ -112,6 +159,7 @@ export const MobilePicker: FC<OwnProps> = (props) => {
         cancelText={props.cancelText}
         bodyStyle={tokenStyle}
         maxHeight={props.maxHeight ?? '100dvh'}
+        okDisabled={props.range && !isRangeComplete(draft)}
         onClose={close}
         onOk={() => {
           if (props.range && !isRangeComplete(draft)) {
@@ -137,6 +185,9 @@ export const MobilePicker: FC<OwnProps> = (props) => {
             maxDate={props.pickerProps.maxDate}
             showNow={props.pickerProps.showNow}
             showToday={props.pickerProps.showToday}
+            use12Hours={props.pickerProps.use12Hours}
+            order={props.pickerProps.order}
+            multiple={props.pickerProps.multiple}
             onChange={(next) => {
               setDraft(next);
               setDraftString(

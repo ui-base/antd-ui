@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
+import 'dayjs/plugin/quarterOfYear';
 import './dayjs-setup.ts';
 
 export type PickerMode = 'date' | 'week' | 'month' | 'quarter' | 'year' | 'time';
@@ -165,12 +166,12 @@ export function readStep(
   return 1;
 }
 
-function unitOf(picker: PickerMode): dayjs.OpUnitType {
+function unitOf(picker: PickerMode): 'day' | 'month' | 'quarter' | 'year' {
   if (picker === 'week' || picker === 'date' || picker === 'time') {
     return 'day';
   }
   if (picker === 'quarter') {
-    return 'month';
+    return 'quarter';
   }
   return picker;
 }

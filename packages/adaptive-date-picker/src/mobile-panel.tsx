@@ -9,6 +9,7 @@ import {
   asRange,
   compareRange,
   getTimeUnits,
+  isDateDisabled,
   isHour12,
   mergeDateTime,
   readStep,
@@ -38,6 +39,9 @@ export type OwnProps = {
   maxDate?: unknown;
   showNow?: boolean;
   showToday?: boolean;
+  use12Hours?: boolean;
+  order?: boolean;
+  multiple?: boolean;
   onChange: (value: unknown) => void;
 };
 
@@ -71,25 +75,67 @@ export const MobilePanel: FC<OwnProps> = (props) => {
   const [view, setView] = useState(() => initialView(props.value, props.range));
   const minDate = asDayjs(props.minDate);
   const maxDate = asDayjs(props.maxDate);
-  const units = useMemo(
-    () =>
-      getTimeUnits(
-        props.format,
-        picker === 'time' ? 'time' : props.picker,
-        props.showTime,
-      ),
-    [picker, props.format, props.picker, props.showTime],
-  );
-  const hour12 = isHour12(
-    props.format,
-    picker === 'time' ? 'time' : props.picker,
-    props.showTime,
-  );
+  const showTimeUse12Hours =
+    !!props.showTime &&
+    typeof props.showTime === 'object' &&
+    'use12Hours' in props.showTime &&
+    Boolean((props.showTime as { use12Hours?: boolean }).use12Hours);
+  const hour12 =
+    props.use12Hours ||
+    showTimeUse12Hours ||
+    isHour12(props.format, picker === 'time' ? 'time' : props.picker, props.showTime);
+  const units = useMemo(() => {
+    const next = getTimeUnits(
+      props.format,
+      picker === 'time' ? 'time' : props.picker,
+      props.showTime,
+    );
+    if (hour12 && !next.includes('meridiem')) {
+      return [...next, 'meridiem' as const];
+    }
+    return next;
+  }, [hour12, picker, props.format, props.picker, props.showTime]);
   const showTime = picker === 'time' || !!props.showTime;
   const rangeStartLabel = picker === 'time' ? locale.timeRangeStart : locale.rangeStart;
   const rangeEndLabel = picker === 'time' ? locale.timeRangeEnd : locale.rangeEnd;
   const single = asDayjs(props.value);
   const rangeValue = asRange(props.value);
+  const multipleValues = Array.isArray(props.value)
+    ? props.value.map((item) => asDayjs(item)).filter((item): item is Dayjs => !!item)
+    : [];
+  const minDateValue = minDate;
+  const maxDateValue = maxDate;
+
+  const isDisabled = (current: Dayjs) =>
+    isDateDisabled(current, {
+      picker,
+      disabledDate: props.disabledDate,
+      minDate: minDateValue,
+      maxDate: maxDateValue,
+    });
+
+  const normalizePicked = (value: Dayjs) => {
+    if (picker === 'week') {
+      return startOfWeek(value, locale.locale);
+    }
+    if (picker === 'month') {
+      return value.startOf('month');
+    }
+    if (picker === 'quarter') {
+      return value.startOf('quarter');
+    }
+    if (picker === 'year') {
+      return value.startOf('year');
+    }
+    return value.startOf('day');
+  };
+
+  const orderRange = (start: Dayjs, end: Dayjs): RangeValue => {
+    if (props.order === false) {
+      return [start, end];
+    }
+    return compareRange(start, end);
+  };
 
   const emitSingle = (next: Dayjs) => {
     props.onChange(next);
@@ -101,14 +147,26 @@ export const MobilePanel: FC<OwnProps> = (props) => {
 
   const selectDate = (day: Dayjs) => {
     const nextDay = picker === 'week' ? startOfWeek(day, locale.locale) : day;
+    if (props.multiple) {
+      const exists = multipleValues.some((item) => item.isSame(nextDay, 'day'));
+      props.onChange(
+        exists
+          ? multipleValues.filter((item) => !item.isSame(nextDay, 'day'))
+          : [...multipleValues, nextDay.startOf('day')],
+      );
+      return;
+    }
     if (props.range) {
       const [start, end] = rangeValue;
       if (!start || (start && end)) {
         emitRange([mergeDateTime(nextDay, showTime ? start : null), null]);
         return;
       }
-      const ordered = compareRange(start, mergeDateTime(nextDay, showTime ? end : null));
-      emitRange(ordered);
+      let nextEnd = mergeDateTime(nextDay, showTime ? end : null);
+      if (showTime && !end && nextEnd.isBefore(start) && nextDay.isSame(start, 'day')) {
+        nextEnd = start;
+      }
+      emitRange(orderRange(start, nextEnd));
       return;
     }
     emitSingle(showTime ? mergeDateTime(nextDay, single) : nextDay.startOf('day'));
@@ -121,22 +179,39 @@ export const MobilePanel: FC<OwnProps> = (props) => {
         emitRange([next, null]);
         return;
       }
-      emitRange(compareRange(start, next));
+      emitRange(orderRange(start, next));
       return;
     }
     emitSingle(next);
   };
 
   const selectTime = (next: Dayjs, index?: 0 | 1) => {
+    if (props.multiple) {
+      return;
+    }
     if (props.range) {
-      const current = rangeValue[index ?? 0] ?? dayjs();
-      const merged = mergeDateTime(current, next);
+      const current = rangeValue[index ?? 0];
+      if (!current && picker !== 'time') {
+        return;
+      }
+      const merged = mergeDateTime(current ?? next, next);
       const pair: RangeValue = [...rangeValue];
       pair[index ?? 0] = merged;
+      if (pair[0] && pair[1]) {
+        emitRange(orderRange(pair[0], pair[1]));
+        return;
+      }
       emitRange(pair);
       return;
     }
-    emitSingle(picker === 'time' ? next : mergeDateTime(single ?? dayjs(), next));
+    if (picker === 'time') {
+      emitSingle(next);
+      return;
+    }
+    if (!single) {
+      return;
+    }
+    emitSingle(mergeDateTime(single, next));
   };
 
   const timeProps = {
@@ -184,6 +259,7 @@ export const MobilePanel: FC<OwnProps> = (props) => {
               view={view}
               picker={picker}
               value={single}
+              multipleValue={props.multiple ? multipleValues : undefined}
               disabledDate={props.disabledDate}
               minDate={minDate}
               maxDate={maxDate}
@@ -201,37 +277,46 @@ export const MobilePanel: FC<OwnProps> = (props) => {
             disabledDate={props.disabledDate}
             minDate={minDate}
             maxDate={maxDate}
+            from={props.range && rangeValue[0] && !rangeValue[1] ? rangeValue[0] : null}
             onViewChange={setView}
             onSelect={selectMode}
           />
         ) : null}
-        {showTime && !props.range ? (
+        {showTime && !props.range && (picker === 'time' || single) ? (
           <TimePanel {...timeProps} value={single} onChange={selectTime} />
         ) : null}
         {showTime && props.range ? (
           <>
-            <div className="antd-ui-adaptive-date-picker-range-label">
-              {rangeStartLabel}
-            </div>
-            <TimePanel
-              {...timeProps}
-              range="start"
-              value={rangeValue[0]}
-              onChange={(next) => {
-                selectTime(next, 0);
-              }}
-            />
-            <div className="antd-ui-adaptive-date-picker-range-label">
-              {rangeEndLabel}
-            </div>
-            <TimePanel
-              {...timeProps}
-              range="end"
-              value={rangeValue[1]}
-              onChange={(next) => {
-                selectTime(next, 1);
-              }}
-            />
+            {rangeValue[0] ? (
+              <>
+                <div className="antd-ui-adaptive-date-picker-range-label">
+                  {rangeStartLabel}
+                </div>
+                <TimePanel
+                  {...timeProps}
+                  range="start"
+                  value={rangeValue[0]}
+                  onChange={(next) => {
+                    selectTime(next, 0);
+                  }}
+                />
+              </>
+            ) : null}
+            {rangeValue[1] ? (
+              <>
+                <div className="antd-ui-adaptive-date-picker-range-label">
+                  {rangeEndLabel}
+                </div>
+                <TimePanel
+                  {...timeProps}
+                  range="end"
+                  value={rangeValue[1]}
+                  onChange={(next) => {
+                    selectTime(next, 1);
+                  }}
+                />
+              </>
+            ) : null}
           </>
         ) : null}
       </div>
@@ -240,13 +325,20 @@ export const MobilePanel: FC<OwnProps> = (props) => {
           <button
             type="button"
             onClick={() => {
-              const today = dayjs();
-              setView(today);
-              if (props.range) {
-                emitRange([today.startOf('day'), today.startOf('day')]);
+              const today = normalizePicked(dayjs());
+              if (isDisabled(today)) {
                 return;
               }
-              emitSingle(today.startOf('day'));
+              setView(today);
+              if (props.multiple) {
+                selectDate(today);
+                return;
+              }
+              if (props.range) {
+                emitRange([today, today]);
+                return;
+              }
+              emitSingle(today);
             }}
           >
             {locale.today}
@@ -259,6 +351,19 @@ export const MobilePanel: FC<OwnProps> = (props) => {
             type="button"
             onClick={() => {
               const now = dayjs();
+              if (isDisabled(now.startOf('day'))) {
+                return;
+              }
+              const disabledNow = props.disabledTime?.(now);
+              if (
+                disabledNow?.disabledHours?.().includes(now.hour()) ||
+                disabledNow?.disabledMinutes?.(now.hour()).includes(now.minute()) ||
+                disabledNow
+                  ?.disabledSeconds?.(now.hour(), now.minute())
+                  .includes(now.second())
+              ) {
+                return;
+              }
               setView(now);
               if (props.range) {
                 emitRange([now, now]);

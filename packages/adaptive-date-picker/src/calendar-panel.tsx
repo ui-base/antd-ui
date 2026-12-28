@@ -19,6 +19,7 @@ export type OwnProps = {
   picker: Extract<PickerMode, 'date' | 'week'>;
   value?: Dayjs | null;
   rangeValue?: RangeValue;
+  multipleValue?: Dayjs[];
   disabledDate?: DisabledDate;
   minDate?: Dayjs | null;
   maxDate?: Dayjs | null;
@@ -27,11 +28,26 @@ export type OwnProps = {
   onSelect: (value: Dayjs) => void;
 };
 
-function inRange(day: Dayjs, range: RangeValue | undefined): boolean {
+function inRange(
+  day: Dayjs,
+  range: RangeValue | undefined,
+  picker: 'date' | 'week',
+  locale: string,
+): boolean {
   const start = range?.[0];
   const end = range?.[1];
   if (!start || !end) {
     return false;
+  }
+  if (picker === 'week') {
+    const current = startOfWeek(day, locale);
+    const rangeStart = startOfWeek(start, locale);
+    const rangeEnd = startOfWeek(end, locale);
+    return (
+      current.isSame(rangeStart, 'day') ||
+      current.isSame(rangeEnd, 'day') ||
+      (current.isAfter(rangeStart, 'day') && current.isBefore(rangeEnd, 'day'))
+    );
   }
   return (
     (day.isAfter(start, 'day') && day.isBefore(end, 'day')) ||
@@ -168,16 +184,25 @@ export const CalendarPanel: FC<OwnProps> = (props) => {
           <div className="antd-ui-adaptive-date-picker-days">
             {days.map((day) => {
               const out = day.month() !== props.view.month();
+              const weekStart = startOfWeek(day, locale.locale);
               const selected =
                 props.picker === 'week'
-                  ? !!props.value &&
-                    startOfWeek(day, locale.locale).isSame(
-                      startOfWeek(props.value, locale.locale),
-                      'day',
-                    )
+                  ? (!!props.value &&
+                      weekStart.isSame(startOfWeek(props.value, locale.locale), 'day')) ||
+                    (!!props.rangeValue?.[0] &&
+                      weekStart.isSame(
+                        startOfWeek(props.rangeValue[0], locale.locale),
+                        'day',
+                      )) ||
+                    (!!props.rangeValue?.[1] &&
+                      weekStart.isSame(
+                        startOfWeek(props.rangeValue[1], locale.locale),
+                        'day',
+                      ))
                   : isSameDay(day, props.value ?? null) ||
                     isSameDay(day, props.rangeValue?.[0] ?? null) ||
-                    isSameDay(day, props.rangeValue?.[1] ?? null);
+                    isSameDay(day, props.rangeValue?.[1] ?? null) ||
+                    !!props.multipleValue?.some((item) => isSameDay(day, item));
               const rangeEdge =
                 isSameDay(day, props.rangeValue?.[0] ?? null) ||
                 isSameDay(day, props.rangeValue?.[1] ?? null);
@@ -187,7 +212,9 @@ export const CalendarPanel: FC<OwnProps> = (props) => {
                 isSameDay(day, today) ? 'is-today' : '',
                 selected ? 'is-selected' : '',
                 rangeEdge ? 'is-range-edge' : '',
-                inRange(day, props.rangeValue) ? 'is-in-range' : '',
+                inRange(day, props.rangeValue, props.picker, locale.locale)
+                  ? 'is-in-range'
+                  : '',
               ]
                 .filter(Boolean)
                 .join(' ');
