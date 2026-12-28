@@ -100,7 +100,7 @@ describe('AdaptiveSelect', () => {
     const css =
       document.getElementById('antd-ui-adaptive-select-style')?.textContent ?? '';
     const drawerCss =
-      document.getElementById('antd-ui-adaptive-drawer-style')?.textContent ?? '';
+      document.getElementById('antd-ui-adaptive-select-overlay-style')?.textContent ?? '';
     const bodyStyle =
       document
         .querySelector('.antd-ui-adaptive-select-drawer .ant-drawer-body')

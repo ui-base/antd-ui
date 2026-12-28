@@ -333,7 +333,7 @@ describe('CropUpload', () => {
       createImageFile(),
     );
     expect(await screen.findByRole('button', { name: '确定' })).toBeInTheDocument();
-    expect(document.querySelector('.antd-ui-adaptive-drawer')).toBeTruthy();
+    expect(document.querySelector('.antd-ui-adaptive-select-overlay')).toBeTruthy();
   });
 
   test('多选时按顺序逐张裁剪', async () => {

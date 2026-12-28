@@ -1,4 +1,4 @@
-import { AdaptiveDrawer } from '@antd-ui/adaptive-drawer';
+import { AdaptiveSelectOverlay } from '@antd-ui/adaptive-select-overlay';
 import { ConfigProvider, Input, Select, theme } from 'antd';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import type { FC, ReactNode } from 'react';
@@ -85,7 +85,7 @@ export const MobileSelect: FC<OwnProps> = (props) => {
           }
         }}
       />
-      <AdaptiveDrawer
+      <AdaptiveSelectOverlay
         className="antd-ui-adaptive-select-drawer"
         open={open}
         title={title}
@@ -138,7 +138,7 @@ export const MobileSelect: FC<OwnProps> = (props) => {
         ) : (
           <div className="antd-ui-adaptive-select-empty">{emptyText}</div>
         )}
-      </AdaptiveDrawer>
+      </AdaptiveSelectOverlay>
     </>
   );
 };

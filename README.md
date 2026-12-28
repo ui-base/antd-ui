@@ -24,16 +24,16 @@ pnpm release    # 发布到 npm
 
 ## 包
 
-| 包                                                          | 说明              |
-| ----------------------------------------------------------- | ----------------- |
-| [`config-provider`](./packages/config-provider)             | 共享配置 Provider |
-| [`touch-feedback`](./packages/touch-feedback)               | antd 触屏交互     |
-| [`use-notice`](./packages/use-notice)                       | 响应式反馈 Hook   |
-| [`adaptive-select`](./packages/adaptive-select)             | 响应式选择器      |
-| [`adaptive-drawer`](./packages/adaptive-drawer)             | H5 底部抽屉壳     |
-| [`adaptive-date-picker`](./packages/adaptive-date-picker)   | 响应式日期时间    |
-| [`adaptive-modal`](./packages/adaptive-modal)               | 响应式弹窗        |
-| [`adaptive-tooltip`](./packages/adaptive-tooltip)           | 响应式 Tooltip    |
-| [`crop-upload`](./packages/crop-upload)                     | 裁剪上传          |
-| [`crop-upload-form-item`](./packages/crop-upload-form-item) | 裁剪上传表单项    |
-| [`tiptap`](./packages/tiptap)                               | 富文本编辑器      |
+| 包                                                              | 说明              |
+| --------------------------------------------------------------- | ----------------- |
+| [`config-provider`](./packages/config-provider)                 | 共享配置 Provider |
+| [`touch-feedback`](./packages/touch-feedback)                   | antd 触屏交互     |
+| [`use-notice`](./packages/use-notice)                           | 响应式反馈 Hook   |
+| [`adaptive-select`](./packages/adaptive-select)                 | 响应式选择器      |
+| [`adaptive-select-overlay`](./packages/adaptive-select-overlay) | H5 选择确认层     |
+| [`adaptive-date-picker`](./packages/adaptive-date-picker)       | 响应式日期时间    |
+| [`adaptive-modal`](./packages/adaptive-modal)                   | 响应式弹窗        |
+| [`adaptive-tooltip`](./packages/adaptive-tooltip)               | 响应式 Tooltip    |
+| [`crop-upload`](./packages/crop-upload)                         | 裁剪上传          |
+| [`crop-upload-form-item`](./packages/crop-upload-form-item)     | 裁剪上传表单项    |
+| [`tiptap`](./packages/tiptap)                                   | 富文本编辑器      |

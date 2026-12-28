@@ -1,5 +1,4 @@
 import { AdaptiveDatePicker, AdaptiveTimePicker } from '@antd-ui/adaptive-date-picker';
-import { AdaptiveModal } from '@antd-ui/adaptive-modal';
 import { AdaptiveSelect } from '@antd-ui/adaptive-select';
 import { AdaptiveTooltip } from '@antd-ui/adaptive-tooltip';
 import {
@@ -24,6 +23,7 @@ import {
 } from 'antd';
 import type { ConfigProviderProps } from 'antd';
 import { useEffect, useState } from 'react';
+import { AdaptiveModalDemo } from './adaptive-modal-demo.tsx';
 import { CropUploadDemo } from './crop-upload-demo.tsx';
 import { loadAntdLocale } from './load-antd-locale.ts';
 
@@ -42,7 +42,7 @@ const packages = [
   '@antd-ui/use-notice',
   '@antd-ui/adaptive-modal',
   '@antd-ui/adaptive-select',
-  '@antd-ui/adaptive-drawer',
+  '@antd-ui/adaptive-select-overlay',
   '@antd-ui/adaptive-date-picker',
   '@antd-ui/adaptive-tooltip',
   '@antd-ui/crop-upload',
@@ -192,7 +192,7 @@ export function App() {
                 <AdaptiveTooltip title="adaptive-tooltip">
                   <Typography.Text>adaptive-tooltip 占位</Typography.Text>
                 </AdaptiveTooltip>
-                <AdaptiveModal open title="adaptive-modal" />
+                <AdaptiveModalDemo />
                 <CropUploadDemo />
                 <TiptapEditor />
               </Space>

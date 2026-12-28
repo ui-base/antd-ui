@@ -1,4 +1,4 @@
-import { AdaptiveDrawer } from '@antd-ui/adaptive-drawer';
+import { AdaptiveSelectOverlay } from '@antd-ui/adaptive-select-overlay';
 import { theme } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 import type { ComponentType, FC, ReactNode } from 'react';
@@ -104,7 +104,7 @@ export const MobilePicker: FC<OwnProps> = (props) => {
           }
         }}
       />
-      <AdaptiveDrawer
+      <AdaptiveSelectOverlay
         className="antd-ui-adaptive-date-picker-drawer"
         open={open}
         title={props.title}
@@ -150,7 +150,7 @@ export const MobilePicker: FC<OwnProps> = (props) => {
             }}
           />
         ) : null}
-      </AdaptiveDrawer>
+      </AdaptiveSelectOverlay>
     </>
   );
 };

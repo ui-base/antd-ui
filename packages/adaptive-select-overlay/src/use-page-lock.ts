@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-/** 抽屉打开时锁住页面滚动，关闭后恢复。 */
+/** 确认层打开时锁住页面滚动，关闭后恢复。 */
 export function usePageLock(open: boolean): void {
   useEffect(() => {
     if (!open || typeof document === 'undefined') {

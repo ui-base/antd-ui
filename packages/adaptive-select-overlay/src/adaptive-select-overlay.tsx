@@ -1,7 +1,10 @@
 import { ConfigProvider, Drawer, theme } from 'antd';
 import { useContext, useEffect, useMemo } from 'react';
 import type { CSSProperties, FC, ReactNode } from 'react';
-import { createAdaptiveDrawerTokenStyle, ensureAdaptiveDrawerStyles } from './styles.ts';
+import {
+  createAdaptiveSelectOverlayTokenStyle,
+  ensureAdaptiveSelectOverlayStyles,
+} from './styles.ts';
 import type { OwnProps } from './types.ts';
 import { usePageLock } from './use-page-lock.ts';
 
@@ -20,22 +23,24 @@ function readMaxHeight(maxHeight: string | undefined): {
   };
 }
 
-/** H5 底部抽屉壳：取消 / 标题 / 确定，底部留安全区。最高高度含标题栏，默认 70dvh。 */
-export const AdaptiveDrawer: FC<OwnProps> = (props) => {
+/** H5 选择确认层：取消 / 标题 / 确定，底部留安全区。最高高度含标题栏，默认 70dvh。 */
+export const AdaptiveSelectOverlay: FC<OwnProps> = (props) => {
   const { locale } = useContext(ConfigProvider.ConfigContext);
   const { token } = theme.useToken();
-  const tokenStyle = useMemo(() => createAdaptiveDrawerTokenStyle(token), [token]);
+  const tokenStyle = useMemo(() => createAdaptiveSelectOverlayTokenStyle(token), [token]);
   const maxHeight = readMaxHeight(props.maxHeight);
 
   useEffect(() => {
-    ensureAdaptiveDrawerStyles();
+    ensureAdaptiveSelectOverlayStyles();
   }, []);
 
   usePageLock(props.open);
 
   return (
     <Drawer
-      className={['antd-ui-adaptive-drawer', props.className].filter(Boolean).join(' ')}
+      className={['antd-ui-adaptive-select-overlay', props.className]
+        .filter(Boolean)
+        .join(' ')}
       placement="bottom"
       size="auto"
       open={props.open}
@@ -45,8 +50,8 @@ export const AdaptiveDrawer: FC<OwnProps> = (props) => {
       mask={{ closable: props.maskClosable ?? true }}
       styles={{
         wrapper: {
-          '--antd-ui-adaptive-drawer-max-height-fallback': maxHeight.fallback,
-          '--antd-ui-adaptive-drawer-max-height': maxHeight.value,
+          '--antd-ui-adaptive-select-overlay-max-height-fallback': maxHeight.fallback,
+          '--antd-ui-adaptive-select-overlay-max-height': maxHeight.value,
         } as CSSProperties,
         body: {
           paddingTop: 0,
@@ -59,16 +64,20 @@ export const AdaptiveDrawer: FC<OwnProps> = (props) => {
         header: { display: 'none' },
       }}
     >
-      <div className="antd-ui-adaptive-drawer-toolbar">
+      <div className="antd-ui-adaptive-select-overlay-toolbar">
         <button
           type="button"
-          className="antd-ui-adaptive-drawer-cancel"
+          className="antd-ui-adaptive-select-overlay-cancel"
           onClick={props.onClose}
         >
           {props.cancelText ?? readLocaleText(locale?.Modal?.cancelText, '取消')}
         </button>
-        <div className="antd-ui-adaptive-drawer-title">{props.title}</div>
-        <button type="button" className="antd-ui-adaptive-drawer-ok" onClick={props.onOk}>
+        <div className="antd-ui-adaptive-select-overlay-title">{props.title}</div>
+        <button
+          type="button"
+          className="antd-ui-adaptive-select-overlay-ok"
+          onClick={props.onOk}
+        >
           {props.okText ?? readLocaleText(locale?.Modal?.okText, '确定')}
         </button>
       </div>

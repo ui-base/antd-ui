@@ -9,7 +9,7 @@ export type OwnProps = SelectProps & {
   /** 取消按钮文字。未传时跟随 antd locale，再回退 `取消`。 */
   cancelText?: ReactNode;
   /**
-   * 抽屉最大高度，含标题栏。未传时跟随抽屉壳默认值。
+   * 确认层最大高度，含标题栏。未传时跟随 AdaptiveSelectOverlay 默认值。
    * 默认值：`70dvh`
    */
   maxHeight?: string;

@@ -1,8 +1,160 @@
-import { render } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { ConfigProvider } from '@antd-ui/config-provider';
+import { ConfigProvider as AntdConfigProvider, Button } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
+import { describe, expect, test, vi } from 'vitest';
 import { AdaptiveModal } from '../src/index.ts';
 
-test('可渲染占位组件', () => {
-  const { container } = render(<AdaptiveModal open title="标题" />);
-  expect(container).toBeTruthy();
+function buttonName(text: string) {
+  return new RegExp(text.split('').join('\\s*'));
+}
+
+function Wrapper(props: { children: ReactNode; isMobile?: boolean }) {
+  return (
+    <AntdConfigProvider locale={zhCN}>
+      <ConfigProvider isMobile={props.isMobile}>{props.children}</ConfigProvider>
+    </AntdConfigProvider>
+  );
+}
+
+describe('AdaptiveModal', () => {
+  test('桌面端打开 Modal，并触发确定与取消', async () => {
+    const user = userEvent.setup();
+    const onOk = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <Wrapper isMobile={false}>
+        <AdaptiveModal open title="编辑" onOk={onOk} onCancel={onCancel}>
+          内容
+        </AdaptiveModal>
+      </Wrapper>,
+    );
+
+    expect(screen.getByText('编辑')).toBeInTheDocument();
+    expect(screen.getByText('内容')).toBeInTheDocument();
+    expect(document.querySelector('.ant-modal')).toBeTruthy();
+    expect(document.querySelector('.ant-drawer')).toBeNull();
+
+    const css =
+      document.getElementById('antd-ui-adaptive-modal-style')?.textContent ?? '';
+    expect(css).toContain('padding-inline: 0');
+    expect(css).toContain('--antd-ui-adaptive-modal-pc-padding-inline');
+
+    await user.click(screen.getByRole('button', { name: buttonName('确定') }));
+    expect(onOk).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: buttonName('取消') }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  test('没有 onOk 时不渲染默认底栏', () => {
+    render(
+      <Wrapper isMobile={false}>
+        <AdaptiveModal open title="详情" onCancel={() => {}}>
+          只读
+        </AdaptiveModal>
+      </Wrapper>,
+    );
+
+    expect(screen.getByText('只读')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: buttonName('确定') })).toBeNull();
+  });
+
+  test('可传入自定义底栏', () => {
+    render(
+      <Wrapper isMobile={false}>
+        <AdaptiveModal
+          open
+          title="自定义"
+          footer={<Button>关闭</Button>}
+          onCancel={() => {}}
+        >
+          内容
+        </AdaptiveModal>
+      </Wrapper>,
+    );
+
+    expect(screen.getByRole('button', { name: '关闭' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: buttonName('确定') })).toBeNull();
+  });
+
+  test('移动端打开底部抽屉，标题在左、关闭在右，确定按钮铺满宽度', async () => {
+    const user = userEvent.setup();
+    const onOk = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <Wrapper isMobile>
+        <AdaptiveModal open title="编辑" onOk={onOk} onCancel={onCancel}>
+          内容
+        </AdaptiveModal>
+      </Wrapper>,
+    );
+
+    expect(screen.getByText('编辑')).toBeInTheDocument();
+    expect(screen.getByText('内容')).toBeInTheDocument();
+    expect(document.querySelector('.antd-ui-adaptive-modal')).toBeTruthy();
+    expect(document.querySelector('.ant-drawer')).toBeTruthy();
+    expect(document.querySelector('.ant-modal')).toBeNull();
+    expect(document.querySelector('.antd-ui-adaptive-select-overlay')).toBeNull();
+    expect(document.querySelector('.ant-drawer-close-end')).toBeTruthy();
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(document.body.style.position).toBe('fixed');
+
+    const css =
+      document.getElementById('antd-ui-adaptive-modal-style')?.textContent ?? '';
+    expect(css).toContain('safe-area-inset-bottom');
+    expect(css).toContain('85vh');
+    expect(css).toContain('85dvh');
+    expect(css).toContain('min-height: 0');
+    expect(css).toContain('overflow: auto');
+    expect(css).toContain('100dvh - 124px');
+    expect(css).toContain('text-align: start');
+    expect(css).toContain('12px');
+    expect(css).toContain('16px');
+    expect(css).toContain('margin-top: var(--antd-ui-adaptive-modal-padding, 16px)');
+
+    const okButton = screen.getByRole('button', { name: buttonName('确定') });
+    expect(okButton.className).toContain('ant-btn-block');
+    await user.click(okButton);
+    expect(onOk).toHaveBeenCalledTimes(1);
+
+    const closeButton =
+      document.querySelector<HTMLButtonElement>('.ant-drawer-close') ??
+      screen.getByRole('button', { name: /close|关闭/i });
+    await user.click(closeButton);
+    expect(onCancel).toHaveBeenCalled();
+  });
+
+  test('Promise onOk 期间进入 loading', async () => {
+    const user = userEvent.setup();
+    let resolveOk: (() => void) | undefined;
+    const onOk = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveOk = resolve;
+        }),
+    );
+    render(
+      <Wrapper isMobile>
+        <AdaptiveModal open title="提交" onOk={onOk} onCancel={() => {}}>
+          内容
+        </AdaptiveModal>
+      </Wrapper>,
+    );
+
+    await user.click(screen.getByRole('button', { name: buttonName('确定') }));
+    expect(onOk).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: buttonName('确定') }).className,
+      ).toContain('ant-btn-loading');
+    });
+    resolveOk?.();
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: buttonName('确定') }).className,
+      ).not.toContain('ant-btn-loading');
+    });
+  });
 });

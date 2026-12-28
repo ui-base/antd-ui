@@ -1,4 +1,4 @@
-import { AdaptiveDrawer } from '@antd-ui/adaptive-drawer';
+import { AdaptiveSelectOverlay } from '@antd-ui/adaptive-select-overlay';
 import { useIsMobile, useTranslate } from '@antd-ui/config-provider';
 import { Modal, Slider, theme } from 'antd';
 import { useEffect, useMemo } from 'react';
@@ -136,7 +136,7 @@ export const CropDialog: FC<CropDialogProps> = (props) => {
 
   if (isMobile) {
     return (
-      <AdaptiveDrawer
+      <AdaptiveSelectOverlay
         open={props.open}
         title={title}
         okText={props.okText}
@@ -149,7 +149,7 @@ export const CropDialog: FC<CropDialogProps> = (props) => {
         }}
       >
         <CropDialogBody {...props} />
-      </AdaptiveDrawer>
+      </AdaptiveSelectOverlay>
     );
   }
 
