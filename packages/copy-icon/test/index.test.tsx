@@ -337,6 +337,22 @@ describe('CopyIcon', () => {
     );
   });
 
+  test('未传 text 时点击不会复制空串', async () => {
+    const user = userEvent.setup();
+    const writeText = mockClipboard();
+    const onCopy = vi.fn();
+    render(
+      <Wrapper>
+        <CopyIcon onCopy={onCopy} />
+      </Wrapper>,
+    );
+
+    expect(screen.getByRole('button', { name: '复制' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: '复制' }));
+    expect(writeText).not.toHaveBeenCalled();
+    expect(onCopy).not.toHaveBeenCalled();
+  });
+
   test('tooltips 为 false 时仍可复制', async () => {
     const user = userEvent.setup();
     const writeText = mockClipboard();

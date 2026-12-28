@@ -13,8 +13,7 @@ export type CopyIconCopyHandler = (event?: MouseEvent<HTMLElement>) => void;
 /** `CopyIcon` 自身 props。 */
 export type OwnProps = {
   /**
-   * 要复制的内容。
-   * 未传时，默认图标模式会复制 Typography 子节点；自定义 `children` 时必须传入。
+   * 要复制的内容。未传时点击不会写入剪贴板。
    */
   text?: CopyIconText;
   /**

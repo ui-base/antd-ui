@@ -102,6 +102,7 @@ export const CopyIcon: FC<OwnProps> = (props) => {
   const notice = useNotice();
   const { token } = theme.useToken();
   const disabled = props.disabled ?? false;
+  const canCopy = props.text != null;
   const hasTrigger = props.children != null;
   const mobile = props.mobile ?? 'toast';
   const duration = resolveDuration(props.duration);
@@ -132,7 +133,7 @@ export const CopyIcon: FC<OwnProps> = (props) => {
     }
     // Typography 的 disabled 只改文字样式，不会禁用复制按钮。
     root.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
-      button.disabled = disabled;
+      button.disabled = disabled || !canCopy;
     });
   });
 
@@ -168,14 +169,14 @@ export const CopyIcon: FC<OwnProps> = (props) => {
   const typography = (
     <Typography.Text
       className="antd-ui-copy-icon-typography"
-      disabled={disabled}
-      copyable={copyable}
+      disabled={disabled || !canCopy}
+      copyable={canCopy ? copyable : false}
     />
   );
 
   function triggerCopy(event: MouseEvent<HTMLElement>) {
     event.stopPropagation();
-    if (disabled || event.defaultPrevented) {
+    if (disabled || !canCopy || event.defaultPrevented) {
       return;
     }
     hostRef.current?.querySelector('button')?.click();
@@ -198,7 +199,7 @@ export const CopyIcon: FC<OwnProps> = (props) => {
             props.classNames?.icon,
           )}
           style={props.styles?.icon}
-          disabled={disabled}
+          disabled={disabled || !canCopy}
           tabIndex={props.tabIndex}
           aria-label={copied ? copiedLabel : copyLabel}
           onClick={triggerCopy}
