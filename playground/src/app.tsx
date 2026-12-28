@@ -25,6 +25,7 @@ import type { ConfigProviderProps } from 'antd';
 import { useEffect, useState } from 'react';
 import { AdaptiveModalDemo } from './adaptive-modal-demo.tsx';
 import { AdaptiveSelectDemo } from './adaptive-select-demo.tsx';
+import { AdaptiveTabsDemo } from './adaptive-tabs-demo.tsx';
 import { AdaptiveTooltipDemo } from './adaptive-tooltip-demo.tsx';
 import { CopyIconDemo } from './copy-icon-demo.tsx';
 import { CropUploadDemo } from './crop-upload-demo.tsx';
@@ -189,6 +190,11 @@ export function App() {
                       key: 'adaptive-modal',
                       label: '弹窗 · adaptive-modal',
                       children: <AdaptiveModalDemo />,
+                    },
+                    {
+                      key: 'adaptive-tabs',
+                      label: '标签页 · adaptive-tabs',
+                      children: <AdaptiveTabsDemo />,
                     },
                     {
                       key: 'crop-upload',

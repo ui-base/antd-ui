@@ -314,6 +314,21 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
 
+  packages/adaptive-tabs:
+    devDependencies:
+      '@antd-ui/config-provider':
+        specifier: workspace:^
+        version: link:../config-provider
+      antd:
+        specifier: ^6.7.5
+        version: 6.7.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+
   packages/adaptive-tooltip:
     dependencies:
       '@antd-ui/use-notice':
@@ -592,6 +607,9 @@ importers:
       '@antd-ui/adaptive-select-overlay':
         specifier: workspace:*
         version: link:../packages/adaptive-select-overlay
+      '@antd-ui/adaptive-tabs':
+        specifier: workspace:*
+        version: link:../packages/adaptive-tabs
       '@antd-ui/adaptive-tooltip':
         specifier: workspace:*
         version: link:../packages/adaptive-tooltip

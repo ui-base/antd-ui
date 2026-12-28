@@ -12,6 +12,7 @@
     "@antd-ui/adaptive-select-overlay": "workspace:*",
     "@antd-ui/adaptive-modal": "workspace:*",
     "@antd-ui/adaptive-select": "workspace:*",
+    "@antd-ui/adaptive-tabs": "workspace:*",
     "@antd-ui/adaptive-tooltip": "workspace:*",
     "@antd-ui/config-provider": "workspace:*",
     "@antd-ui/touch-feedback": "workspace:*",

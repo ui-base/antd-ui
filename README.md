@@ -34,6 +34,7 @@ pnpm release    # 发布到 npm
 | [`adaptive-date-picker`](./packages/adaptive-date-picker)       | 响应式日期时间    |
 | [`adaptive-modal`](./packages/adaptive-modal)                   | 响应式弹窗        |
 | [`adaptive-tooltip`](./packages/adaptive-tooltip)               | 响应式 Tooltip    |
+| [`adaptive-tabs`](./packages/adaptive-tabs)                     | 响应式标签页      |
 | [`crop-upload`](./packages/crop-upload)                         | 裁剪上传          |
 | [`crop-upload-form-item`](./packages/crop-upload-form-item)     | 裁剪上传表单项    |
 | [`quantity-input`](./packages/quantity-input)                   | 电商数量输入      |
