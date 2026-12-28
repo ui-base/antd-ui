@@ -141,6 +141,8 @@ export const AdaptiveModal: FC<OwnProps> = (props) => {
     setPending(true);
     try {
       await result;
+    } catch {
+      // 保存失败时保持弹窗打开，避免未处理的 Promise 拒绝。
     } finally {
       setPending(false);
     }
