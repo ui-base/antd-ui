@@ -97,11 +97,15 @@ html .antd-ui-copy-icon.antd-ui-copy-icon-disabled .antd-ui-copy-icon-btn:active
 }
 
 @media (hover: none) {
-  html .antd-ui-copy-icon.antd-ui-copy-icon .antd-ui-copy-icon-btn:hover {
+  html
+    .antd-ui-copy-icon.antd-ui-copy-icon:not(.antd-ui-copy-icon-disabled)
+    .antd-ui-copy-icon-btn:hover {
     color: var(--antd-ui-copy-icon-color, rgba(0, 0, 0, 0.45));
   }
 
-  html .antd-ui-copy-icon.antd-ui-copy-icon .antd-ui-copy-icon-btn:active {
+  html
+    .antd-ui-copy-icon.antd-ui-copy-icon:not(.antd-ui-copy-icon-disabled)
+    .antd-ui-copy-icon-btn:active {
     color: var(--antd-ui-copy-icon-color-hover, rgba(0, 0, 0, 0.88));
   }
 }

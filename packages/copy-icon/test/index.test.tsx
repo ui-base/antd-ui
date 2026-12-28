@@ -54,6 +54,7 @@ describe('CopyIcon', () => {
     expect(style?.textContent).toContain('--antd-ui-copy-icon-color');
     expect(style?.textContent).toContain('--antd-ui-copy-icon-color-hover');
     expect(style?.textContent).toContain('.antd-ui-copy-icon-btn:hover');
+    expect(style?.textContent).toContain(':not(.antd-ui-copy-icon-disabled)');
     expect(style?.textContent).toContain(
       'color: var(--antd-ui-copy-icon-color, rgba(0, 0, 0, 0.45))',
     );
