@@ -1,4 +1,6 @@
+import { AdaptiveDatePicker, AdaptiveTimePicker } from '@antd-ui/adaptive-date-picker';
 import { AdaptiveModal } from '@antd-ui/adaptive-modal';
+import { AdaptiveSelect } from '@antd-ui/adaptive-select';
 import { AdaptiveTooltip } from '@antd-ui/adaptive-tooltip';
 import {
   ConfigProvider,
@@ -15,10 +17,8 @@ import {
   App as AntdApp,
   Button,
   ConfigProvider as AntdConfigProvider,
-  DatePicker,
   Layout,
   Segmented,
-  Select,
   Space,
   Switch,
   Typography,
@@ -42,6 +42,9 @@ const packages = [
   '@antd-ui/touch-feedback',
   '@antd-ui/use-notice',
   '@antd-ui/adaptive-modal',
+  '@antd-ui/adaptive-select',
+  '@antd-ui/adaptive-drawer',
+  '@antd-ui/adaptive-date-picker',
   '@antd-ui/adaptive-tooltip',
   '@antd-ui/crop-upload',
   '@antd-ui/crop-upload-form-item',
@@ -133,7 +136,7 @@ export function App() {
       <ConfigProvider isMobile={isMobile}>
         <TouchFeedback>
           <AntdApp>
-            <Layout style={{ minHeight: '100vh', padding: 24 }}>
+            <Layout className="playground-layout" style={{ padding: 24 }}>
               <Typography.Title level={3}>antd-ui playground</Typography.Title>
               <Typography.Paragraph type="secondary">
                 基于 Ant Design 封装、可供 PC 和 H5 共享的组件与钩子。
@@ -151,18 +154,36 @@ export function App() {
                     ]}
                   />
                   <Typography.Text>语言</Typography.Text>
-                  <Select
+                  <AdaptiveSelect
                     showSearch
                     optionFilterProp="label"
                     value={language}
                     style={{ width: 240 }}
                     onChange={setLanguage}
                     options={languageOptions}
+                    title="选择语言"
                   />
                   <Typography.Text>暗色</Typography.Text>
                   <Switch checked={dark} onChange={setDark} />
                 </Space>
-                <DatePicker />
+                <AdaptiveSelect
+                  placeholder="选择水果"
+                  style={{ width: 240 }}
+                  title="选择水果"
+                  options={[
+                    { value: 'apple', label: '苹果' },
+                    { value: 'banana', label: '香蕉' },
+                    { value: 'orange', label: '橙子' },
+                    { value: 'grape', label: '葡萄' },
+                    { value: 'peach', label: '桃子' },
+                  ]}
+                />
+                <AdaptiveDatePicker title="选择日期" />
+                <AdaptiveDatePicker showTime title="选择日期时间" />
+                <AdaptiveDatePicker.RangePicker title="选择区间" />
+                <AdaptiveDatePicker.MonthPicker title="选择月份" />
+                <AdaptiveTimePicker title="选择时间" />
+                <AdaptiveTimePicker.RangePicker title="选择时间区间" />
                 <ul>
                   {packages.map((name) => (
                     <li key={name}>{name}</li>

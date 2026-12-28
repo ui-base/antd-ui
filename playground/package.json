@@ -8,7 +8,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@antd-ui/adaptive-date-picker": "workspace:*",
+    "@antd-ui/adaptive-drawer": "workspace:*",
     "@antd-ui/adaptive-modal": "workspace:*",
+    "@antd-ui/adaptive-select": "workspace:*",
     "@antd-ui/adaptive-tooltip": "workspace:*",
     "@antd-ui/config-provider": "workspace:*",
     "@antd-ui/touch-feedback": "workspace:*",

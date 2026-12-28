@@ -29,6 +29,9 @@ pnpm release    # 发布到 npm
 | [`config-provider`](./packages/config-provider)             | 共享配置 Provider |
 | [`touch-feedback`](./packages/touch-feedback)               | antd 触屏交互     |
 | [`use-notice`](./packages/use-notice)                       | 响应式反馈 Hook   |
+| [`adaptive-select`](./packages/adaptive-select)             | 响应式选择器      |
+| [`adaptive-drawer`](./packages/adaptive-drawer)             | H5 底部抽屉壳     |
+| [`adaptive-date-picker`](./packages/adaptive-date-picker)   | 响应式日期时间    |
 | [`adaptive-modal`](./packages/adaptive-modal)               | 响应式弹窗        |
 | [`adaptive-tooltip`](./packages/adaptive-tooltip)           | 响应式 Tooltip    |
 | [`crop-upload`](./packages/crop-upload)                     | 图片上传与裁剪    |
