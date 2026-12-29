@@ -30,6 +30,7 @@ describe('AdaptiveSelectOverlay', () => {
     expect(css).toContain('safe-area-inset-top');
     expect(css).toContain('70vh');
     expect(css).toContain('70dvh');
+    expect(css).toContain('min-height: 56px');
     expect(
       document
         .querySelector<HTMLElement>('.ant-drawer-content-wrapper')

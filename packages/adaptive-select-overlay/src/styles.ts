@@ -76,12 +76,14 @@ export function ensureAdaptiveSelectOverlayStyles(): void {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
+  min-height: 56px;
+  padding: 0 16px;
   background: var(--antd-ui-adaptive-select-overlay-color-bg, #fff);
   border-bottom: 1px solid var(--antd-ui-adaptive-select-overlay-color-split, #f0f0f0);
 }
 
 .antd-ui-adaptive-select-overlay-toolbar button {
+  align-self: stretch;
   border: 0;
   background: none;
   padding: 0;
