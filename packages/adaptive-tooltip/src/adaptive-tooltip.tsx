@@ -187,16 +187,20 @@ export const AdaptiveTooltip: FC<OwnProps> = (props) => {
     }
   }
 
+  /**
+   * 在 window 上监听松开。这里不能用 `setPointerCapture`：
+   * 捕获指针后浏览器会把 click 派发到外层节点，里面的按钮就点不动了。
+   */
   function startHoldListen() {
     stopHoldListen();
     const onRelease = () => {
       endHold();
     };
-    window.addEventListener('pointerup', onRelease);
-    window.addEventListener('pointercancel', onRelease);
+    window.addEventListener('pointerup', onRelease, true);
+    window.addEventListener('pointercancel', onRelease, true);
     stopHoldListenRef.current = () => {
-      window.removeEventListener('pointerup', onRelease);
-      window.removeEventListener('pointercancel', onRelease);
+      window.removeEventListener('pointerup', onRelease, true);
+      window.removeEventListener('pointercancel', onRelease, true);
     };
   }
 
@@ -216,7 +220,6 @@ export const AdaptiveTooltip: FC<OwnProps> = (props) => {
           longPressedRef.current = false;
           clearPressTimer();
           clearHideTimer();
-          event.currentTarget.setPointerCapture?.(event.pointerId);
           startHoldListen();
           pressTimerRef.current = window.setTimeout(() => {
             if (!holdingRef.current) {

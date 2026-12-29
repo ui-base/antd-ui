@@ -82,6 +82,48 @@ describe('AdaptiveTooltip', () => {
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
+  test('H5 按下时不捕获指针，外层包裹里的按钮可以点击', () => {
+    const onClick = vi.fn();
+    render(
+      <Wrapper isMobile>
+        <AdaptiveTooltip title="长按说明" mobile="longpress">
+          <span>
+            <Button onClick={onClick}>目标</Button>
+          </span>
+        </AdaptiveTooltip>
+      </Wrapper>,
+    );
+
+    const button = screen.getByRole('button', { name: /目\s*标/ });
+    const capture = vi.fn();
+    button.parentElement!.setPointerCapture = capture;
+    fireEvent.pointerDown(button, { button: 0, pointerId: 1, pointerType: 'mouse' });
+    fireEvent.pointerUp(button, { button: 0, pointerId: 1, pointerType: 'mouse' });
+    fireEvent.click(button);
+    expect(capture).not.toHaveBeenCalled();
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  test('H5 长按后在节点外松开，提示仍会关闭', async () => {
+    render(
+      <Wrapper isMobile>
+        <AdaptiveTooltip title="长按说明" mobile="longpress" duration={200}>
+          <Button>目标</Button>
+        </AdaptiveTooltip>
+      </Wrapper>,
+    );
+
+    const button = screen.getByRole('button', { name: /目\s*标/ });
+    fireEvent.pointerDown(button, { button: 0, pointerId: 1, pointerType: 'touch' });
+    await wait(520);
+    expect(button).toHaveClass('ant-tooltip-open');
+
+    fireEvent.pointerUp(document.body, { button: 0, pointerId: 1, pointerType: 'touch' });
+    await waitFor(() => {
+      expect(button).not.toHaveClass('ant-tooltip-open');
+    });
+  });
+
   test('H5 toast 模式点击后展示 toast，并保留原点击', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
