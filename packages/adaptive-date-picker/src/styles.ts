@@ -235,6 +235,8 @@ export function ensureAdaptiveDatePickerStyles(): void {
   display: flex;
   justify-content: center;
   padding: 8px 12px;
+  /* 抽屉底部已留安全区时，去掉底栏自身底边距，避免叠出过大空隙。 */
+  padding-bottom: max(0px, calc(8px - env(safe-area-inset-bottom, 0px)));
   border-top: 1px solid var(--antd-ui-adaptive-date-picker-color-split, #f0f0f0);
 }
 
