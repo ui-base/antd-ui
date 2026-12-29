@@ -30,8 +30,8 @@ export const AdaptiveTabsDemo: FC = () => {
   return (
     <Space direction="vertical" size="middle" style={{ width: '100%' }}>
       <Typography.Text type="secondary">
-        PC 保持 antd Tabs。H5 标签栏铺满宽度，标签之间不留间隙、改由 padding
-        拉开，并加大触控区域。溢出菜单改为点击展开，内容区可左右滑动切换。可用上方「端」切换查看。
+        PC 普通模式标签之间不留间隙、改由 padding 拉开。H5
+        标签栏铺满宽度，同样去掉间隙，并加大触控区域。溢出菜单改为点击展开，内容区可左右滑动切换。可用上方「端」切换查看。
       </Typography.Text>
       <Scene title="基础" desc="点击标签切换。H5 也可在内容区左右滑动，禁用项会被跳过。">
         <AdaptiveTabs items={basicItems} />

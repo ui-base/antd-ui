@@ -55,6 +55,34 @@ describe('AdaptiveTabs', () => {
     expect(document.querySelector('.antd-ui-adaptive-tabs.ant-tabs')).not.toBeNull();
   });
 
+  test('PC 普通模式标签之间不留间隙，改由 padding 拉开', () => {
+    const { container } = render(
+      <Wrapper>
+        <AdaptiveTabs items={items} />
+      </Wrapper>,
+    );
+
+    const tabs = container.querySelectorAll('.ant-tabs-tab');
+    expect(tabs.length).toBeGreaterThan(1);
+    expect(document.getElementById('antd-ui-adaptive-tabs-style')?.textContent).toContain(
+      'margin: 0 !important',
+    );
+    expect(getComputedStyle(tabs[1]!).marginLeft).toBe('0px');
+    expect(getComputedStyle(tabs[0]!).paddingInlineStart).not.toBe('0px');
+  });
+
+  test('PC 卡片模式保留标签间隙', () => {
+    const { container } = render(
+      <Wrapper>
+        <AdaptiveTabs type="card" items={items} />
+      </Wrapper>,
+    );
+
+    const tabs = container.querySelectorAll('.ant-tabs-tab');
+    expect(tabs.length).toBeGreaterThan(1);
+    expect(getComputedStyle(tabs[1]!).marginLeft).not.toBe('0px');
+  });
+
   test('PC 未指定激活项时与 antd 一样选中第一个标签', () => {
     render(
       <Wrapper>

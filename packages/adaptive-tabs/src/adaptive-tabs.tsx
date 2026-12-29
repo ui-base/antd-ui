@@ -83,8 +83,8 @@ const AdaptiveTabsRoot: FC<OwnProps> = (props) => {
 };
 
 /**
- * 响应式标签页。PC 保持 antd `Tabs`；H5 顶部 / 底部标签栏铺满宽度，标签之间不留间隙、改由
- * padding 拉开，并加大触控区域。溢出菜单改为点击展开，内容区可左右滑动切换。
+ * 响应式标签页。PC 普通模式标签之间不留间隙、改由 padding 拉开；H5 顶部 / 底部标签栏铺满宽度，
+ * 同样去掉间隙，并加大触控区域。溢出菜单改为点击展开，内容区可左右滑动切换。
  * 跟随 `@antd-ui/config-provider` 的 `isMobile`。
  */
 export const AdaptiveTabs = Object.assign(AdaptiveTabsRoot, {

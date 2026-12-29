@@ -18,7 +18,7 @@ export function createAdaptiveTabsTokenStyle(token: GlobalToken): CSSProperties 
   } as CSSProperties;
 }
 
-/** 注入 H5 标签页触控样式。 */
+/** 注入标签页样式：PC 普通模式去掉标签间隙，H5 另加触控与铺满布局。 */
 export function ensureAdaptiveTabsStyles(): void {
   if (typeof document === 'undefined') {
     return;
@@ -33,6 +33,18 @@ export function ensureAdaptiveTabsStyles(): void {
   style.textContent = `
 .antd-ui-adaptive-tabs {
   width: 100%;
+}
+
+/* PC 普通模式：标签贴齐，间距改由左右 padding 提供。卡片模式保留 antd 默认 gutter。 */
+.antd-ui-adaptive-tabs:not(.antd-ui-adaptive-tabs-mobile):not(.ant-tabs-card) .ant-tabs-tab {
+  margin: 0 !important;
+}
+
+.antd-ui-adaptive-tabs:not(.antd-ui-adaptive-tabs-mobile).ant-tabs-top:not(.ant-tabs-card)
+  .ant-tabs-tab,
+.antd-ui-adaptive-tabs:not(.antd-ui-adaptive-tabs-mobile).ant-tabs-bottom:not(.ant-tabs-card)
+  .ant-tabs-tab {
+  padding-inline: var(--antd-ui-adaptive-tabs-tab-padding-inline, 16px);
 }
 
 .antd-ui-adaptive-tabs-mobile .ant-tabs-tab {
