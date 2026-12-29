@@ -1,5 +1,6 @@
 import type { InputNumberProps } from 'antd';
 import type { CSSProperties, FocusEventHandler, ReactNode } from 'react';
+import type { AmountDisplayOptions, AmountTextValue } from './format-amount';
 
 /** 金额。清空时为 `null`。 */
 export type AmountInputValue = number | null;
@@ -149,4 +150,58 @@ export type OwnProps = {
   onBlur?: FocusEventHandler<HTMLInputElement>;
   /** 聚焦。 */
   onFocus?: FocusEventHandler<HTMLInputElement>;
+};
+
+/** `AmountText` 可覆盖样式的语义化节点。`fraction` 包含小数点。 */
+export type AmountTextSemanticName =
+  'root' | 'prefix' | 'sign' | 'symbol' | 'integer' | 'fraction' | 'suffix';
+
+/** 正负金额的颜色。未传的一项使用 antd 的成功色或错误色。 */
+export type AmountTextColors = {
+  /** 正数颜色。 */
+  positive?: string;
+  /** 负数颜色。 */
+  negative?: string;
+};
+
+/** `AmountText` 自身 props。`value`、`scale`、`rate`、`precision`、`currency` 与 `AmountInput` 一致。 */
+export type AmountTextProps = AmountDisplayOptions & {
+  /**
+   * 记账金额，也可以是 `"1234"` 这样的十进制数字字符串。
+   * 为空时显示 `fallback`；无法识别时同样显示 `fallback` 并给出警告。
+   */
+  value?: AmountTextValue;
+  /** 自定义货币符号，优先于 `currency` 解析出的符号。传 `false` 时不显示符号。 */
+  symbol?: ReactNode;
+  /** 金额前面的内容。 */
+  prefix?: ReactNode;
+  /** 金额后面的内容。 */
+  suffix?: ReactNode;
+  /**
+   * 按正负着色。为 `true` 时正数用成功色、负数用错误色；也可传入自定义颜色。`0` 不着色；`signDisplay` 为 `never` 时也不着色。
+   * 默认值：`false`
+   */
+  colored?: boolean | AmountTextColors;
+  /**
+   * 金额超出容器宽度时缩小字号。容器需要有确定的宽度。
+   * 为 `true` 时最小缩到一半；传 `0` 到 `1` 之间的数字可指定最小比例。
+   * 在浏览器中测量，SSR 输出时保持原字号。
+   * 默认值：`false`
+   */
+  autoShrink?: boolean | number;
+  /**
+   * 没有可展示的金额时显示的内容。
+   * 默认值：`-`
+   */
+  fallback?: ReactNode;
+  /** 根节点 `id`。 */
+  id?: string;
+  /** 根节点额外 class。 */
+  className?: string;
+  /** 根节点额外 style。 */
+  style?: CSSProperties;
+  /** 语义化节点 className。 */
+  classNames?: Partial<Record<AmountTextSemanticName, string>>;
+  /** 语义化节点 style。 */
+  styles?: Partial<Record<AmountTextSemanticName, CSSProperties>>;
 };

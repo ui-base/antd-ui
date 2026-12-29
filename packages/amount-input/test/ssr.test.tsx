@@ -1,11 +1,12 @@
 /** @vitest-environment node */
 
+import { createCache, extractStyle, StyleProvider } from '@ant-design/cssinjs';
 import { ConfigProvider } from '@antd-ui/config-provider';
 import { App, ConfigProvider as AntdConfigProvider, Form } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
-import { AmountInput } from '../src/index';
+import { AmountInput, AmountText } from '../src/index';
 import { ensureAmountInputStyles } from '../src/styles';
 
 describe('SSR', () => {
@@ -29,5 +30,22 @@ describe('SSR', () => {
     expect(html).toContain('金额');
     expect(html).toContain('88.85');
     expect(() => ensureAmountInputStyles()).not.toThrow();
+  });
+
+  test('无 DOM 时可渲染金额展示', () => {
+    const cache = createCache();
+    const html = renderToString(
+      <StyleProvider cache={cache}>
+        <ConfigProvider language="zh-CN">
+          <AmountText value={123456} currency="CNY" colored autoShrink />
+        </ConfigProvider>
+      </StyleProvider>,
+    );
+    expect(html).toContain('¥');
+    expect(html).toContain('1,234');
+    expect(html).toContain('.56');
+    expect(extractStyle(cache, true)).toContain(
+      ':where(.antd-ui-amount-text){white-space:nowrap;',
+    );
   });
 });

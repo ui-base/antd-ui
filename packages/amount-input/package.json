@@ -1,7 +1,7 @@
 {
   "name": "@antd-ui/amount-input",
   "version": "0.0.0",
-  "description": "金额输入：按展示金额编辑，按记账金额回传，支持单位缩放、换算倍率、精度与 PC / H5",
+  "description": "金额输入与展示：按展示金额编辑和显示，按记账金额收发，支持单位缩放、换算倍率、精度与 PC / H5",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",
   "license": "MIT",
@@ -43,5 +43,8 @@
     "antd": "^6.7.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "dependencies": {
+    "@ant-design/cssinjs": "^2.1.2"
   }
 }

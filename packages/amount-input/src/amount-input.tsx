@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import type { FC } from 'react';
+import { useAmountConfig } from './use-amount-config';
 import {
   addAmount,
   clampStoredAmount,
@@ -57,14 +58,15 @@ function isInvalidFactor(value: number | undefined): boolean {
  */
 export const AmountInput: FC<OwnProps> = (props) => {
   const language = useLanguage();
+  const { scale, rate, precision, currency } = useAmountConfig(props);
   const currencyMeta = useMemo(
-    () => resolveCurrencyMeta(props.currency, language),
-    [props.currency, language],
+    () => resolveCurrencyMeta(currency, language),
+    [currency, language],
   );
 
-  const invalidFactor = isInvalidFactor(props.scale)
+  const invalidFactor = isInvalidFactor(scale)
     ? 'scale'
-    : isInvalidFactor(props.rate)
+    : isInvalidFactor(rate)
       ? 'rate'
       : null;
   const convertOptions = useMemo(() => {
@@ -72,16 +74,16 @@ export const AmountInput: FC<OwnProps> = (props) => {
       return resolveConvertOptions();
     }
     return resolveConvertOptions({
-      scale: props.scale,
-      rate: props.rate,
-      precision: resolvePrecision(props.precision, currencyMeta.precision),
+      scale,
+      rate,
+      precision: resolvePrecision(precision, currencyMeta.precision),
       valuePrecision: props.valuePrecision,
     });
   }, [
     invalidFactor,
-    props.scale,
-    props.rate,
-    props.precision,
+    scale,
+    rate,
+    precision,
     props.valuePrecision,
     currencyMeta.precision,
   ]);
@@ -93,7 +95,7 @@ export const AmountInput: FC<OwnProps> = (props) => {
   const step = invalidStep ? undefined : props.step;
 
   const warning = invalidFactor
-    ? `${invalidFactor} 必须是大于 0 的有限数字，收到 ${props[invalidFactor]}，输入框已停用`
+    ? `${invalidFactor} 必须是大于 0 的有限数字，收到 ${invalidFactor === 'scale' ? scale : rate}，输入框已停用`
     : invertedRange
       ? `max 不能小于 min，收到 min=${props.min}、max=${props.max}，已忽略上下限`
       : invalidStep
