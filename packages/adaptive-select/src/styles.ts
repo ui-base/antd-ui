@@ -82,6 +82,13 @@ export function ensureAdaptiveSelectStyles(): void {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--antd-ui-adaptive-select-padding-xxs, 4px);
+  /* 抽屉底部已留安全区时，去掉列表自身底边距，避免叠出过大空隙。 */
+  padding-bottom: max(
+    0px,
+    calc(
+      var(--antd-ui-adaptive-select-padding-xxs, 4px) - env(safe-area-inset-bottom, 0px)
+    )
+  );
   background: var(--antd-ui-adaptive-select-color-bg, #fff);
 }
 

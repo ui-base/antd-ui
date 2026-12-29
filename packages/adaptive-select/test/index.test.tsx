@@ -146,6 +146,7 @@ describe('AdaptiveSelect', () => {
     expect(css).toContain('box-sizing: border-box');
     expect(css).toContain('box-sizing: content-box');
     expect(drawerCss).toContain('safe-area-inset-bottom');
+    expect(drawerCss).toContain('safe-area-inset-top');
     expect(drawerCss).toContain('70dvh');
     expect(
       document

@@ -38,7 +38,7 @@ export function Demo() {
 }
 ```
 
-`options`、`value`、`onChange`、`mode`、`showSearch` 与 antd `Select` 一致。默认 `maxWidth: 100%`，避免窄容器里把输入框撑出父元素；可通过 `style` 覆盖。H5 抽屉的确定 / 取消文字默认读取 antd locale，也可通过 `okText`、`cancelText` 覆盖。H5 抽屉最高高度包含标题栏，默认 `70dvh`，可通过 `maxHeight` 覆盖。抽屉底部会留出 `safe-area-inset-bottom`；页面需设置 `viewport-fit=cover` 才能读到这块区域。
+`options`、`value`、`onChange`、`mode`、`showSearch` 与 antd `Select` 一致。默认 `maxWidth: 100%`，避免窄容器里把输入框撑出父元素；可通过 `style` 覆盖。H5 抽屉的确定 / 取消文字默认读取 antd locale，也可通过 `okText`、`cancelText` 覆盖。H5 抽屉最高高度包含标题栏，默认 `70dvh`，可通过 `maxHeight` 覆盖，并且不会超过 `100dvh - safe-area-inset-top`。抽屉底部会留出 `safe-area-inset-bottom`；有安全区时不再叠加列表原来的底边距。页面需设置 `viewport-fit=cover` 才能读到这块区域。
 
 ---
 
