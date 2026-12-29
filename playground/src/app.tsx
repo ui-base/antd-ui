@@ -26,6 +26,7 @@ import { AdaptiveSelectDemo } from './adaptive-select-demo';
 import { AdaptiveTabsDemo } from './adaptive-tabs-demo';
 import { AdaptiveTooltipDemo } from './adaptive-tooltip-demo';
 import { AmountInputDemo } from './amount-input-demo';
+import { VerificationCodeDemo } from './verification-code-demo';
 import { CopyIconDemo } from './copy-icon-demo';
 import { CropUploadDemo } from './crop-upload-demo';
 import { loadAntdLocale } from './load-antd-locale';
@@ -232,6 +233,11 @@ export function App() {
                   key: 'amount-input',
                   label: '金额输入 · amount-input',
                   children: <AmountInputDemo />,
+                },
+                {
+                  key: 'verification-code',
+                  label: '验证码 · verification-code',
+                  children: <VerificationCodeDemo />,
                 },
                 {
                   key: 'copy-icon',
