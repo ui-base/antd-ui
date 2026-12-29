@@ -6,8 +6,8 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { CropUpload } from '@antd-ui/crop-upload';
-import { CropUploadFormItem } from '../src/index.ts';
-import { zh } from '../src/i18n/locales/zh-cn.ts';
+import { CropUploadFormItem } from '../src/index';
+import { zh } from '../src/i18n/locales/zh-cn';
 
 vi.mock('react-easy-crop', async () => {
   const React = await import('react');

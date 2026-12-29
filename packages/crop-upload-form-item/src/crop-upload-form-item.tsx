@@ -4,10 +4,10 @@ import { useTranslate } from '@antd-ui/config-provider';
 import { Form } from 'antd';
 import type { FormItemProps } from 'antd';
 import type { FC } from 'react';
-import { resolveCountLimits, toValues } from './count.ts';
-import { resolveFieldLabel } from './field-label.ts';
-import { i18n } from './i18n/index.ts';
-import type { OwnProps } from './types.ts';
+import { resolveCountLimits, toValues } from './count';
+import { resolveFieldLabel } from './field-label';
+import { i18n } from './i18n/index';
+import type { OwnProps } from './types';
 
 function withRequiredMessage(
   rules: FormItemProps['rules'],
