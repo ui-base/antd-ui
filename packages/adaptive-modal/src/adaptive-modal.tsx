@@ -6,9 +6,9 @@ import {
   createAdaptiveModalMaxHeightStyle,
   createAdaptiveModalTokenStyle,
   ensureAdaptiveModalStyles,
-} from './styles.ts';
-import type { AdaptiveModalSemanticName, OwnProps } from './types.ts';
-import { usePageLock } from './use-page-lock.ts';
+} from './styles';
+import type { AdaptiveModalSemanticName, OwnProps } from './types';
+import { usePageLock } from './use-page-lock';
 
 function readLocaleText(localeText: ReactNode | undefined, fallback: string): ReactNode {
   return localeText ?? fallback;
@@ -113,7 +113,6 @@ export const AdaptiveModal: FC<OwnProps> = (props) => {
       <Button
         type="primary"
         block
-        size="large"
         {...props.okButtonProps}
         loading={loading}
         onClick={() => {

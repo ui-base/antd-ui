@@ -5,7 +5,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { AdaptiveModal } from '../src/index.ts';
+import { AdaptiveModal } from '../src/index';
 
 function buttonName(text: string) {
   return new RegExp(text.split('').join('\\s*'));
