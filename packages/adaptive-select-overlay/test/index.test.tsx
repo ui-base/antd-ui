@@ -3,7 +3,7 @@ import zhCN from 'antd/locale/zh_CN';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
-import { AdaptiveSelectOverlay } from '../src/index.ts';
+import { AdaptiveSelectOverlay } from '../src/index';
 
 describe('AdaptiveSelectOverlay', () => {
   test('打开后显示标题栏，并锁住页面滚动', async () => {

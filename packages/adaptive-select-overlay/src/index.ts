@@ -1,2 +1,2 @@
-export { AdaptiveSelectOverlay } from './adaptive-select-overlay.tsx';
-export type { OwnProps } from './types.ts';
+export { AdaptiveSelectOverlay } from './adaptive-select-overlay';
+export type { OwnProps } from './types';

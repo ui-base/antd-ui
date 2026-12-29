@@ -4,9 +4,9 @@ import type { CSSProperties, FC, ReactNode } from 'react';
 import {
   createAdaptiveSelectOverlayTokenStyle,
   ensureAdaptiveSelectOverlayStyles,
-} from './styles.ts';
-import type { OwnProps } from './types.ts';
-import { usePageLock } from './use-page-lock.ts';
+} from './styles';
+import type { OwnProps } from './types';
+import { usePageLock } from './use-page-lock';
 
 function readLocaleText(localeText: ReactNode | undefined, fallback: string): ReactNode {
   return localeText ?? fallback;

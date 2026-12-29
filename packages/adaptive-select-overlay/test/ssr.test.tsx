@@ -3,7 +3,7 @@
 import { ConfigProvider as AntdConfigProvider } from 'antd';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
-import { AdaptiveSelectOverlay } from '../src/index.ts';
+import { AdaptiveSelectOverlay } from '../src/index';
 
 describe('SSR', () => {
   test('无 DOM 时可渲染关闭的确认层', () => {
