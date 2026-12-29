@@ -52,6 +52,9 @@ function NoticeDemo() {
       </Typography.Text>
       <Space wrap>
         <Button onClick={() => notice.toast('已保存')}>toast</Button>
+        <Button onClick={() => notice.toast({ content: '保存成功', type: 'success' })}>
+          toast success
+        </Button>
         <Button onClick={() => notice.toast({ content: '保存失败', type: 'error' })}>
           toast error
         </Button>
@@ -79,6 +82,20 @@ function NoticeDemo() {
           }}
         >
           confirm
+        </Button>
+        <Button
+          danger
+          onClick={async () => {
+            const ok = await notice.confirm({
+              title: '删除确认',
+              content: '删除后不可恢复',
+              okText: '删除',
+              danger: true,
+            });
+            setConfirmResult(ok ? '已删除' : '已取消');
+          }}
+        >
+          confirm danger
         </Button>
         <Button
           onClick={() =>
