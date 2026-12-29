@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { sanitizeReviewHtml } from '../src/html/sanitize.ts';
-import { findUrlsInText } from '../src/link/link-url.ts';
-import { isOwnDomainImageUrl } from '../src/image/image-upload.ts';
+import { sanitizeReviewHtml } from '../src/html/sanitize';
+import { findUrlsInText } from '../src/link/link-url';
+import { isOwnDomainImageUrl } from '../src/image/image-upload';
 
 describe('sanitizeReviewHtml', () => {
   test('保留正文并去掉危险标记', () => {

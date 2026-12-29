@@ -1,4 +1,4 @@
-import type { TiptapSelectOption } from './types.ts';
+import type { TiptapSelectOption } from './types';
 
 type Translate = (key: string) => string;
 

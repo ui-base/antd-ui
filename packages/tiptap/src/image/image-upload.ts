@@ -3,7 +3,7 @@ import {
   isPasteImageOnlyHtml,
   pastedHtmlContainsImages,
   transformPastedEditorHtml,
-} from '../html/paste-html.ts';
+} from '../html/paste-html';
 
 export type TiptapImageUploadHandlers = {
   uploadImage: (file: File) => Promise<string>;

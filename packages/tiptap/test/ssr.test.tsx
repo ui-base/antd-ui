@@ -5,8 +5,8 @@ import { App, ConfigProvider as AntdConfigProvider, Form } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
-import { TiptapEditor, TiptapReview } from '../src/index.ts';
-import { ensureTiptapStyles } from '../src/styles.ts';
+import { TiptapEditor, TiptapReview } from '../src/index';
+import { ensureTiptapStyles } from '../src/styles';
 
 describe('SSR', () => {
   test('无 DOM 时可渲染编辑器与只读内容', () => {

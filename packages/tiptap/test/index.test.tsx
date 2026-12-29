@@ -1,14 +1,14 @@
 import { ConfigProvider } from '@antd-ui/config-provider';
 import { App, ConfigProvider as AntdConfigProvider, Form } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { TiptapEditor, TiptapReview } from '../src/index.ts';
-import { zh } from '../src/i18n/locales/zh-cn.ts';
-import type { TiptapEditorHandle } from '../src/types.ts';
+import { TiptapEditor, TiptapReview } from '../src/index';
+import { zh } from '../src/i18n/locales/zh-cn';
+import type { TiptapEditorHandle } from '../src/types';
 
 function Wrapper(props: { children: ReactNode; isMobile?: boolean }) {
   return (
@@ -63,10 +63,10 @@ describe('TiptapEditor', () => {
     expect(screen.queryByLabelText('加粗')).not.toBeInTheDocument();
   });
 
-  test('comment 预设不展示表格按钮', async () => {
+  test('自定义允许列表只展示列出的按钮', async () => {
     render(
       <Wrapper>
-        <TiptapEditor preset="comment" />
+        <TiptapEditor toolbar={['bold', 'italic', 'divider', 'link']} />
       </Wrapper>,
     );
 
@@ -147,19 +147,102 @@ describe('TiptapEditor', () => {
     });
     expect(document.querySelector('.antd-ui-tiptap-mobile')).toBeTruthy();
     expect(document.querySelector('.antd-ui-tiptap-toolbar-main')).toBeTruthy();
-    expect(document.querySelector('.antd-ui-tiptap-toolbar-bottom')).toBeTruthy();
+    expect(document.querySelector('.antd-ui-tiptap-toolbar-bottom')).toBeFalsy();
+    expect(screen.getByLabelText('斜体')).toBeInTheDocument();
+    expect(screen.getByLabelText('下划线')).toBeInTheDocument();
+    expect(screen.queryByLabelText('撤销')).not.toBeInTheDocument();
+    const root = document.querySelector('.antd-ui-tiptap');
+    const toolbar = document.querySelector('.antd-ui-tiptap-toolbar');
+    const content = document.querySelector('.antd-ui-tiptap-content');
+    expect(
+      Boolean(
+        toolbar &&
+        content &&
+        toolbar.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    ).toBe(true);
     const css = document.getElementById('antd-ui-tiptap-style')?.textContent ?? '';
     expect(css).toContain('safe-area-inset-top');
-    expect(css).toContain(
-      '.antd-ui-tiptap-mobile.antd-ui-tiptap-toolbar-fixed .antd-ui-tiptap-toolbar',
-    );
     expect(css).toContain('safe-area-inset-bottom');
+    expect(css).not.toContain('antd-ui-tiptap-toolbar-fixed');
+    expect(css).not.toContain('--antd-ui-tiptap-keyboard-inset');
+
+    const editor = document.querySelector('.tiptap');
+    expect(editor).toBeTruthy();
+    await userEvent.click(editor!);
+    expect(root?.contains(toolbar)).toBe(true);
+    expect(getComputedStyle(toolbar!).position).not.toBe('fixed');
   });
 
-  test('切换预设后工具栏跟随变化', async () => {
+  test('H5 长按工具栏按钮展示 tooltip，且不触发点击', async () => {
+    render(
+      <Wrapper isMobile>
+        <TiptapEditor defaultValue="<p>格式</p>" />
+      </Wrapper>,
+    );
+
+    const bold = await screen.findByLabelText('加粗');
+    fireEvent.pointerDown(bold, { button: 0, pointerId: 1, pointerType: 'touch' });
+    await act(async () => {
+      await new Promise((resolve) => {
+        window.setTimeout(resolve, 520);
+      });
+    });
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('加粗');
+
+    fireEvent.pointerUp(bold, { button: 0, pointerId: 1, pointerType: 'touch' });
+    fireEvent.click(bold);
+    expect(bold).not.toHaveClass('ant-btn-primary');
+  });
+
+  test('H5 链接抽屉按钮纵向铺满', async () => {
+    render(
+      <Wrapper isMobile>
+        <TiptapEditor />
+      </Wrapper>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('链接')).toBeInTheDocument();
+    });
+    await userEvent.click(screen.getByLabelText('链接'));
+
+    expect(await screen.findByRole('button', { name: '移除链接' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /确\s*定/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /取\s*消/ })).not.toBeInTheDocument();
+    const footer = document.querySelector('.antd-ui-tiptap-link-footer');
+    expect(footer).toBeTruthy();
+    expect(getComputedStyle(footer!).flexDirection).toBe('column');
+    expect(getComputedStyle(footer!).gap).toBe('12px');
+  });
+
+  test('H5 允许项都在主栏时不展示更多', async () => {
+    render(
+      <Wrapper isMobile>
+        <TiptapEditor
+          toolbar={['bold', 'italic', 'bulletList', 'orderedList', 'link', 'image']}
+          mobileToolbar={['bold', 'italic', 'bulletList', 'orderedList', 'link', 'image']}
+        />
+      </Wrapper>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('加粗')).toBeInTheDocument();
+    });
+    expect(screen.getByLabelText('斜体')).toBeInTheDocument();
+    expect(screen.getByLabelText('无序列表')).toBeInTheDocument();
+    expect(screen.getByLabelText('有序列表')).toBeInTheDocument();
+    expect(screen.getByLabelText('链接')).toBeInTheDocument();
+    expect(screen.getByLabelText('插入图片')).toBeInTheDocument();
+    expect(screen.queryByLabelText('更多')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('下划线')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('撤销')).not.toBeInTheDocument();
+  });
+
+  test('切换允许列表后工具栏跟随变化', async () => {
     const { rerender } = render(
       <Wrapper>
-        <TiptapEditor preset="full" />
+        <TiptapEditor toolbar={['bold', 'table']} />
       </Wrapper>,
     );
 
@@ -169,7 +252,7 @@ describe('TiptapEditor', () => {
 
     rerender(
       <Wrapper>
-        <TiptapEditor preset="comment" />
+        <TiptapEditor toolbar={['bold']} />
       </Wrapper>,
     );
 

@@ -1,4 +1,4 @@
-import { removeEmptyListItems } from './html.ts';
+import { removeEmptyListItems } from './html';
 
 const INLINE_TEXT_STYLE_PROPS = [
   'color',

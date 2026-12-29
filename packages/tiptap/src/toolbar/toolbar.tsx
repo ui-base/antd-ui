@@ -46,18 +46,18 @@ import type { FC, ReactNode } from 'react';
 import {
   decreaseEditorIndent,
   increaseEditorIndent,
-} from '../extensions/indent-extension.ts';
-import { i18n } from '../i18n/index.ts';
-import type { TiptapToolbarItem, TiptapToolbarProps } from '../types.ts';
-import { mergeClassName } from '../utils.ts';
+} from '../extensions/indent-extension';
+import { i18n } from '../i18n/index';
+import type { TiptapToolbarItem, TiptapToolbarProps } from '../types';
+import { mergeClassName } from '../utils';
 import {
   BlockquoteIcon,
   ClearFormatIcon,
   CodeBlockIcon,
   HorizontalRuleIcon,
   InlineCodeIcon,
-} from './icons.tsx';
-import { readToolbarSnapshot, setContentAlign } from './toolbar-state.ts';
+} from './icons';
+import { readToolbarSnapshot, setContentAlign } from './toolbar-state';
 
 type ButtonKind = {
   active?: boolean;
@@ -69,29 +69,24 @@ type ButtonKind = {
 };
 
 const ToolbarButton: FC<ButtonKind> = (props) => {
-  const button = (
-    <Button
-      type={props.active ? 'primary' : 'default'}
-      size={props.mobile ? 'middle' : 'small'}
-      icon={props.icon}
-      disabled={props.disabled}
-      aria-label={props.label}
-      onMouseDown={(event) => {
-        event.preventDefault();
-      }}
-      onClick={props.onClick}
-    >
-      {props.icon ? null : props.label}
-    </Button>
-  );
-
-  if (props.mobile) {
-    return button;
-  }
-
   return (
-    <AdaptiveTooltip title={props.label} mobile="hidden">
-      {button}
+    <AdaptiveTooltip title={props.label} mobile="longpress">
+      {/* 禁用按钮不派发指针事件，外包一层才能在 H5 长按出提示。 */}
+      <span>
+        <Button
+          type={props.active ? 'primary' : 'default'}
+          size={props.mobile ? undefined : 'small'}
+          icon={props.icon}
+          disabled={props.disabled}
+          aria-label={props.label}
+          onMouseDown={(event) => {
+            event.preventDefault();
+          }}
+          onClick={props.onClick}
+        >
+          {props.icon ? null : props.label}
+        </Button>
+      </span>
     </AdaptiveTooltip>
   );
 };
@@ -163,7 +158,7 @@ export const TiptapToolbar: FC<TiptapToolbarProps> = (props) => {
     className?: string,
   ) => (
     <AdaptiveSelect
-      size={props.mobile ? 'middle' : 'small'}
+      size={props.mobile ? undefined : 'small'}
       disabled={disabled}
       className={className}
       aria-label={label}

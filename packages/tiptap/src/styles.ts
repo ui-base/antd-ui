@@ -17,7 +17,6 @@ export function createTiptapTokenStyle(token: GlobalToken): CSSProperties {
     '--antd-ui-tiptap-color-split': token.colorSplit,
     '--antd-ui-tiptap-color-bg': token.colorBgContainer,
     '--antd-ui-tiptap-color-bg-toolbar': token.colorFillAlter,
-    '--antd-ui-tiptap-color-bg-elevated': token.colorBgElevated,
     '--antd-ui-tiptap-color-bg-muted': token.colorFillTertiary,
     '--antd-ui-tiptap-color-error': token.colorError,
     '--antd-ui-tiptap-color-primary': token.colorPrimary,
@@ -71,9 +70,6 @@ export function ensureTiptapStyles(): void {
   z-index: var(--antd-ui-tiptap-z-fullscreen, 999);
   border-radius: 0;
   padding-top: env(safe-area-inset-top, 0px);
-}
-
-.antd-ui-tiptap-fullscreen:not(.antd-ui-tiptap-mobile) {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -99,18 +95,6 @@ export function ensureTiptapStyles(): void {
   padding: 8px 10px;
 }
 
-/* 贴在屏幕底部或全屏时，给 Home Indicator 留空。 */
-.antd-ui-tiptap-mobile.antd-ui-tiptap-toolbar-fixed .antd-ui-tiptap-toolbar,
-.antd-ui-tiptap-mobile.antd-ui-tiptap-fullscreen .antd-ui-tiptap-toolbar-bottom {
-  padding-bottom: calc(
-    8px +
-      max(
-        0px,
-        env(safe-area-inset-bottom, 0px) - var(--antd-ui-tiptap-keyboard-inset, 0px)
-      )
-  );
-}
-
 .antd-ui-tiptap-toolbar-main {
   display: flex;
   flex: 1;
@@ -124,27 +108,6 @@ export function ensureTiptapStyles(): void {
 
 .antd-ui-tiptap-toolbar-main::-webkit-scrollbar {
   display: none;
-}
-
-.antd-ui-tiptap-mobile.antd-ui-tiptap-toolbar-fixed {
-  padding-bottom: calc(
-    var(--antd-ui-tiptap-control-height-md, 32px) + 20px +
-      env(safe-area-inset-bottom, 0px)
-  );
-}
-
-.antd-ui-tiptap-mobile.antd-ui-tiptap-toolbar-fixed .antd-ui-tiptap-toolbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: var(--antd-ui-tiptap-keyboard-inset, 0px);
-  z-index: 20;
-  background: color-mix(
-    in srgb,
-    var(--antd-ui-tiptap-color-bg-elevated, #fff) 20%,
-    transparent
-  );
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
 }
 
 .antd-ui-tiptap-toolbar .ant-btn {
@@ -190,7 +153,6 @@ export function ensureTiptapStyles(): void {
 }
 
 .antd-ui-tiptap-mobile .tiptap {
-  font-size: 16px;
   padding-bottom: 12px;
 }
 
@@ -532,6 +494,12 @@ ${[1, 2, 3, 4, 5, 6, 7, 8]
 .antd-ui-tiptap-mobile .antd-ui-tiptap-color-swatch {
   width: 36px;
   height: 36px;
+}
+
+.antd-ui-tiptap-link-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .antd-ui-tiptap-more {

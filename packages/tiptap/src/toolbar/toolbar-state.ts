@@ -2,8 +2,8 @@ import type { Editor } from '@tiptap/react';
 import {
   canDecreaseEditorIndent,
   canIncreaseEditorIndent,
-} from '../extensions/indent-extension.ts';
-import { PRESET_HIGHLIGHTS } from '../constants.ts';
+} from '../extensions/indent-extension';
+import { PRESET_HIGHLIGHTS } from '../constants';
 
 function safeCan(run: () => boolean): boolean {
   try {

@@ -14,24 +14,19 @@ import {
   useState,
 } from 'react';
 import type { CSSProperties, FC } from 'react';
-import { PRESET_HIGHLIGHTS, PRESET_TEXT_COLORS } from './constants.ts';
-import { createTiptapEditorExtensions } from './extensions/index.ts';
-import {
-  resolveFeatures,
-  resolveMobileToolbar,
-  resolveToolbarItems,
-} from './features.ts';
-import { normalizeEditorHtml, RICH_TEXT_EDITOR_PARSE_OPTIONS } from './html/html.ts';
-import { i18n } from './i18n/index.ts';
-import { readFileAsDataUrl } from './image/default-upload.ts';
+import { PRESET_HIGHLIGHTS, PRESET_TEXT_COLORS } from './constants';
+import { createTiptapEditorExtensions } from './extensions/index';
+import { resolveFeatures, resolveMobileToolbar, resolveToolbarItems } from './features';
+import { normalizeEditorHtml, RICH_TEXT_EDITOR_PARSE_OPTIONS } from './html/html';
+import { i18n } from './i18n/index';
+import { readFileAsDataUrl } from './image/default-upload';
 import {
   createTiptapImageEditorProps,
   editorHasPendingImageUpload,
   reuploadExternalImagesInDocument,
   uploadTiptapImage,
   type TiptapImageUploadHandlers,
-} from './image/image-upload.ts';
-import { useKeyboardInset } from './keyboard-inset.ts';
+} from './image/image-upload';
 import {
   createEnFontFamilyOptions,
   createFontSizeOptions,
@@ -39,18 +34,17 @@ import {
   createLineHeightOptions,
   createZhFontFamilyOptions,
   toCssSize,
-} from './options.ts';
-import { createTiptapTokenStyle, ensureTiptapStyles } from './styles.ts';
-import { TiptapToolbar } from './toolbar/toolbar.tsx';
-import type { OwnProps, TiptapToolbarPosition } from './types.ts';
-import { mergeClassName, mergeStyle } from './utils.ts';
+} from './options';
+import { createTiptapTokenStyle, ensureTiptapStyles } from './styles';
+import { TiptapToolbar } from './toolbar/toolbar';
+import type { OwnProps, TiptapToolbarPosition } from './types';
+import { mergeClassName, mergeStyle } from './utils';
 
 function resolveToolbarPosition(
   position: TiptapToolbarPosition | undefined,
-  isMobile: boolean,
 ): 'top' | 'bottom' {
   if (position === 'top' || position === 'bottom') return position;
-  return isMobile ? 'bottom' : 'top';
+  return 'top';
 }
 
 function normalizeImageUrl(raw: string): string | null {
@@ -69,7 +63,7 @@ function normalizeImageUrl(raw: string): string | null {
 /**
  * 基于 Tiptap 与 Ant Design 的富文本编辑器。
  * 跟随 `@antd-ui/config-provider` 的 `isMobile`。
- * PC 使用顶部完整工具栏；H5 使用底部主栏，并在键盘弹出时贴在键盘上方。
+ * PC 使用顶部完整工具栏；H5 使用顶部主栏，工具栏留在编辑器内。
  * 支持 SSR：服务端只输出占位容器，编辑器在客户端挂载。
  */
 export const TiptapEditor: FC<OwnProps> = (props) => {
@@ -79,28 +73,27 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
   const notice = useNotice();
   const { token } = theme.useToken();
   const { status } = Form.Item.useStatus();
-  const preset = props.preset ?? 'full';
-  const featuresKey = JSON.stringify(props.features ?? {});
+  const toolbarKey =
+    props.toolbar === false ? false : JSON.stringify(props.toolbar ?? null);
+  const mobileToolbarKey = JSON.stringify(props.mobileToolbar ?? null);
   const features = useMemo(
-    () => resolveFeatures(preset, props.features),
-    // 按内容比较，避免调用方每次渲染传入新的 features 对象导致编辑器重建。
+    () => resolveFeatures(props.toolbar),
+    // 按内容比较，避免调用方每次渲染传入新数组导致编辑器重建。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [preset, featuresKey],
+    [toolbarKey],
   );
-  const toolbarPosition = resolveToolbarPosition(props.toolbarPosition, isMobile);
+  const toolbarPosition = resolveToolbarPosition(props.toolbarPosition);
   const disabled = (props.disabled ?? false) || (props.readOnly ?? false);
   const placeholder = props.placeholder ?? translate('placeholder');
   const [innerValue, setInnerValue] = useState(props.defaultValue ?? '');
   const value = props.value !== undefined ? props.value : innerValue;
   const [fullscreen, setFullscreen] = useState(false);
-  const [focused, setFocused] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
   const [youtubeOpen, setYoutubeOpen] = useState(false);
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [imageUrlOpen, setImageUrlOpen] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
-  const rootRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const editorRef = useRef<Editor | null>(null);
   const editorInstanceKeyRef = useRef(0);
@@ -128,12 +121,14 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
   const highlightColors = props.highlightColors ?? PRESET_HIGHLIGHTS;
 
   const pcItems = useMemo(
-    () => resolveToolbarItems(preset, features, props.toolbar),
-    [preset, features, props.toolbar],
+    () => resolveToolbarItems(props.toolbar),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [toolbarKey],
   );
   const mobileToolbar = useMemo(
-    () => resolveMobileToolbar(preset, features, props.toolbar, props.mobileToolbar),
-    [preset, features, props.toolbar, props.mobileToolbar],
+    () => resolveMobileToolbar(props.toolbar, props.mobileToolbar),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [toolbarKey, mobileToolbarKey],
   );
 
   const extensions = useMemo(
@@ -186,18 +181,14 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
         setChangeCounter((prev) => Math.abs(prev - 1));
       },
       onFocus: () => {
-        setFocused(true);
         onFocusRef.current?.();
       },
       onBlur: () => {
-        setFocused(false);
         onBlurRef.current?.();
       },
     },
     [extensions],
   );
-
-  useKeyboardInset(isMobile && toolbarPosition === 'bottom' && focused, rootRef);
 
   useEffect(() => {
     ensureTiptapStyles();
@@ -403,7 +394,6 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
   const maxHeight = toCssSize(props.maxHeight, '500px');
   const showToolbar = props.toolbar !== false;
   const toolbarItems = isMobile ? mobileToolbar.primary : pcItems;
-  const pinToolbar = isMobile && toolbarPosition === 'bottom' && focused && !fullscreen;
   if (editorInstanceRef.current !== editor) {
     editorInstanceRef.current = editor;
     editorInstanceKeyRef.current += 1;
@@ -444,11 +434,9 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
 
   return (
     <div
-      ref={rootRef}
       className={mergeClassName(
         'antd-ui-tiptap',
         isMobile ? 'antd-ui-tiptap-mobile' : undefined,
-        pinToolbar ? 'antd-ui-tiptap-toolbar-fixed' : undefined,
         status === 'error' ? 'antd-ui-tiptap-error' : undefined,
         disabled ? 'antd-ui-tiptap-disabled' : undefined,
         fullscreen ? 'antd-ui-tiptap-fullscreen' : undefined,
@@ -490,15 +478,26 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
         onCancel={() => setLinkOpen(false)}
         onOk={applyLink}
         footer={
-          <>
-            <Button danger onClick={removeLink}>
-              {translate('removeLink')}
-            </Button>
-            <Button onClick={() => setLinkOpen(false)}>{translate('cancel')}</Button>
-            <Button type="primary" onClick={applyLink}>
-              {translate('confirm')}
-            </Button>
-          </>
+          isMobile ? (
+            <div className="antd-ui-tiptap-link-footer">
+              <Button danger block onClick={removeLink}>
+                {translate('removeLink')}
+              </Button>
+              <Button type="primary" block onClick={applyLink}>
+                {translate('confirm')}
+              </Button>
+            </div>
+          ) : (
+            <>
+              <Button danger onClick={removeLink}>
+                {translate('removeLink')}
+              </Button>
+              <Button onClick={() => setLinkOpen(false)}>{translate('cancel')}</Button>
+              <Button type="primary" onClick={applyLink}>
+                {translate('confirm')}
+              </Button>
+            </>
+          )
         }
       >
         <Input

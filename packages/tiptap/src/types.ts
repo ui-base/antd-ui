@@ -1,9 +1,6 @@
 import type { Editor, Extensions } from '@tiptap/react';
 import type { CSSProperties, ReactNode, Ref } from 'react';
 
-/** 编辑器预设。决定默认能力与工具栏。 */
-export type TiptapEditorPreset = 'full' | 'simple' | 'comment';
-
 /** 工具栏单项。`divider` 为分组线，`more` 仅 H5 主栏使用。 */
 export type TiptapToolbarItem =
   | 'undo'
@@ -43,61 +40,67 @@ export type TiptapToolbarItem =
   | 'divider'
   | 'more';
 
-/** 可开关的编辑能力。未传字段跟随 `preset`。 */
+/** 由工具栏项目推导出的编辑能力。 */
 export type TiptapEditorFeatures = {
   /** 撤销 / 重做。 */
-  history?: boolean;
+  history: boolean;
   /** 清除格式。 */
-  clearFormat?: boolean;
+  clearFormat: boolean;
   /** 标题。 */
-  heading?: boolean;
+  heading: boolean;
   /** 加粗。 */
-  bold?: boolean;
+  bold: boolean;
   /** 斜体。 */
-  italic?: boolean;
+  italic: boolean;
   /** 删除线。 */
-  strike?: boolean;
+  strike: boolean;
   /** 下划线。 */
-  underline?: boolean;
-  /** 行内代码与代码块。 */
-  code?: boolean;
+  underline: boolean;
+  /** 行内代码。 */
+  inlineCode: boolean;
+  /** 代码块。 */
+  codeBlock: boolean;
   /** 引用。 */
-  blockquote?: boolean;
-  /** 上标 / 下标。 */
-  script?: boolean;
+  blockquote: boolean;
+  /** 上标。 */
+  superscript: boolean;
+  /** 下标。 */
+  subscript: boolean;
   /** 文字颜色。 */
-  textColor?: boolean;
+  textColor: boolean;
   /** 背景高亮。 */
-  highlight?: boolean;
+  highlight: boolean;
   /** 字体。 */
-  fontFamily?: boolean;
+  fontFamily: boolean;
   /** 字号。 */
-  fontSize?: boolean;
+  fontSize: boolean;
   /** 行高。 */
-  lineHeight?: boolean;
+  lineHeight: boolean;
   /** 对齐。 */
-  align?: boolean;
-  /** 有序 / 无序列表。 */
-  list?: boolean;
+  align: boolean;
+  /** 无序列表。 */
+  bulletList: boolean;
+  /** 有序列表。 */
+  orderedList: boolean;
   /** 待办列表。 */
-  taskList?: boolean;
+  taskList: boolean;
   /** 缩进。 */
-  indent?: boolean;
+  indent: boolean;
   /** 分割线。 */
-  horizontalRule?: boolean;
+  horizontalRule: boolean;
   /** 链接。 */
-  link?: boolean;
+  link: boolean;
   /** 图片。 */
-  image?: boolean;
+  image: boolean;
   /** YouTube 嵌入。 */
-  youtube?: boolean;
+  youtube: boolean;
   /** 表格。 */
-  table?: boolean;
+  table: boolean;
   /** 全屏。 */
-  fullscreen?: boolean;
+  fullscreen: boolean;
 };
 
-/** 工具栏位置。`auto` 时 PC 在顶部，H5 在底部并跟随键盘。 */
+/** 工具栏位置。`auto` 时在顶部。 */
 export type TiptapToolbarPosition = 'auto' | 'top' | 'bottom';
 
 /** `TiptapEditor` 语义化节点。 */
@@ -146,19 +149,14 @@ export type OwnProps = {
    */
   readOnly?: boolean;
   /**
-   * 能力预设。
-   * `full` 对齐完整排版；`simple` 保留常用格式；`comment` 适合评论。
-   * 默认值：`full`
-   */
-  preset?: TiptapEditorPreset;
-  /** 覆盖预设能力。 */
-  features?: TiptapEditorFeatures;
-  /**
-   * 自定义工具栏。`false` 时隐藏。未传时按 `preset` 与 `features` 生成。
+   * 允许的工具栏项目，同时决定顺序、分隔线和可用能力。
+   * `divider` 为分组线。`false` 时隐藏工具栏，能力仍按默认列表开启。
+   * 未传时使用默认完整列表。
    */
   toolbar?: false | TiptapToolbarItem[];
   /**
-   * H5 主栏项目。未传时使用撤销、加粗、斜体、列表、链接、图片和更多。
+   * H5 主栏快捷按钮。只保留 `toolbar` 里允许的项目。
+   * 未传时从允许列表中挑选加粗、斜体、下划线、无序列表、链接、图片；其余进入「更多」。
    */
   mobileToolbar?: TiptapToolbarItem[];
   /**

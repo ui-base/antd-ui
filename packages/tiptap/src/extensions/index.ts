@@ -8,17 +8,17 @@ import TextAlign from '@tiptap/extension-text-align';
 import { TextStyleKit } from '@tiptap/extension-text-style';
 import type { Extensions } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import type { TiptapEditorFeatures } from '../types.ts';
-import { TiptapHighlight } from './highlight-extension.ts';
-import { TiptapImage } from './image-extension.ts';
-import { TiptapIndent } from './indent-extension.ts';
-import { TiptapLink } from './link-extension.ts';
-import { TiptapYoutube } from './youtube-extension.ts';
+import type { TiptapEditorFeatures } from '../types';
+import { TiptapHighlight } from './highlight-extension';
+import { TiptapImage } from './image-extension';
+import { TiptapIndent } from './indent-extension';
+import { TiptapLink } from './link-extension';
+import { TiptapYoutube } from './youtube-extension';
 
 /** 按能力开关组装编辑器扩展。 */
 export function createTiptapEditorExtensions(options: {
   placeholder: string;
-  features: Required<TiptapEditorFeatures>;
+  features: TiptapEditorFeatures;
   extraExtensions?: Extensions;
 }): Extensions {
   const { features } = options;
@@ -30,11 +30,11 @@ export function createTiptapEditorExtensions(options: {
       italic: features.italic ? undefined : false,
       strike: features.strike ? undefined : false,
       underline: features.underline ? undefined : false,
-      code: features.code ? undefined : false,
-      codeBlock: features.code ? undefined : false,
+      code: features.inlineCode ? undefined : false,
+      codeBlock: features.codeBlock ? undefined : false,
       blockquote: features.blockquote ? undefined : false,
-      bulletList: features.list ? undefined : false,
-      orderedList: features.list ? undefined : false,
+      bulletList: features.bulletList ? undefined : false,
+      orderedList: features.orderedList ? undefined : false,
       horizontalRule: features.horizontalRule ? undefined : false,
       undoRedo: features.history ? undefined : false,
     }),
@@ -98,8 +98,11 @@ export function createTiptapEditorExtensions(options: {
     extensions.push(TaskList, TaskItem.configure({ nested: true }));
   }
 
-  if (features.script) {
-    extensions.push(Subscript, Superscript);
+  if (features.superscript) {
+    extensions.push(Superscript);
+  }
+  if (features.subscript) {
+    extensions.push(Subscript);
   }
 
   if (features.table) {

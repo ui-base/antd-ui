@@ -1,87 +1,7 @@
-import type {
-  TiptapEditorFeatures,
-  TiptapEditorPreset,
-  TiptapToolbarItem,
-} from './types.ts';
+import type { TiptapEditorFeatures, TiptapToolbarItem } from './types';
 
-const FULL_FEATURES: Required<TiptapEditorFeatures> = {
-  history: true,
-  clearFormat: true,
-  heading: true,
-  bold: true,
-  italic: true,
-  strike: true,
-  underline: true,
-  code: true,
-  blockquote: true,
-  script: true,
-  textColor: true,
-  highlight: true,
-  fontFamily: true,
-  fontSize: true,
-  lineHeight: true,
-  align: true,
-  list: true,
-  taskList: true,
-  indent: true,
-  horizontalRule: true,
-  link: true,
-  image: true,
-  youtube: true,
-  table: true,
-  fullscreen: true,
-};
-
-const SIMPLE_FEATURES: Required<TiptapEditorFeatures> = {
-  ...FULL_FEATURES,
-  code: false,
-  script: false,
-  textColor: false,
-  highlight: false,
-  fontFamily: false,
-  fontSize: false,
-  lineHeight: false,
-  taskList: false,
-  indent: false,
-  youtube: false,
-  table: false,
-};
-
-const COMMENT_FEATURES: Required<TiptapEditorFeatures> = {
-  history: true,
-  clearFormat: false,
-  heading: false,
-  bold: true,
-  italic: true,
-  strike: false,
-  underline: false,
-  code: false,
-  blockquote: false,
-  script: false,
-  textColor: false,
-  highlight: false,
-  fontFamily: false,
-  fontSize: false,
-  lineHeight: false,
-  align: false,
-  list: true,
-  taskList: false,
-  indent: false,
-  horizontalRule: false,
-  link: true,
-  image: true,
-  youtube: false,
-  table: false,
-  fullscreen: false,
-};
-
-const PRESET_FEATURES: Record<TiptapEditorPreset, Required<TiptapEditorFeatures>> = {
-  full: FULL_FEATURES,
-  simple: SIMPLE_FEATURES,
-  comment: COMMENT_FEATURES,
-};
-
-const FULL_TOOLBAR: TiptapToolbarItem[] = [
+/** 默认允许的工具栏。顺序即 PC 展示顺序，`divider` 为分组线。 */
+export const DEFAULT_TOOLBAR: TiptapToolbarItem[] = [
   'undo',
   'redo',
   'clearFormat',
@@ -125,56 +45,8 @@ const FULL_TOOLBAR: TiptapToolbarItem[] = [
   'fullscreen',
 ];
 
-const SIMPLE_TOOLBAR: TiptapToolbarItem[] = [
-  'undo',
-  'redo',
-  'clearFormat',
-  'divider',
-  'bold',
-  'italic',
-  'strike',
-  'underline',
-  'blockquote',
-  'divider',
-  'heading',
-  'divider',
-  'alignLeft',
-  'alignCenter',
-  'alignRight',
-  'divider',
-  'bulletList',
-  'orderedList',
-  'horizontalRule',
-  'divider',
-  'link',
-  'image',
-  'divider',
-  'fullscreen',
-];
-
-const COMMENT_TOOLBAR: TiptapToolbarItem[] = [
-  'undo',
-  'redo',
-  'divider',
-  'bold',
-  'italic',
-  'divider',
-  'bulletList',
-  'orderedList',
-  'divider',
-  'link',
-  'image',
-];
-
-const PRESET_TOOLBAR: Record<TiptapEditorPreset, TiptapToolbarItem[]> = {
-  full: FULL_TOOLBAR,
-  simple: SIMPLE_TOOLBAR,
-  comment: COMMENT_TOOLBAR,
-};
-
-/** H5 主栏默认项：拇指可达的常用操作，其余进「更多」。 */
+/** H5 主栏默认挑选顺序。只保留允许列表里有的项目，其余进入「更多」。 */
 export const DEFAULT_MOBILE_TOOLBAR: TiptapToolbarItem[] = [
-  'undo',
   'bold',
   'italic',
   'underline',
@@ -192,11 +64,11 @@ const ITEM_FEATURE: Partial<Record<TiptapToolbarItem, keyof TiptapEditorFeatures
   italic: 'italic',
   strike: 'strike',
   underline: 'underline',
-  inlineCode: 'code',
-  codeBlock: 'code',
+  inlineCode: 'inlineCode',
+  codeBlock: 'codeBlock',
   blockquote: 'blockquote',
-  superscript: 'script',
-  subscript: 'script',
+  superscript: 'superscript',
+  subscript: 'subscript',
   textColor: 'textColor',
   highlight: 'highlight',
   heading: 'heading',
@@ -207,8 +79,8 @@ const ITEM_FEATURE: Partial<Record<TiptapToolbarItem, keyof TiptapEditorFeatures
   alignCenter: 'align',
   alignRight: 'align',
   alignJustify: 'align',
-  bulletList: 'list',
-  orderedList: 'list',
+  bulletList: 'bulletList',
+  orderedList: 'orderedList',
   taskList: 'taskList',
   indentIncrease: 'indent',
   indentDecrease: 'indent',
@@ -221,31 +93,65 @@ const ITEM_FEATURE: Partial<Record<TiptapToolbarItem, keyof TiptapEditorFeatures
   fullscreen: 'fullscreen',
 };
 
-/** 合并预设与覆盖项，得到最终能力开关。 */
-export function resolveFeatures(
-  preset: TiptapEditorPreset,
-  features?: TiptapEditorFeatures,
-): Required<TiptapEditorFeatures> {
-  return { ...PRESET_FEATURES[preset], ...features };
+function emptyFeatures(): TiptapEditorFeatures {
+  return {
+    history: false,
+    clearFormat: false,
+    heading: false,
+    bold: false,
+    italic: false,
+    strike: false,
+    underline: false,
+    inlineCode: false,
+    codeBlock: false,
+    blockquote: false,
+    superscript: false,
+    subscript: false,
+    textColor: false,
+    highlight: false,
+    fontFamily: false,
+    fontSize: false,
+    lineHeight: false,
+    align: false,
+    bulletList: false,
+    orderedList: false,
+    taskList: false,
+    indent: false,
+    horizontalRule: false,
+    link: false,
+    image: false,
+    youtube: false,
+    table: false,
+    fullscreen: false,
+  };
 }
 
-function itemEnabled(
-  item: TiptapToolbarItem,
-  features: Required<TiptapEditorFeatures>,
-): boolean {
-  if (item === 'divider' || item === 'more') return true;
-  const key = ITEM_FEATURE[item];
-  return key ? features[key] : true;
-}
-
-/** 去掉关闭能力对应的按钮，并清理多余分割线。 */
-export function filterToolbarItems(
-  items: TiptapToolbarItem[],
-  features: Required<TiptapEditorFeatures>,
+function capabilityItems(
+  toolbar: false | TiptapToolbarItem[] | undefined,
 ): TiptapToolbarItem[] {
-  const filtered = items.filter((item) => itemEnabled(item, features));
+  if (toolbar == null || toolbar === false) return DEFAULT_TOOLBAR;
+  return toolbar;
+}
+
+/** 按允许列表打开对应编辑能力。隐藏工具栏时仍使用默认列表。 */
+export function resolveFeatures(
+  toolbar?: false | TiptapToolbarItem[],
+): TiptapEditorFeatures {
+  const features = emptyFeatures();
+  for (const item of capabilityItems(toolbar)) {
+    const key = ITEM_FEATURE[item];
+    if (key) features[key] = true;
+  }
+  return features;
+}
+
+function compactToolbar(
+  items: TiptapToolbarItem[],
+  options?: { dropMore?: boolean },
+): TiptapToolbarItem[] {
   const compacted: TiptapToolbarItem[] = [];
-  for (const item of filtered) {
+  for (const item of items) {
+    if (options?.dropMore && item === 'more') continue;
     if (item === 'divider') {
       if (compacted.length === 0 || compacted[compacted.length - 1] === 'divider') {
         continue;
@@ -259,36 +165,34 @@ export function filterToolbarItems(
   return compacted;
 }
 
-/** 解析 PC 工具栏。 */
+/** 解析 PC 工具栏。保留用户排列，并清掉首尾和连续分隔线。 */
 export function resolveToolbarItems(
-  preset: TiptapEditorPreset,
-  features: Required<TiptapEditorFeatures>,
   toolbar?: false | TiptapToolbarItem[],
 ): TiptapToolbarItem[] {
   if (toolbar === false) return [];
-  return filterToolbarItems(toolbar ?? PRESET_TOOLBAR[preset], features);
+  return compactToolbar(toolbar ?? DEFAULT_TOOLBAR, { dropMore: true });
 }
 
-/** 解析 H5 主栏与「更多」里的剩余项。 */
+/** 解析 H5 主栏与「更多」。未传快捷按钮时，从允许列表里按默认顺序挑选。 */
 export function resolveMobileToolbar(
-  preset: TiptapEditorPreset,
-  features: Required<TiptapEditorFeatures>,
   toolbar: false | TiptapToolbarItem[] | undefined,
   mobileToolbar?: TiptapToolbarItem[],
 ): { primary: TiptapToolbarItem[]; more: TiptapToolbarItem[] } {
   if (toolbar === false) {
     return { primary: [], more: [] };
   }
-  const all = resolveToolbarItems(preset, features, toolbar);
-  const primarySource = mobileToolbar ?? DEFAULT_MOBILE_TOOLBAR;
-  const primary = filterToolbarItems(primarySource, features).filter((item) => {
-    if (item === 'more' || item === 'divider') return true;
-    return (all as TiptapToolbarItem[]).includes(item);
-  });
+  const allowed = resolveToolbarItems(toolbar).filter((item) => item !== 'divider');
+  const allowedSet = new Set<TiptapToolbarItem>(allowed);
+  const primary = compactToolbar(mobileToolbar ?? DEFAULT_MOBILE_TOOLBAR).filter(
+    (item) => {
+      if (item === 'more' || item === 'divider') return true;
+      return allowedSet.has(item);
+    },
+  );
   const primarySet = new Set<TiptapToolbarItem>(
     primary.filter((item) => item !== 'more' && item !== 'divider'),
   );
-  const more = all.filter((item) => item !== 'divider' && !primarySet.has(item));
+  const more = allowed.filter((item) => !primarySet.has(item));
   if (more.length === 0) {
     return {
       primary: primary.filter((item) => item !== 'more'),
