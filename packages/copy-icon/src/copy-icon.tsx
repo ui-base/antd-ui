@@ -12,9 +12,9 @@ import {
   useState,
 } from 'react';
 import type { CSSProperties, FC, MouseEvent, ReactElement, ReactNode } from 'react';
-import { i18n } from './i18n/index.ts';
-import { createCopyIconTokenStyle, ensureCopyIconStyles } from './styles.ts';
-import type { OwnProps } from './types.ts';
+import { i18n } from './i18n/index';
+import { createCopyIconTokenStyle, ensureCopyIconStyles } from './styles';
+import type { OwnProps } from './types';
 
 function mergeClassName(...parts: Array<string | undefined>): string | undefined {
   const value = parts.filter(Boolean).join(' ');

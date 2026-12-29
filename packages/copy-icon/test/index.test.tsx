@@ -5,8 +5,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { CopyIcon } from '../src/index.ts';
-import { zh } from '../src/i18n/locales/zh-cn.ts';
+import { CopyIcon } from '../src/index';
+import { zh } from '../src/i18n/locales/zh-cn';
 
 function Wrapper(props: { children: ReactNode; isMobile?: boolean }) {
   return (
