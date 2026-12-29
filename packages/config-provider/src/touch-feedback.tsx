@@ -4,6 +4,7 @@ import type { ThemeConfig } from 'antd';
 import { useContext, useMemo } from 'react';
 import type { FC, ReactNode } from 'react';
 import { hoverTransformer, TOUCH_CLASS } from './touch-hover';
+import { acquireHoverStyleWatch, releaseHoverStyleWatch } from './touch-hover-watch';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 
 type OwnProps = {
@@ -134,6 +135,20 @@ export const MobileAntdHost: FC<OwnProps> = (props) => {
   useIsomorphicLayoutEffect(() => {
     ensureTouchStyles(prefixCls);
   }, [prefixCls]);
+
+  useIsomorphicLayoutEffect(() => {
+    if (typeof document === 'undefined') {
+      return;
+    }
+
+    if (!acquireHoverStyleWatch()) {
+      return;
+    }
+
+    return () => {
+      releaseHoverStyleWatch();
+    };
+  }, []);
 
   useIsomorphicLayoutEffect(() => {
     if (typeof document === 'undefined' || !props.isMobile) {

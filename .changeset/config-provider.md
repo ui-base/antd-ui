@@ -10,4 +10,4 @@
 
 支持 SSR：服务端回退到稳定的 `isMobile` / `language`，同步语言可直接输出对应文案。
 
-H5 时全局把 antd `fontSize` 调到 16、`controlHeight` 调到 40，按钮和正文不再依赖各组件单独放大。同时启用触屏反馈：去掉 hover 粘滞和点击水波纹，按下反馈接近 antd-mobile。全部 antd 组件的 `:hover` 在样式写入前改写，触屏下改到 `:active`。
+H5 时全局把 antd `fontSize` 调到 16、`controlHeight` 调到 40，按钮和正文不再依赖各组件单独放大。同时启用触屏反馈：去掉 hover 粘滞和点击水波纹，按下反馈接近 antd-mobile。全部 antd 组件的 `:hover` 在样式写入前改写，触屏下改到 `:active`。客户端挂载后监听 `head` 中 `<style>` 的变化，SSR 之后继续插入的样式也会改写 `:hover`。

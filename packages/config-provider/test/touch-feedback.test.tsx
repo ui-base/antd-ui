@@ -49,6 +49,7 @@ import {
   ACTIVE_DISABLED_GUARD,
   HOVER_GUARD,
   rewriteHoverCssObject,
+  rewriteHoverCssText,
   rewriteHoverSelector,
   TOUCH_CLASS,
   TOUCH_SELECTOR,
@@ -122,6 +123,43 @@ describe('rewriteHoverSelector', () => {
       [`.ant-segmented-item-disabled, ${HOVER_GUARD} & .ant-segmented-item-disabled:hover, ${TOUCH_SELECTOR} & .ant-segmented-item-disabled:active${ACTIVE_DISABLED_GUARD}, .ant-segmented-item-disabled:focus`]:
         { color: 'gray' },
     });
+  });
+});
+
+describe('rewriteHoverCssText', () => {
+  test('改写样式表里的 hover 选择器，并保留媒体查询与注释', () => {
+    const css = `
+/* keep */
+.demo:hover { color: red; }
+@media (hover: none) {
+  .demo:hover { color: blue; }
+}
+.plain { content: ":hover"; }
+`;
+    const next = rewriteHoverCssText(css);
+    expect(next).toContain('/* keep */');
+    expect(next).toContain(`${HOVER_GUARD} .demo:hover`);
+    expect(next).toContain(`${TOUCH_SELECTOR} .demo:active${ACTIVE_DISABLED_GUARD}`);
+    expect(next).toContain('@media (hover: none)');
+    expect(next).toContain('.plain { content: ":hover"; }');
+    expect(rewriteHoverCssText(next)).toBe(next);
+  });
+
+  test('改写嵌套 hover，且不改动 keyframes', () => {
+    const css = `
+.card {
+  color: black;
+  &:hover { color: blue; }
+}
+@keyframes spin {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+`;
+    const next = rewriteHoverCssText(css);
+    expect(next).toContain(`${HOVER_GUARD} &:hover`);
+    expect(next).toContain('@keyframes spin');
+    expect(next).toContain('from { opacity: 0; }');
   });
 });
 
@@ -266,5 +304,50 @@ describe('触屏反馈', () => {
     expect(
       document.getElementById('antd-ui-touch-feedback-style')?.textContent,
     ).not.toContain(':where(');
+  });
+
+  test('挂载前已在 head 的 style 也会改掉 hover', async () => {
+    const style = document.createElement('style');
+    style.id = 'antd-ui-preexist-hover-style';
+    style.textContent = '.preexist-demo:hover { color: red; }';
+    document.head.appendChild(style);
+
+    render(
+      <Wrapper isMobile>
+        <Button>保存</Button>
+      </Wrapper>,
+    );
+
+    await waitFor(() => {
+      expect(style.textContent).toContain(`${HOVER_GUARD} .preexist-demo:hover`);
+    });
+    style.remove();
+  });
+
+  test('head 里后插入或改写的 style 也会改掉 hover', async () => {
+    render(
+      <Wrapper isMobile>
+        <Button>保存</Button>
+      </Wrapper>,
+    );
+
+    const style = document.createElement('style');
+    style.id = 'antd-ui-late-hover-style';
+    document.head.appendChild(style);
+    style.textContent = '.late-demo:hover { color: red; }';
+
+    await waitFor(() => {
+      expect(style.textContent).toContain(`${HOVER_GUARD} .late-demo:hover`);
+    });
+    expect(style.textContent).toContain(
+      `${TOUCH_SELECTOR} .late-demo:active${ACTIVE_DISABLED_GUARD}`,
+    );
+
+    style.textContent = '.late-demo-updated:hover { color: blue; }';
+    await waitFor(() => {
+      expect(style.textContent).toContain(`${HOVER_GUARD} .late-demo-updated:hover`);
+    });
+
+    style.remove();
   });
 });

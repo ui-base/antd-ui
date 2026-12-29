@@ -95,12 +95,12 @@ PC 下主题色、圆角、字号请优先改 antd `ConfigProvider` 的 token。
 
 未包裹 `ConfigProvider` 时，这些 Hook 仍会自动判断，便于单独使用。
 
-支持 SSR。服务端读不到视口和浏览器语言：未传 `isMobile` 时按 PC 输出，未传 `language` 且没有 antd locale 时回退 `fallbackLanguage`，水合后再按视口和 `navigator.language` 更新。若要首屏就准确，请显式传入 `isMobile` 与 `language`。antd 各组件的 `:hover` 会在样式写入前改写；触屏 class 和事件监听在客户端挂载后生效。`zh-CN` / `en-US` / `en-GB` 可直接渲染；其它语言请在服务端渲染前调用 `ensureI18nLanguage`。
+支持 SSR。服务端读不到视口和浏览器语言：未传 `isMobile` 时按 PC 输出，未传 `language` 且没有 antd locale 时回退 `fallbackLanguage`，水合后再按视口和 `navigator.language` 更新。若要首屏就准确，请显式传入 `isMobile` 与 `language`。antd 各组件的 `:hover` 会在样式写入前改写；客户端挂载后还会监听 `head` 里 `<style>` 的新增和内容变化，覆盖 SSR 之后继续插入的样式。触屏 class 和事件监听在客户端挂载后生效。`zh-CN` / `en-US` / `en-GB` 可直接渲染；其它语言请在服务端渲染前调用 `ensureI18nLanguage`。
 
 H5 启用触屏反馈后会：
 
 - 去掉点击水波纹
-- 让全部 antd 组件的 `:hover` 只在非触屏模式生效，触屏下改到未禁用元素的按下态
+- 让 `:hover` 只在非触屏模式生效，触屏下改到未禁用元素的按下态；antd 样式在写入前改写，其它插入 `head` 的 `<style>` 由监听补齐
 - 去掉系统点击高亮
 - 按钮按下时叠加浅色遮罩，链接按下时降低透明度
 
