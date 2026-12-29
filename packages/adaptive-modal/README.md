@@ -45,7 +45,7 @@ export function Demo() {
 }
 ```
 
-`width` 仅 PC 生效，默认 `400`。`centered` 仅 PC 生效。`destroyOnHidden` 默认 `true`。`maskClosable` 未传时跟随 antd 默认。`confirmLoading`、`okButtonProps` 会作用到确定按钮。H5 抽屉底部会留出 `safe-area-inset-bottom`；页面需设置 `viewport-fit=cover` 才能读到这块区域。内容超出高度时，标题和底栏保持不动，中间区域滚动；PC 端滚动条贴着弹窗边缘。
+`width` 仅 PC 生效，默认 `400`。`centered` 仅 PC 生效。`destroyOnHidden` 默认 `true`。`maskClosable` 未传时跟随 antd 默认。`confirmLoading`、`okButtonProps` 会作用到确定按钮。H5 抽屉最高高度不会超过 `100dvh - safe-area-inset-top`。底部会留出 `safe-area-inset-bottom`；有安全区时不再叠加内容或底栏原来的底边距，没有安全区时仍保留原来的内边距。页面需设置 `viewport-fit=cover` 才能读到这块区域。内容超出高度时，标题和底栏保持不动，中间区域滚动；PC 端滚动条贴着弹窗边缘。
 
 没有确认操作时，可以不传 `onOk`，此时默认不渲染底栏：
 

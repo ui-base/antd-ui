@@ -64,8 +64,14 @@ export function ensureAdaptiveModalStyles(): void {
   display: flex;
   flex-direction: column;
   height: auto !important;
-  max-height: var(--antd-ui-adaptive-modal-max-height-fallback, 85vh);
-  max-height: var(--antd-ui-adaptive-modal-max-height, 85dvh);
+  max-height: min(
+    var(--antd-ui-adaptive-modal-max-height-fallback, 85vh),
+    calc(100vh - env(safe-area-inset-top, 0px))
+  );
+  max-height: min(
+    var(--antd-ui-adaptive-modal-max-height, 85dvh),
+    calc(100dvh - env(safe-area-inset-top, 0px))
+  );
   overflow: hidden;
   border-radius: var(--antd-ui-adaptive-modal-border-radius, 8px)
     var(--antd-ui-adaptive-modal-border-radius, 8px) 0 0;
@@ -107,6 +113,11 @@ export function ensureAdaptiveModalStyles(): void {
   min-height: 0;
   overflow: auto;
   padding: var(--antd-ui-adaptive-modal-padding, 16px);
+  /* 有安全区时不再叠加内容内边距，避免底部显得太空。 */
+  padding-bottom: max(
+    var(--antd-ui-adaptive-modal-padding, 16px),
+    env(safe-area-inset-bottom, 0px)
+  );
 }
 
 /* 有底栏时，底部间距交给 footer 的 margin-top，滚动过程中内容和按钮也不会贴在一起。 */
@@ -119,8 +130,9 @@ export function ensureAdaptiveModalStyles(): void {
 .ant-drawer .antd-ui-adaptive-modal.ant-drawer-section .ant-drawer-footer {
   margin-top: var(--antd-ui-adaptive-modal-padding, 16px);
   padding: 0 var(--antd-ui-adaptive-modal-padding, 16px)
-    calc(
-      var(--antd-ui-adaptive-modal-padding, 16px) + env(safe-area-inset-bottom, 0px)
+    max(
+      var(--antd-ui-adaptive-modal-padding, 16px),
+      env(safe-area-inset-bottom, 0px)
     );
   border-top: none;
 }

@@ -61,6 +61,28 @@ describe('AdaptiveModal', () => {
     expect(screen.queryByRole('button', { name: buttonName('确定') })).toBeNull();
   });
 
+  test('移动端没有底栏时由内容区留出底部安全区', () => {
+    render(
+      <Wrapper isMobile>
+        <AdaptiveModal open title="详情" footer={null} onCancel={() => {}}>
+          只读
+        </AdaptiveModal>
+      </Wrapper>,
+    );
+
+    expect(screen.getByText('只读')).toBeInTheDocument();
+    expect(document.querySelector('.ant-drawer-footer')).toBeNull();
+    const css =
+      document.getElementById('antd-ui-adaptive-modal-style')?.textContent ?? '';
+    expect(css).toContain(
+      'padding-bottom: max(\n    var(--antd-ui-adaptive-modal-padding, 16px),\n    env(safe-area-inset-bottom, 0px)\n  )',
+    );
+    expect(css).toContain(
+      'max(\n      var(--antd-ui-adaptive-modal-padding, 16px),\n      env(safe-area-inset-bottom, 0px)\n    )',
+    );
+    expect(css).toContain(':has(.ant-drawer-footer)');
+  });
+
   test('可传入自定义底栏', () => {
     render(
       <Wrapper isMobile={false}>
@@ -104,6 +126,7 @@ describe('AdaptiveModal', () => {
     const css =
       document.getElementById('antd-ui-adaptive-modal-style')?.textContent ?? '';
     expect(css).toContain('safe-area-inset-bottom');
+    expect(css).toContain('safe-area-inset-top');
     expect(css).toContain('85vh');
     expect(css).toContain('85dvh');
     expect(css).toContain('min-height: 0');
