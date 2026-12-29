@@ -5,7 +5,7 @@ import { ConfigProvider as AntdConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
-import { AdaptiveDatePicker } from '../src/index.ts';
+import { AdaptiveDatePicker } from '../src/index';
 
 describe('SSR', () => {
   test('无 DOM 时可渲染日期选择', () => {

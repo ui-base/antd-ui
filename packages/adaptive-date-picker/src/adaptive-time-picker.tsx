@@ -2,8 +2,8 @@ import { useIsMobile } from '@antd-ui/config-provider';
 import { TimePicker } from 'antd';
 import { useState } from 'react';
 import type { FC } from 'react';
-import { MobilePicker } from './mobile-picker.tsx';
-import type { TimePickerOwnProps, TimeRangePickerOwnProps } from './types.ts';
+import { MobilePicker } from './mobile-picker';
+import type { TimePickerOwnProps, TimeRangePickerOwnProps } from './types';
 
 function stripDrawerProps<T extends TimePickerOwnProps | TimeRangePickerOwnProps>(
   props: T,

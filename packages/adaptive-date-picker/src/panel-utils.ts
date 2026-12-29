@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
 import 'dayjs/plugin/quarterOfYear';
-import './dayjs-setup.ts';
+import './dayjs-setup';
 
 export type PickerMode = 'date' | 'week' | 'month' | 'quarter' | 'year' | 'time';
 export type TimeUnit = 'hour' | 'minute' | 'second' | 'meridiem';

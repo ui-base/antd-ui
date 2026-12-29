@@ -1,8 +1,8 @@
 import type { Dayjs } from 'dayjs';
 import type { FC } from 'react';
-import { isDateDisabled } from './panel-utils.ts';
-import type { DisabledDate, PickerMode } from './panel-utils.ts';
-import { formatMonthTitle, formatYear, usePickerLocale } from './picker-locale.ts';
+import { isDateDisabled } from './panel-utils';
+import type { DisabledDate, PickerMode } from './panel-utils';
+import { formatMonthTitle, formatYear, usePickerLocale } from './picker-locale';
 
 export type OwnProps = {
   view: Dayjs;

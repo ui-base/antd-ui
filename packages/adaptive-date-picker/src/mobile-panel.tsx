@@ -2,8 +2,8 @@ import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
 import { useMemo, useState } from 'react';
 import type { FC } from 'react';
-import { CalendarPanel } from './calendar-panel.tsx';
-import { ModePanel } from './mode-panel.tsx';
+import { CalendarPanel } from './calendar-panel';
+import { ModePanel } from './mode-panel';
 import {
   asDayjs,
   asRange,
@@ -14,15 +14,10 @@ import {
   mergeDateTime,
   readStep,
   startOfWeek,
-} from './panel-utils.ts';
-import type {
-  DisabledDate,
-  DisabledTime,
-  PickerMode,
-  RangeValue,
-} from './panel-utils.ts';
-import { usePickerLocale } from './picker-locale.ts';
-import { TimePanel } from './time-panel.tsx';
+} from './panel-utils';
+import type { DisabledDate, DisabledTime, PickerMode, RangeValue } from './panel-utils';
+import { usePickerLocale } from './picker-locale';
+import { TimePanel } from './time-panel';
 
 export type OwnProps = {
   value: unknown;

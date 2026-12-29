@@ -2,12 +2,12 @@ import { useIsMobile } from '@antd-ui/config-provider';
 import { DatePicker } from 'antd';
 import { useState } from 'react';
 import type { FC } from 'react';
-import { MobilePicker } from './mobile-picker.tsx';
+import { MobilePicker } from './mobile-picker';
 import type {
   DatePickerOwnProps,
   ModePickerOwnProps,
   RangePickerOwnProps,
-} from './types.ts';
+} from './types';
 
 function stripDrawerProps<T extends DatePickerOwnProps | RangePickerOwnProps>(props: T) {
   const { title, okText, cancelText, maxHeight, ...pickerProps } = props;

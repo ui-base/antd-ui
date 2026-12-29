@@ -1,7 +1,7 @@
 import { ConfigProvider } from 'antd';
 import dayjs from 'dayjs';
 import { useContext } from 'react';
-import './dayjs-setup.ts';
+import './dayjs-setup';
 
 export type PickerLocaleText = {
   locale: string;

@@ -2,8 +2,8 @@ import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { FC } from 'react';
-import type { DisabledTime, TimeUnit } from './panel-utils.ts';
-import { usePickerLocale } from './picker-locale.ts';
+import type { DisabledTime, TimeUnit } from './panel-utils';
+import { usePickerLocale } from './picker-locale';
 
 const useIsomorphicLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;

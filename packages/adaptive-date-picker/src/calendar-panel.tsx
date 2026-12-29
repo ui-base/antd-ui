@@ -8,9 +8,9 @@ import {
   isDateDisabled,
   isSameDay,
   startOfWeek,
-} from './panel-utils.ts';
-import type { DisabledDate, PickerMode, RangeValue } from './panel-utils.ts';
-import { formatMonthTitle, usePickerLocale } from './picker-locale.ts';
+} from './panel-utils';
+import type { DisabledDate, PickerMode, RangeValue } from './panel-utils';
+import { formatMonthTitle, usePickerLocale } from './picker-locale';
 
 type PanelView = 'date' | 'month' | 'year';
 

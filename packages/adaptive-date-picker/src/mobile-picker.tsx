@@ -2,14 +2,14 @@ import { AdaptiveSelectOverlay } from '@antd-ui/adaptive-select-overlay';
 import { theme } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 import type { ComponentType, FC, ReactNode } from 'react';
-import { formatPickerValue } from './format.ts';
-import { MobilePanel } from './mobile-panel.tsx';
-import { asDayjs } from './panel-utils.ts';
-import type { DisabledDate, DisabledTime } from './panel-utils.ts';
+import { formatPickerValue } from './format';
+import { MobilePanel } from './mobile-panel';
+import { asDayjs } from './panel-utils';
+import type { DisabledDate, DisabledTime } from './panel-utils';
 import {
   createAdaptiveDatePickerTokenStyle,
   ensureAdaptiveDatePickerStyles,
-} from './styles.ts';
+} from './styles';
 
 type PickerLikeProps = {
   value?: unknown;

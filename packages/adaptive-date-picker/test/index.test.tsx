@@ -6,7 +6,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { AdaptiveDatePicker, AdaptiveTimePicker } from '../src/index.ts';
+import { AdaptiveDatePicker, AdaptiveTimePicker } from '../src/index';
 
 function Wrapper(props: { children: ReactNode; isMobile?: boolean }) {
   return (
