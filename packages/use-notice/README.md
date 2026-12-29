@@ -25,7 +25,7 @@ Hook 可以在服务端调用。`alert`、`confirm`、`toast`、`notification` �
 ```tsx
 import { ConfigProvider } from '@antd-ui/config-provider';
 import { useNotice } from '@antd-ui/use-notice';
-import { App, ConfigProvider as AntdConfigProvider } from 'antd';
+import { App } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 
 function Demo() {
@@ -56,13 +56,11 @@ function Demo() {
 
 export function AppDemo() {
   return (
-    <AntdConfigProvider locale={zhCN}>
-      <ConfigProvider>
-        <App>
-          <Demo />
-        </App>
-      </ConfigProvider>
-    </AntdConfigProvider>
+    <ConfigProvider locale={zhCN}>
+      <App>
+        <Demo />
+      </App>
+    </ConfigProvider>
   );
 }
 ```
@@ -85,14 +83,12 @@ notice.confirm({ content: 'Delete?', okText: 'Delete', cancelText: 'Keep' });
 
 ### 样式
 
-外观默认跟随 antd token。改主题色、圆角、字号时，优先改 antd `ConfigProvider` 的 `theme.token`：
+外观默认跟随 antd token。改主题色、圆角、字号时，优先改 `@antd-ui/config-provider` 的 `theme.token`：
 
 ```tsx
-<AntdConfigProvider theme={{ token: { colorInfo: '#1677ff', borderRadiusLG: 12 } }}>
-  <ConfigProvider>
-    <App>{children}</App>
-  </ConfigProvider>
-</AntdConfigProvider>
+<ConfigProvider theme={{ token: { colorInfo: '#1677ff', borderRadiusLG: 12 } }}>
+  <App>{children}</App>
+</ConfigProvider>
 ```
 
 局部覆盖优先级：单次调用 > `useNotice(options)` > `@antd-ui/config-provider` 的 `components.notice`。

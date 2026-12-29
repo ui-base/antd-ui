@@ -10,4 +10,6 @@
 
 支持 SSR：Hook 可在服务端调用，命令式反馈在客户端触发。
 
+用法改为只包裹 `@antd-ui/config-provider`，通过其 `locale` 与 `theme` 配置语言和主题。
+
 `toast` 与 `notification` 的 `duration` 单位为毫秒。toast 默认 2000，notification 默认 4500。
