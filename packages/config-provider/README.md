@@ -1,6 +1,6 @@
 # @antd-ui/config-provider
 
-共享配置 Provider，透传 antd `ConfigProvider` 的参数，并全局提供 `isMobile`、`language` 与 `fallbackLanguage`，供其它组件和钩子读取。项目只需包裹这一层。未配置动画时长时，会把默认值加快到 `0.05s / 0.1s / 0.15s`（antd 默认是 `0.1s / 0.2s / 0.3s`）；已经写下的 `motionDurationFast` / `motionDurationMid` / `motionDurationSlow`、`motionUnit`、`motionBase` 或 `motion: false` 会保留。H5 时会把 antd 默认字号调到 `16`、控件高度调到 `40`，让按钮和正文在真机上保持可读、可点，不必在每个组件里单独放大。客户端挂载后还会把当前正文字号写到 `html`：PC 默认 `14px`，H5 为 `16px`；PC 若配置了 `theme.token.fontSize` 或外层 antd 主题字号，则跟随该值。业务文字可用 `rem`，`1rem` 等于当前端正文。H5 时会在 `html` 挂上 `antd-ui-mobile`，业务可用 `html.antd-ui-mobile` 写移动端样式。同时启用触屏反馈：去掉 hover 粘滞和点击水波纹，按下反馈接近 antd-mobile。桌面端仍保留 antd 原有 hover 与水波纹。焦点 `outline` 会全局去掉，包括键盘焦点框。
+共享配置 Provider，透传 antd `ConfigProvider` 的参数，并全局提供 `isMobile`、`language` 与 `fallbackLanguage`，供其它组件和钩子读取。项目只需包裹这一层。未配置动画时长时，会把默认值加快到 `0.05s / 0.1s / 0.15s`（antd 默认是 `0.1s / 0.2s / 0.3s`）；已经写下的 `motionDurationFast` / `motionDurationMid` / `motionDurationSlow`、`motionUnit`、`motionBase` 或 `motion: false` 会保留。未配置 `theme.components.Button.iconGap` 时，按钮图标与文字的间距默认为 `4`（antd 默认是 `8`）。H5 时会把 antd 默认字号调到 `16`、控件高度调到 `40`，让按钮和正文在真机上保持可读、可点，不必在每个组件里单独放大。客户端挂载后还会把当前正文字号写到 `html`：PC 默认 `14px`，H5 为 `16px`；PC 若配置了 `theme.token.fontSize` 或外层 antd 主题字号，则跟随该值。业务文字可用 `rem`，`1rem` 等于当前端正文。H5 时会在 `html` 挂上 `antd-ui-mobile`，业务可用 `html.antd-ui-mobile` 写移动端样式。同时启用触屏反馈：去掉 hover 粘滞和点击水波纹，按下反馈接近 antd-mobile。桌面端仍保留 antd 原有 hover 与水波纹。焦点 `outline` 会全局去掉，包括键盘焦点框。
 
 未传 `isMobile` 时，按视口宽度自动判断；未传 `language` 时，依次跟随 `locale`、外层 antd locale、浏览器语言，最终回退 `fallbackLanguage`（默认 `zh-CN`）。语言码使用与 antd locale 对齐的 BCP 47 闭集（如 `zh-CN`、`en-US`、`ja-JP`）。`zh_CN`、`zh-cn`、`ZH_CN` 等横线 / 下划线 / 大小写写法，以及 antd 的 `by`、`tk_TK`、`uz-latn` 会归一到规范码。无法识别时使用 `fallbackLanguage`。
 
@@ -73,6 +73,10 @@ export function AppDemo({ children }: { children?: React.ReactNode }) {
 ```
 
 `@antd-ui/amount-input` 的换算配置可通过 `amount` 统一下发。嵌套 `ConfigProvider` 时，内层继承外层的 `isMobile`、`language`、`fallbackLanguage`，`components` 和 `amount` 会合并，内层优先。内层传了 `locale` 或 `mobileBreakpoint` 时，按内层的设置重新判断。
+
+触屏反馈、`html` 上的 `antd-ui-mobile` 和根字号只由最外层 `ConfigProvider` 决定。内层单独修改 `isMobile` 或字号时，只影响该子树内的组件。
+
+不需要触屏反馈时，在最外层设置 `touchFeedback={false}`。关闭后不再注入全局触屏样式（包括去掉焦点框）、改写 `:hover` 和关闭水波纹；`antd-ui-mobile`、根字号和 H5 尺寸仍然生效。内层传入 `touchFeedback` 会被忽略。
 
 ```tsx
 <ConfigProvider language="zh-CN" amount={{ scale: 100, currency: 'USD' }}>

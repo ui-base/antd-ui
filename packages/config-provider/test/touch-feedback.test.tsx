@@ -30,6 +30,7 @@ import {
   Splitter,
   Steps,
   Switch,
+  theme,
   Table,
   Tabs,
   Tag,
@@ -42,8 +43,9 @@ import {
   Upload,
 } from 'antd';
 import { render, screen, waitFor } from '@testing-library/react';
+import { useContext } from 'react';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ConfigProvider } from '../src/index';
 import {
   ACTIVE_DISABLED_GUARD,
@@ -368,5 +370,81 @@ describe('触屏反馈', () => {
     });
 
     style.remove();
+  });
+
+  test('嵌套时页面级副作用只跟随最外层', () => {
+    const html = document.documentElement;
+    const Probe = () => {
+      const { token } = theme.useToken();
+      const { wave } = useContext(AntdConfigProvider.ConfigContext);
+      return <output>{`${token.controlHeight}/${wave?.disabled ? 'off' : 'on'}`}</output>;
+    };
+    const { rerender, unmount } = render(
+      <ConfigProvider isMobile={false}>
+        <ConfigProvider isMobile>
+          <Probe />
+        </ConfigProvider>
+      </ConfigProvider>,
+    );
+    expect(html).not.toHaveClass(MOBILE_CLASS);
+    expect(html.style.fontSize).toBe('14px');
+    expect(screen.getByRole('status')).toHaveTextContent('40/on');
+
+    rerender(
+      <ConfigProvider isMobile={false}>
+        <ConfigProvider theme={{ token: { fontSize: 20 } }}>
+          <Probe />
+        </ConfigProvider>
+      </ConfigProvider>,
+    );
+    expect(html.style.fontSize).toBe('14px');
+
+    rerender(
+      <ConfigProvider isMobile>
+        <ConfigProvider isMobile={false}>
+          <Probe />
+        </ConfigProvider>
+      </ConfigProvider>,
+    );
+    expect(html).toHaveClass(MOBILE_CLASS);
+    expect(html.style.fontSize).toBe('16px');
+    expect(screen.getByRole('status')).toHaveTextContent('/off');
+
+    unmount();
+    expect(html).not.toHaveClass(MOBILE_CLASS);
+  });
+
+  test('touchFeedback 只在最外层生效', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    document.getElementById('antd-ui-touch-feedback-style')?.remove();
+    const style = document.createElement('style');
+    style.textContent = '.switch-demo:hover { color: red; }';
+    document.head.appendChild(style);
+    const Probe = () => {
+      const { wave } = useContext(AntdConfigProvider.ConfigContext);
+      return <output>{wave?.disabled ? 'off' : 'on'}</output>;
+    };
+    const view = (outer: boolean) => (
+      <ConfigProvider isMobile touchFeedback={outer}>
+        <ConfigProvider touchFeedback={!outer}>
+          <Probe />
+        </ConfigProvider>
+      </ConfigProvider>
+    );
+
+    const { rerender } = render(view(false));
+    expect(document.getElementById('antd-ui-touch-feedback-style')).toBeNull();
+    expect(style.textContent).not.toContain(HOVER_GUARD);
+    expect(screen.getByRole('status')).toHaveTextContent('on');
+    expect(document.documentElement).toHaveClass(MOBILE_CLASS);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('touchFeedback'));
+
+    rerender(view(true));
+    expect(document.getElementById('antd-ui-touch-feedback-style')).not.toBeNull();
+    expect(style.textContent).toContain(HOVER_GUARD);
+    expect(screen.getByRole('status')).toHaveTextContent('off');
+
+    style.remove();
+    warn.mockRestore();
   });
 });

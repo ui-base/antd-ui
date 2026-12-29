@@ -15,6 +15,9 @@ const MOTION_DURATION_KEYS = [
   'motionDurationSlow',
 ] as const;
 
+/** 未配置时按钮图标与文字的间距，取 antd 默认的 `marginXXS`。antd 默认是 `8`。 */
+export const DEFAULT_BUTTON_ICON_GAP = 4;
+
 /** antd 默认种子字号。 */
 export const DEFAULT_FONT_SIZE = 14;
 
@@ -71,7 +74,7 @@ function isMotionDisabled(theme?: ThemeConfig, parentTheme?: ThemeConfig): boole
 
 /**
  * 合并用户主题与库内默认值。
- * 动画时长只在用户和外层都没配时写入；H5 仍覆盖字号与控件高度。
+ * 动画时长和按钮图标间距只在用户和外层都没配时写入；H5 仍覆盖字号与控件高度。
  */
 export function mergeHostTheme(options: {
   isMobile: boolean;
@@ -104,8 +107,25 @@ export function mergeHostTheme(options: {
     return undefined;
   }
 
+  const inheritedTheme = theme?.inherit === false ? undefined : parentTheme;
+  const button = theme?.components?.Button;
+  const iconGapConfigured =
+    button?.iconGap != null || inheritedTheme?.components?.Button?.iconGap != null;
+  const spacing = { ...inheritedTheme?.token, ...token };
+
   return {
     ...theme,
     ...(hasMergedToken ? { token } : {}),
+    ...(iconGapConfigured
+      ? {}
+      : {
+          components: {
+            ...theme?.components,
+            Button: {
+              ...button,
+              iconGap: spacing.marginXXS ?? spacing.sizeXXS ?? DEFAULT_BUTTON_ICON_GAP,
+            },
+          },
+        }),
   };
 }

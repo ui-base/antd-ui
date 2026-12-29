@@ -12,6 +12,7 @@ export type OwnProps = ConfigProviderProps & {
   children?: ReactNode;
   /**
    * 是否移动端。未传时继承外层；没有外层或本层传了 `mobileBreakpoint` 时按视口宽度自动判断。
+   * 触屏反馈和 `html` 上的 class、根字号只跟随最外层。
    */
   isMobile?: boolean;
   /**
@@ -29,6 +30,12 @@ export type OwnProps = ConfigProviderProps & {
    * 默认值：`768`
    */
   mobileBreakpoint?: number;
+  /**
+   * 是否启用触屏反馈。关闭后不再注入全局触屏样式、改写 `:hover` 或关闭水波纹，全局去掉焦点框的样式也不生效。
+   * 只能在最外层设置，内层传入会被忽略。
+   * 默认值：`true`
+   */
+  touchFeedback?: boolean;
   /**
    * 组件局部样式配置。主题色、圆角、字号等通过 `theme` 配置。嵌套时与外层合并。
    */

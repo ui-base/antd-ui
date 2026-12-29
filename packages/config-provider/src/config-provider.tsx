@@ -1,6 +1,6 @@
 import { ConfigProvider as AntdConfigProvider } from 'antd';
 import { I18n } from '@i18nx/react';
-import { useContext, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 import { mergeAmountConfig } from './amount';
 import { ConfigContext, PackVersionContext } from './context';
@@ -65,12 +65,19 @@ const ConfigProviderRoot: FC<OwnProps> = (props) => {
     language: languageProp,
     fallbackLanguage: fallbackLanguageProp,
     mobileBreakpoint,
+    touchFeedback,
     components: componentsProp,
     amount: amountProp,
     children,
     ...antdProps
   } = props;
   const parent = useContext(ConfigContext);
+  const ignoredTouchFeedback = parent != null && touchFeedback != null;
+  useEffect(() => {
+    if (ignoredTouchFeedback) {
+      console.warn('[ConfigProvider] touchFeedback 只能在最外层设置，已忽略');
+    }
+  }, [ignoredTouchFeedback]);
   const detectedMobile = useDetectMobile(mobileBreakpoint ?? 768);
   const fallbackLanguage = normalizeLanguage(
     fallbackLanguageProp,
@@ -123,7 +130,12 @@ const ConfigProviderRoot: FC<OwnProps> = (props) => {
 
   return (
     <ConfigContext.Provider value={value}>
-      <MobileAntdHost isMobile={isMobile} {...antdProps}>
+      <MobileAntdHost
+        isMobile={isMobile}
+        root={parent == null}
+        touchFeedback={touchFeedback ?? true}
+        {...antdProps}
+      >
         {content}
       </MobileAntdHost>
     </ConfigContext.Provider>
