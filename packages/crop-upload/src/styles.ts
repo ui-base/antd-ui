@@ -79,6 +79,11 @@ export function ensureCropUploadStyles(): void {
 
 .antd-ui-crop-upload-dialog-mobile {
   padding: var(--antd-ui-crop-upload-padding, 12px);
+  /* 抽屉底部已留安全区时，去掉内容自身底边距，避免叠出过大空隙。 */
+  padding-bottom: max(
+    0px,
+    calc(var(--antd-ui-crop-upload-padding, 12px) - env(safe-area-inset-bottom, 0px))
+  );
 }
 
 .antd-ui-crop-upload-dialog-mobile .antd-ui-crop-upload-cropper {
