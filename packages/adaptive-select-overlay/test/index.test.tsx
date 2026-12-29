@@ -31,6 +31,10 @@ describe('AdaptiveSelectOverlay', () => {
     expect(css).toContain('70vh');
     expect(css).toContain('70dvh');
     expect(css).toContain('min-height: 56px');
+    expect(css).toContain('antd-ui-adaptive-select-overlay-balance');
+    expect(
+      document.querySelectorAll('.antd-ui-adaptive-select-overlay-balance'),
+    ).toHaveLength(2);
     expect(
       document
         .querySelector<HTMLElement>('.ant-drawer-content-wrapper')

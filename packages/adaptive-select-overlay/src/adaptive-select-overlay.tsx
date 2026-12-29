@@ -29,6 +29,9 @@ export const AdaptiveSelectOverlay: FC<OwnProps> = (props) => {
   const { token } = theme.useToken();
   const tokenStyle = useMemo(() => createAdaptiveSelectOverlayTokenStyle(token), [token]);
   const maxHeight = readMaxHeight(props.maxHeight);
+  const cancelText =
+    props.cancelText ?? readLocaleText(locale?.Modal?.cancelText, '取消');
+  const okText = props.okText ?? readLocaleText(locale?.Modal?.okText, '确定');
 
   useEffect(() => {
     ensureAdaptiveSelectOverlayStyles();
@@ -65,22 +68,33 @@ export const AdaptiveSelectOverlay: FC<OwnProps> = (props) => {
       }}
     >
       <div className="antd-ui-adaptive-select-overlay-toolbar">
-        <button
-          type="button"
-          className="antd-ui-adaptive-select-overlay-cancel"
-          onClick={props.onClose}
-        >
-          {props.cancelText ?? readLocaleText(locale?.Modal?.cancelText, '取消')}
-        </button>
+        <div className="antd-ui-adaptive-select-overlay-side antd-ui-adaptive-select-overlay-side-start">
+          <button
+            type="button"
+            className="antd-ui-adaptive-select-overlay-cancel"
+            onClick={props.onClose}
+          >
+            {cancelText}
+          </button>
+          {/* 左右两侧都占上取消和确定的宽度，标题才能相对整栏居中。 */}
+          <span className="antd-ui-adaptive-select-overlay-balance" aria-hidden>
+            {okText}
+          </span>
+        </div>
         <div className="antd-ui-adaptive-select-overlay-title">{props.title}</div>
-        <button
-          type="button"
-          className="antd-ui-adaptive-select-overlay-ok"
-          disabled={props.okDisabled}
-          onClick={props.onOk}
-        >
-          {props.okText ?? readLocaleText(locale?.Modal?.okText, '确定')}
-        </button>
+        <div className="antd-ui-adaptive-select-overlay-side antd-ui-adaptive-select-overlay-side-end">
+          <span className="antd-ui-adaptive-select-overlay-balance" aria-hidden>
+            {cancelText}
+          </span>
+          <button
+            type="button"
+            className="antd-ui-adaptive-select-overlay-ok"
+            disabled={props.okDisabled}
+            onClick={props.onOk}
+          >
+            {okText}
+          </button>
+        </div>
       </div>
       {props.children}
     </Drawer>

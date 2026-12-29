@@ -74,21 +74,47 @@ export function ensureAdaptiveSelectOverlayStyles(): void {
   flex: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   min-height: 56px;
   padding: 0 16px;
   background: var(--antd-ui-adaptive-select-overlay-color-bg, #fff);
   border-bottom: 1px solid var(--antd-ui-adaptive-select-overlay-color-split, #f0f0f0);
 }
 
-.antd-ui-adaptive-select-overlay-toolbar button {
+/* 左右两侧等宽，标题相对整栏居中，不受取消 / 确定文字长短影响。 */
+.antd-ui-adaptive-select-overlay-side {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: stretch;
   align-self: stretch;
+  min-width: max-content;
+}
+
+.antd-ui-adaptive-select-overlay-side-start {
+  justify-content: flex-start;
+}
+
+.antd-ui-adaptive-select-overlay-side-end {
+  justify-content: flex-end;
+}
+
+.antd-ui-adaptive-select-overlay-toolbar button,
+.antd-ui-adaptive-select-overlay-balance {
   border: 0;
   background: none;
   padding: 0;
   font: inherit;
+  white-space: nowrap;
+}
+
+.antd-ui-adaptive-select-overlay-toolbar button {
+  align-self: stretch;
   cursor: pointer;
+}
+
+.antd-ui-adaptive-select-overlay-balance {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
 }
 
 .antd-ui-adaptive-select-overlay-cancel {
@@ -100,7 +126,8 @@ export function ensureAdaptiveSelectOverlayStyles(): void {
 }
 
 .antd-ui-adaptive-select-overlay-title {
-  flex: 1;
+  flex: 0 1 auto;
+  min-width: 0;
   text-align: center;
   font-weight: 600;
 }
