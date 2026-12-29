@@ -21,7 +21,6 @@ export function createAdaptiveSelectTokenStyle(token: GlobalToken): CSSPropertie
     '--antd-ui-adaptive-select-color-disabled': token.colorTextDisabled,
     '--antd-ui-adaptive-select-option-selected-bg': token.controlItemBgActive,
     '--antd-ui-adaptive-select-option-active-bg': token.controlItemBgHover,
-    '--antd-ui-adaptive-select-option-selected-hover-bg': token.controlItemBgActiveHover,
     '--antd-ui-adaptive-select-option-height': px(optionHeight),
     '--antd-ui-adaptive-select-option-padding': optionPadding,
     '--antd-ui-adaptive-select-option-font-size': px(token.fontSize),
@@ -125,20 +124,14 @@ export function ensureAdaptiveSelectStyles(): void {
   color: var(--antd-ui-adaptive-select-color-primary, #1677ff);
 }
 
-.antd-ui-adaptive-select-list-item.is-active:not(.is-disabled) {
+.antd-ui-adaptive-select-list-item.is-active:not(.is-disabled),
+.antd-ui-adaptive-select-list-item.is-active:active:not(.is-disabled) {
   font-weight: var(--antd-ui-adaptive-select-font-weight-strong, 600);
   background: var(--antd-ui-adaptive-select-option-selected-bg, #e6f4ff);
 }
 
-.antd-ui-adaptive-select-list-item:active:not(.is-disabled) {
+.antd-ui-adaptive-select-list-item:active:not(.is-active):not(.is-disabled) {
   background: var(--antd-ui-adaptive-select-option-active-bg, rgba(0, 0, 0, 0.04));
-}
-
-.antd-ui-adaptive-select-list-item.is-active:active:not(.is-disabled) {
-  background: var(
-    --antd-ui-adaptive-select-option-selected-hover-bg,
-    #bae0ff
-  );
 }
 
 .antd-ui-adaptive-select-list-item.is-disabled {

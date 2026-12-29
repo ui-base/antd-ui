@@ -157,6 +157,13 @@ describe('AdaptiveSelect', () => {
     expect(css).toContain('max-height: 50vh');
     expect(css).toContain('max-height: 50dvh');
     expect(css).toContain('.antd-ui-adaptive-select-list-item-state');
+    expect(css).toContain(
+      '.antd-ui-adaptive-select-list-item:active:not(.is-active):not(.is-disabled)',
+    );
+    expect(css).toContain(
+      '.antd-ui-adaptive-select-list-item.is-active:active:not(.is-disabled)',
+    );
+    expect(css).not.toContain('option-selected-hover-bg');
     expect(bodyStyle).not.toContain('padding: 0');
     expect(bodyStyle).toContain('--antd-ui-adaptive-select-color-text');
     expect(bodyStyle).toContain('--antd-ui-adaptive-select-color-bg');
