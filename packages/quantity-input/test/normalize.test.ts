@@ -6,7 +6,7 @@ import {
   resolvePrecision,
   resolveStep,
   snapQuantity,
-} from '../src/normalize.ts';
+} from '../src/normalize';
 
 describe('normalize', () => {
   test('非法 min / step 回退到默认值', () => {

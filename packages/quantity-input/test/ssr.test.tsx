@@ -5,8 +5,8 @@ import { App, ConfigProvider as AntdConfigProvider, Form } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
-import { QuantityInput } from '../src/index.ts';
-import { ensureQuantityInputStyles } from '../src/styles.ts';
+import { QuantityInput } from '../src/index';
+import { ensureQuantityInputStyles } from '../src/styles';
 
 describe('SSR', () => {
   test('无 DOM 时可渲染数量输入', () => {

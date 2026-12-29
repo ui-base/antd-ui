@@ -3,7 +3,7 @@ import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, InputNumber, Space, theme } from 'antd';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FC } from 'react';
-import { i18n } from './i18n/index.ts';
+import { i18n } from './i18n/index';
 import {
   canDecrease,
   canIncrease,
@@ -11,9 +11,9 @@ import {
   resolvePrecision,
   resolveStep,
   snapQuantity,
-} from './normalize.ts';
-import { createQuantityInputTokenStyle, ensureQuantityInputStyles } from './styles.ts';
-import type { OwnProps, QuantityInputValue } from './types.ts';
+} from './normalize';
+import { createQuantityInputTokenStyle, ensureQuantityInputStyles } from './styles';
+import type { OwnProps, QuantityInputValue } from './types';
 
 function mergeClassName(...parts: Array<string | undefined>): string | undefined {
   const value = parts.filter(Boolean).join(' ');

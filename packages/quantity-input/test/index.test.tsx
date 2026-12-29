@@ -5,8 +5,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { QuantityInput } from '../src/index.ts';
-import { zh } from '../src/i18n/locales/zh-cn.ts';
+import { QuantityInput } from '../src/index';
+import { zh } from '../src/i18n/locales/zh-cn';
 
 function Wrapper(props: { children: ReactNode; isMobile?: boolean }) {
   return (
@@ -155,7 +155,7 @@ describe('QuantityInput', () => {
     });
   });
 
-  test('H5 默认尺寸与 PC 一致', () => {
+  test('H5 跟随全局默认尺寸，不单独改成 large', () => {
     const { container } = render(
       <Wrapper isMobile>
         <QuantityInput />
