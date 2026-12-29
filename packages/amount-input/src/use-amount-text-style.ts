@@ -6,22 +6,23 @@ import { useContext } from 'react';
 const info = {
   theme: {} as Parameters<typeof useStyleRegister>[0]['theme'],
   token: {},
+  // 用户通过 StyleProvider 开启 layer 时，与 antd 样式进入同一层。
+  layer: { name: 'antd' },
   path: ['antd-ui-amount-text'],
 };
 
-// `:where` 不增加优先级，用户的 className 可以直接覆盖。
 const styles: CSSObject = {
-  ':where(.antd-ui-amount-text)': {
+  '.antd-ui-amount-text': {
     whiteSpace: 'nowrap',
     fontVariantNumeric: 'tabular-nums',
     unicodeBidi: 'isolate',
   },
-  ':where(.antd-ui-amount-text-fit)': {
+  '.antd-ui-amount-text-fit': {
     display: 'inline-block',
     minWidth: 0,
     maxWidth: '100%',
   },
-  ':where(.antd-ui-amount-text-content)': {
+  '.antd-ui-amount-text-content': {
     display: 'inline-block',
     whiteSpace: 'nowrap',
   },

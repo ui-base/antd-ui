@@ -154,7 +154,7 @@ formatAmount(123456, { currency: 'EUR', language: 'de-DE' }); // 1.234,56 €
 - `prefix` / `suffix` 在金额前后追加内容。
 - `autoShrink` 为 `true` 时，金额超出容器宽度就缩小字号，最小缩到一半；传 `0.7` 这类比例可调整下限。容器需要有确定的宽度，测量在浏览器中进行。
 - `fallback` 默认 `-`，在金额为空、无法识别或 `scale`、`rate` 非法时显示。
-- `classNames` / `styles` 可覆盖 `root`、`prefix`、`sign`、`symbol`、`integer`、`fraction`（含小数点）、`suffix`。基础样式通过 antd 的样式系统注入，优先级很低，可直接用类名覆盖；SSR 时随 antd 样式一起提取。
+- `classNames` / `styles` 可覆盖 `root`、`prefix`、`sign`、`symbol`、`integer`、`fraction`（含小数点）、`suffix`。基础样式通过 antd 的样式系统注入，覆盖方式与 antd 组件一致，开启 `StyleProvider` 的 `layer` 时同样进入 `antd` 层；SSR 时随 antd 样式一起提取。
 
 需要纯文本时（如图表提示），在组件里用 `useFormatAmount`，它会跟随当前语言和共享配置：
 

@@ -45,7 +45,22 @@ describe('SSR', () => {
     expect(html).toContain('1,234');
     expect(html).toContain('.56');
     expect(extractStyle(cache, true)).toContain(
-      ':where(.antd-ui-amount-text){white-space:nowrap;',
+      '.antd-ui-amount-text{white-space:nowrap;',
+    );
+    expect(extractStyle(cache, true)).not.toContain(':where(.antd-ui');
+  });
+
+  test('开启 layer 时样式进入 antd 层', () => {
+    const cache = createCache();
+    renderToString(
+      <StyleProvider cache={cache} layer>
+        <ConfigProvider language="zh-CN">
+          <AmountText value={123456} currency="CNY" />
+        </ConfigProvider>
+      </StyleProvider>,
+    );
+    expect(extractStyle(cache, true)).toMatch(
+      /@layer antd\s*\{\s*\.antd-ui-amount-text\{/,
     );
   });
 });
