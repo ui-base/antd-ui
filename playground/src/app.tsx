@@ -12,7 +12,6 @@ import {
   App as AntdApp,
   Button,
   Collapse,
-  ConfigProvider as AntdConfigProvider,
   Layout,
   Segmented,
   Space,
@@ -121,112 +120,111 @@ export function App() {
   }, [dark]);
 
   return (
-    <AntdConfigProvider
+    <ConfigProvider
+      isMobile={isMobile}
       locale={antdLocale}
       theme={{
         algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: { colorInfo: '#1677ff' },
       }}
     >
-      <ConfigProvider isMobile={isMobile}>
-        <AntdApp>
-          <Layout className="playground-layout">
-            <Typography.Title level={3}>antd-ui playground</Typography.Title>
-            <Typography.Paragraph type="secondary">
-              基于 Ant Design 封装、可供 PC 和 H5 共享的组件与钩子。
-            </Typography.Paragraph>
-            <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-              <Space wrap>
-                <Typography.Text>端</Typography.Text>
-                <Segmented
-                  value={device}
-                  onChange={setDevice}
-                  options={[
-                    { value: 'auto', label: '自动' },
-                    { value: 'pc', label: 'PC' },
-                    { value: 'h5', label: 'H5' },
-                  ]}
-                />
-                <Typography.Text>语言</Typography.Text>
-                <AdaptiveSelect
-                  showSearch
-                  optionFilterProp="label"
-                  value={language}
-                  style={{ width: 240 }}
-                  onChange={setLanguage}
-                  options={languageOptions}
-                  title="选择语言"
-                />
-                <Typography.Text>暗色</Typography.Text>
-                <Switch checked={dark} onChange={setDark} />
-              </Space>
-              <Collapse
-                items={[
-                  {
-                    key: 'adaptive-select',
-                    label: '下拉选择 · adaptive-select',
-                    children: <AdaptiveSelectDemo />,
-                  },
-                  {
-                    key: 'adaptive-date-picker',
-                    label: '日期选择 · adaptive-date-picker',
-                    children: (
-                      <Space direction="vertical" size="middle">
-                        <AdaptiveDatePicker title="选择日期" />
-                        <AdaptiveDatePicker showTime title="选择日期时间" />
-                        <AdaptiveDatePicker.RangePicker title="选择区间" />
-                        <AdaptiveDatePicker.MonthPicker title="选择月份" />
-                        <AdaptiveTimePicker title="选择时间" />
-                        <AdaptiveTimePicker.RangePicker title="选择时间区间" />
-                      </Space>
-                    ),
-                  },
-                  {
-                    key: 'use-notice',
-                    label: '反馈提示 · use-notice',
-                    children: <NoticeDemo />,
-                  },
-                  {
-                    key: 'adaptive-tooltip',
-                    label: '提示 · adaptive-tooltip',
-                    children: <AdaptiveTooltipDemo />,
-                  },
-                  {
-                    key: 'adaptive-modal',
-                    label: '弹窗 · adaptive-modal',
-                    children: <AdaptiveModalDemo />,
-                  },
-                  {
-                    key: 'adaptive-tabs',
-                    label: '标签页 · adaptive-tabs',
-                    children: <AdaptiveTabsDemo />,
-                  },
-                  {
-                    key: 'crop-upload',
-                    label: '裁剪上传 · crop-upload',
-                    children: <CropUploadDemo />,
-                  },
-                  {
-                    key: 'quantity-input',
-                    label: '数量输入 · quantity-input',
-                    children: <QuantityInputDemo />,
-                  },
-                  {
-                    key: 'copy-icon',
-                    label: '复制图标 · copy-icon',
-                    children: <CopyIconDemo />,
-                  },
-                  {
-                    key: 'tiptap',
-                    label: '富文本 · tiptap',
-                    children: <TiptapDemo />,
-                  },
+      <AntdApp>
+        <Layout className="playground-layout">
+          <Typography.Title level={3}>antd-ui playground</Typography.Title>
+          <Typography.Paragraph type="secondary">
+            基于 Ant Design 封装、可供 PC 和 H5 共享的组件与钩子。
+          </Typography.Paragraph>
+          <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+            <Space wrap>
+              <Typography.Text>端</Typography.Text>
+              <Segmented
+                value={device}
+                onChange={setDevice}
+                options={[
+                  { value: 'auto', label: '自动' },
+                  { value: 'pc', label: 'PC' },
+                  { value: 'h5', label: 'H5' },
                 ]}
               />
+              <Typography.Text>语言</Typography.Text>
+              <AdaptiveSelect
+                showSearch
+                optionFilterProp="label"
+                value={language}
+                style={{ width: 240 }}
+                onChange={setLanguage}
+                options={languageOptions}
+                title="选择语言"
+              />
+              <Typography.Text>暗色</Typography.Text>
+              <Switch checked={dark} onChange={setDark} />
             </Space>
-          </Layout>
-        </AntdApp>
-      </ConfigProvider>
-    </AntdConfigProvider>
+            <Collapse
+              items={[
+                {
+                  key: 'adaptive-select',
+                  label: '下拉选择 · adaptive-select',
+                  children: <AdaptiveSelectDemo />,
+                },
+                {
+                  key: 'adaptive-date-picker',
+                  label: '日期选择 · adaptive-date-picker',
+                  children: (
+                    <Space direction="vertical" size="middle">
+                      <AdaptiveDatePicker title="选择日期" />
+                      <AdaptiveDatePicker showTime title="选择日期时间" />
+                      <AdaptiveDatePicker.RangePicker title="选择区间" />
+                      <AdaptiveDatePicker.MonthPicker title="选择月份" />
+                      <AdaptiveTimePicker title="选择时间" />
+                      <AdaptiveTimePicker.RangePicker title="选择时间区间" />
+                    </Space>
+                  ),
+                },
+                {
+                  key: 'use-notice',
+                  label: '反馈提示 · use-notice',
+                  children: <NoticeDemo />,
+                },
+                {
+                  key: 'adaptive-tooltip',
+                  label: '提示 · adaptive-tooltip',
+                  children: <AdaptiveTooltipDemo />,
+                },
+                {
+                  key: 'adaptive-modal',
+                  label: '弹窗 · adaptive-modal',
+                  children: <AdaptiveModalDemo />,
+                },
+                {
+                  key: 'adaptive-tabs',
+                  label: '标签页 · adaptive-tabs',
+                  children: <AdaptiveTabsDemo />,
+                },
+                {
+                  key: 'crop-upload',
+                  label: '裁剪上传 · crop-upload',
+                  children: <CropUploadDemo />,
+                },
+                {
+                  key: 'quantity-input',
+                  label: '数量输入 · quantity-input',
+                  children: <QuantityInputDemo />,
+                },
+                {
+                  key: 'copy-icon',
+                  label: '复制图标 · copy-icon',
+                  children: <CopyIconDemo />,
+                },
+                {
+                  key: 'tiptap',
+                  label: '富文本 · tiptap',
+                  children: <TiptapDemo />,
+                },
+              ]}
+            />
+          </Space>
+        </Layout>
+      </AntdApp>
+    </ConfigProvider>
   );
 }
