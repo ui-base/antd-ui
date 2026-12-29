@@ -24,6 +24,7 @@ export const Xxxx: FC<OwnProps> = (props) => {};
 - `OwnProps` 表示该组件自身 props；需要对外暴露时再导出
 - 参数统一写成 `(props) =>`，在函数体内读取 `props.xxx`
 - Hook 仍用函数声明，例如 `export function useNotice()`
+- 静态 `import` / `export ... from` 不写 `.ts` / `.tsx` 后缀。动态 `import()` 和 `import.meta.glob` 需要带后缀：源码是 `.ts`，发布产物里的语言包是 `.js`
 
 ## 文档与文案
 
@@ -49,7 +50,7 @@ export const Xxxx: FC<OwnProps> = (props) => {};
 - 有文案的包把语言包放在 `src/i18n/locales/`：`zh-cn.ts` 为母本并用 `I18n.define`，`en-us.ts` 用 `I18n.satisfies(zh).define` 同步打进主包，其余语言 `export default I18n.satisfies(zh).define(...)`
 - `en-GB`、`fr-BE`、`fr-CA`、`nl-BE`、`es-US` 走文件别名，不单独建文件
 - 根目录 `tsdown.config.ts` 必须从 `tsdown.shared.ts` 导入 `defineConfig`，由构建钩子把语言包编到 `dist/locales`
-- 语言包加载写 `load: (file) => loadI18nLocale(import.meta.url, file)`，从 `@antd-ui/config-provider` 导入
+- 语言包加载写 `load: (file) => loadI18nLocale(import.meta.url, file)`，从 `@antd-ui/config-provider` 导入。按闭集文件名和固定路径加载，不要靠动态 import 报错判断文件是否存在
 
 ## 发包
 
