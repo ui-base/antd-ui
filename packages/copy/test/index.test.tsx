@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { CopyIcon } from '../src/index';
+import { Copy } from '../src/index';
 import { zh } from '../src/i18n/locales/zh-cn';
 
 function Wrapper(props: { children: ReactNode; isMobile?: boolean }) {
@@ -32,11 +32,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('CopyIcon', () => {
+describe('Copy', () => {
   test('默认渲染复制图标', () => {
     render(
       <Wrapper>
-        <CopyIcon text="hello" />
+        <Copy text="hello" />
       </Wrapper>,
     );
 
@@ -46,17 +46,17 @@ describe('CopyIcon', () => {
   test('复制图标默认浅灰，悬停规则使用正文色', () => {
     render(
       <Wrapper>
-        <CopyIcon text="color" />
+        <Copy text="color" />
       </Wrapper>,
     );
 
-    const style = document.getElementById('antd-ui-copy-icon-style');
-    expect(style?.textContent).toContain('--antd-ui-copy-icon-color');
-    expect(style?.textContent).toContain('--antd-ui-copy-icon-color-hover');
-    expect(style?.textContent).toContain('.antd-ui-copy-icon-btn:hover');
-    expect(style?.textContent).toContain(':not(.antd-ui-copy-icon-disabled)');
+    const style = document.getElementById('antd-ui-copy-style');
+    expect(style?.textContent).toContain('--antd-ui-copy-color');
+    expect(style?.textContent).toContain('--antd-ui-copy-color-hover');
+    expect(style?.textContent).toContain('.antd-ui-copy-btn:hover');
+    expect(style?.textContent).toContain(':not(.antd-ui-copy-disabled)');
     expect(style?.textContent).toContain(
-      'color: var(--antd-ui-copy-icon-color, rgba(0, 0, 0, 0.45))',
+      'color: var(--antd-ui-copy-color, rgba(0, 0, 0, 0.45))',
     );
   });
 
@@ -66,7 +66,7 @@ describe('CopyIcon', () => {
     const onCopy = vi.fn();
     render(
       <Wrapper>
-        <CopyIcon text="hello-icon" onCopy={onCopy} />
+        <Copy text="hello-icon" onCopy={onCopy} />
       </Wrapper>,
     );
 
@@ -95,9 +95,9 @@ describe('CopyIcon', () => {
     const onButtonClick = vi.fn();
     render(
       <Wrapper>
-        <CopyIcon text="from-button" onCopy={onCopy}>
+        <Copy text="from-button" onCopy={onCopy}>
           <Button onClick={onButtonClick}>复制链接</Button>
-        </CopyIcon>
+        </Copy>
       </Wrapper>,
     );
 
@@ -115,13 +115,13 @@ describe('CopyIcon', () => {
   test('触发节点会被 span 包住', () => {
     const { container } = render(
       <Wrapper>
-        <CopyIcon text="wrapped">
+        <Copy text="wrapped">
           <Button>复制链接</Button>
-        </CopyIcon>
+        </Copy>
       </Wrapper>,
     );
 
-    const trigger = container.querySelector('.antd-ui-copy-icon-trigger');
+    const trigger = container.querySelector('.antd-ui-copy-trigger');
     expect(trigger?.tagName).toBe('SPAN');
     expect(trigger?.querySelector('button')?.textContent).toBe('复制链接');
   });
@@ -132,7 +132,7 @@ describe('CopyIcon', () => {
     const onCopy = vi.fn();
     render(
       <Wrapper>
-        <CopyIcon text="blocked-icon" disabled onCopy={onCopy} />
+        <Copy text="blocked-icon" disabled onCopy={onCopy} />
       </Wrapper>,
     );
 
@@ -148,9 +148,9 @@ describe('CopyIcon', () => {
     const onCopy = vi.fn();
     render(
       <Wrapper>
-        <CopyIcon text="blocked" disabled onCopy={onCopy}>
+        <Copy text="blocked" disabled onCopy={onCopy}>
           <Button>复制链接</Button>
-        </CopyIcon>
+        </Copy>
       </Wrapper>,
     );
 
@@ -167,9 +167,9 @@ describe('CopyIcon', () => {
     render(
       <Wrapper>
         <div onClick={onClick}>
-          <CopyIcon text="bubble">
+          <Copy text="bubble">
             <Button>复制链接</Button>
-          </CopyIcon>
+          </Copy>
         </div>
       </Wrapper>,
     );
@@ -181,11 +181,11 @@ describe('CopyIcon', () => {
   test('H5 带上 mobile class', () => {
     const { container } = render(
       <Wrapper isMobile>
-        <CopyIcon text="mobile" />
+        <Copy text="mobile" />
       </Wrapper>,
     );
 
-    expect(container.querySelector('.antd-ui-copy-icon-mobile')).toBeTruthy();
+    expect(container.querySelector('.antd-ui-copy-mobile')).toBeTruthy();
   });
 
   test('H5 默认复制成功后 toast', async () => {
@@ -193,7 +193,7 @@ describe('CopyIcon', () => {
     const writeText = mockClipboard();
     render(
       <Wrapper isMobile>
-        <CopyIcon text="mobile-toast" />
+        <Copy text="mobile-toast" />
       </Wrapper>,
     );
 
@@ -223,9 +223,9 @@ describe('CopyIcon', () => {
     const writeText = mockClipboard();
     render(
       <Wrapper isMobile>
-        <CopyIcon text="from-button-toast">
+        <Copy text="from-button-toast">
           <Button>复制链接</Button>
-        </CopyIcon>
+        </Copy>
       </Wrapper>,
     );
 
@@ -244,7 +244,7 @@ describe('CopyIcon', () => {
     const writeText = mockClipboard();
     render(
       <Wrapper isMobile>
-        <CopyIcon text="mobile-longpress" />
+        <Copy text="mobile-longpress" />
       </Wrapper>,
     );
 
@@ -268,7 +268,7 @@ describe('CopyIcon', () => {
     const writeText = mockClipboard();
     render(
       <Wrapper isMobile>
-        <CopyIcon text="mobile-longpress-only" mobile="longpress" />
+        <Copy text="mobile-longpress-only" mobile="longpress" />
       </Wrapper>,
     );
 
@@ -284,7 +284,7 @@ describe('CopyIcon', () => {
     const writeText = mockClipboard();
     render(
       <Wrapper>
-        <CopyIcon text="pc-copy" />
+        <Copy text="pc-copy" />
       </Wrapper>,
     );
 
@@ -299,7 +299,7 @@ describe('CopyIcon', () => {
     const user = userEvent.setup();
     render(
       <Wrapper>
-        <CopyIcon text="hover-tip" />
+        <Copy text="hover-tip" />
       </Wrapper>,
     );
 
@@ -312,7 +312,7 @@ describe('CopyIcon', () => {
     const writeText = mockClipboard();
     render(
       <Wrapper>
-        <CopyIcon text="tooltip-off" tooltip={false} />
+        <Copy text="tooltip-off" tooltip={false} />
       </Wrapper>,
     );
 
@@ -331,7 +331,7 @@ describe('CopyIcon', () => {
     const writeText = mockClipboard();
     render(
       <Wrapper isMobile>
-        <CopyIcon text="mobile-tooltip-off" tooltip={false} />
+        <Copy text="mobile-tooltip-off" tooltip={false} />
       </Wrapper>,
     );
 
@@ -356,7 +356,7 @@ describe('CopyIcon', () => {
     mockClipboard();
     render(
       <Wrapper>
-        <CopyIcon text="short-duration" duration={200} />
+        <Copy text="short-duration" duration={200} />
       </Wrapper>,
     );
 
@@ -376,7 +376,7 @@ describe('CopyIcon', () => {
     const onCopy = vi.fn();
     render(
       <Wrapper>
-        <CopyIcon onCopy={onCopy} />
+        <Copy onCopy={onCopy} />
       </Wrapper>,
     );
 
@@ -391,7 +391,7 @@ describe('CopyIcon', () => {
     const writeText = mockClipboard();
     render(
       <Wrapper>
-        <CopyIcon text="no-tooltip" tooltips={false} />
+        <Copy text="no-tooltip" tooltips={false} />
       </Wrapper>,
     );
 

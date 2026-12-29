@@ -1,4 +1,4 @@
-# @antd-ui/copy-icon
+# @antd-ui/copy
 
 基于 antd `Typography` 的复制控件。默认显示复制图标；也可以传入自定义 `children`，例如把 `Button` 当作触发器。
 
@@ -9,7 +9,7 @@
 ## 1. 安装
 
 ```bash
-pnpm add @antd-ui/copy-icon @antd-ui/config-provider @ant-design/icons antd react react-dom
+pnpm add @antd-ui/copy @antd-ui/config-provider @ant-design/icons antd react react-dom
 ```
 
 对等依赖：`@antd-ui/config-provider`、`@ant-design/icons`、`antd`、`react`、`react-dom`。
@@ -21,7 +21,7 @@ pnpm add @antd-ui/copy-icon @antd-ui/config-provider @ant-design/icons antd reac
 ## 2. 用法
 
 ```tsx
-import { CopyIcon } from '@antd-ui/copy-icon';
+import { Copy } from '@antd-ui/copy';
 import { ConfigProvider } from '@antd-ui/config-provider';
 import { Button, Space, Typography } from 'antd';
 
@@ -30,11 +30,11 @@ export function Demo() {
     <ConfigProvider>
       <Space>
         <Typography.Text>订单号 20261228</Typography.Text>
-        <CopyIcon text="20261228" />
+        <Copy text="20261228" />
       </Space>
-      <CopyIcon text="https://example.com">
+      <Copy text="https://example.com">
         <Button>复制链接</Button>
-      </CopyIcon>
+      </Copy>
     </ConfigProvider>
   );
 }

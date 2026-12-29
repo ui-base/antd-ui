@@ -39,5 +39,5 @@ pnpm release    # 发布到 npm
 | [`quantity-input`](./packages/quantity-input)                   | 电商数量输入      |
 | [`amount-input`](./packages/amount-input)                       | 金额输入与展示    |
 | [`verification-code`](./packages/verification-code)             | 验证码输入        |
-| [`copy-icon`](./packages/copy-icon)                             | 复制图标          |
+| [`copy`](./packages/copy)                                       | 复制控件          |
 | [`tiptap`](./packages/tiptap)                                   | 富文本编辑器      |

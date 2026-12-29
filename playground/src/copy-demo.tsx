@@ -1,4 +1,4 @@
-import { CopyIcon } from '@antd-ui/copy-icon';
+import { Copy } from '@antd-ui/copy';
 import { Button, Space, Switch, Typography } from 'antd';
 import { useState } from 'react';
 import type { FC, ReactNode } from 'react';
@@ -13,15 +13,15 @@ const Scene: FC<{ title: string; desc: string; children: ReactNode }> = (props) 
   );
 };
 
-/** 演示 CopyIcon 的默认图标、自定义 Button、tooltip 开关和禁用态。 */
-export const CopyIconDemo: FC = () => {
+/** 演示 Copy 的默认图标、自定义 Button、tooltip 开关和禁用态。 */
+export const CopyDemo: FC = () => {
   const [copied, setCopied] = useState('尚未复制');
   const [tooltip, setTooltip] = useState(true);
 
   return (
     <Space direction="vertical" size="middle" style={{ width: '100%' }}>
       <Typography.Text type="secondary">
-        基于 Typography 的复制图标。可传入 Button 等自定义 children。内部会用 span
+        基于 Typography 的复制控件。可传入 Button 等自定义 children。内部会用 span
         包住触发节点，再套 adaptive-tooltip。tooltip 默认打开，可用 tooltip 关闭。H5
         默认长按出 tooltip，短按复制成功后仍 toast。复制成功后打勾、tooltip 与 H5 toast
         的展示时长由 duration 统一控制，默认 800 毫秒。
@@ -32,7 +32,7 @@ export const CopyIconDemo: FC = () => {
       >
         <Space>
           <Typography.Text>订单号 20261228</Typography.Text>
-          <CopyIcon text="20261228" onCopy={() => setCopied('20261228')} />
+          <Copy text="20261228" onCopy={() => setCopied('20261228')} />
         </Space>
       </Scene>
       <Scene
@@ -42,7 +42,7 @@ export const CopyIconDemo: FC = () => {
         <Space>
           <Typography.Text>tooltip</Typography.Text>
           <Switch checked={tooltip} onChange={setTooltip} />
-          <CopyIcon
+          <Copy
             text="tooltip-toggle"
             tooltip={tooltip}
             onCopy={() => setCopied('tooltip-toggle')}
@@ -50,19 +50,16 @@ export const CopyIconDemo: FC = () => {
         </Space>
       </Scene>
       <Scene title="自定义 Button" desc="Button 作为 children，点击按钮触发复制。">
-        <CopyIcon
-          text="https://example.com/order/20261228"
-          onCopy={() => setCopied('链接')}
-        >
+        <Copy text="https://example.com/order/20261228" onCopy={() => setCopied('链接')}>
           <Button>复制链接</Button>
-        </CopyIcon>
+        </Copy>
       </Scene>
       <Scene title="禁用" desc="禁用后图标和自定义按钮都不可复制。">
         <Space>
-          <CopyIcon text="disabled" disabled />
-          <CopyIcon text="disabled" disabled>
+          <Copy text="disabled" disabled />
+          <Copy text="disabled" disabled>
             <Button>复制链接</Button>
-          </CopyIcon>
+          </Copy>
         </Space>
       </Scene>
       <Typography.Text>最近复制：{copied}</Typography.Text>

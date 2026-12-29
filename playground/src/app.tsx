@@ -27,7 +27,7 @@ import { AdaptiveTabsDemo } from './adaptive-tabs-demo';
 import { AdaptiveTooltipDemo } from './adaptive-tooltip-demo';
 import { AmountInputDemo } from './amount-input-demo';
 import { VerificationCodeDemo } from './verification-code-demo';
-import { CopyIconDemo } from './copy-icon-demo';
+import { CopyDemo } from './copy-demo';
 import { CropUploadDemo } from './crop-upload-demo';
 import { loadAntdLocale } from './load-antd-locale';
 import { QuantityInputDemo } from './quantity-input-demo';
@@ -240,9 +240,9 @@ export function App() {
                   children: <VerificationCodeDemo />,
                 },
                 {
-                  key: 'copy-icon',
-                  label: '复制图标 · copy-icon',
-                  children: <CopyIconDemo />,
+                  key: 'copy',
+                  label: '复制 · copy',
+                  children: <CopyDemo />,
                 },
                 {
                   key: 'tiptap',

@@ -1,7 +1,7 @@
 {
-  "name": "@antd-ui/copy-icon",
+  "name": "@antd-ui/copy",
   "version": "0.0.0",
-  "description": "基于 Typography 的复制图标，支持自定义 children，兼容 PC 与 H5",
+  "description": "基于 Typography 的复制控件，支持自定义 children，兼容 PC 与 H5",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",
   "license": "MIT",

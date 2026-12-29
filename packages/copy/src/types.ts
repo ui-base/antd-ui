@@ -2,20 +2,20 @@ import type { AdaptiveTooltipMobile } from '@antd-ui/adaptive-tooltip';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 
 /** 要复制的文本。可以是字符串，或返回字符串的函数（支持异步）。 */
-export type CopyIconText = string | (() => string | Promise<string>);
+export type CopyText = string | (() => string | Promise<string>);
 
-/** `CopyIcon` 语义化节点。 */
-export type CopyIconSemanticName = 'root' | 'icon' | 'trigger';
+/** `Copy` 语义化节点。 */
+export type CopySemanticName = 'root' | 'icon' | 'trigger';
 
 /** 复制成功时的回调。 */
-export type CopyIconCopyHandler = (event?: MouseEvent<HTMLElement>) => void;
+export type CopyHandler = (event?: MouseEvent<HTMLElement>) => void;
 
-/** `CopyIcon` 自身 props。 */
+/** `Copy` 自身 props。 */
 export type OwnProps = {
   /**
    * 要复制的内容。未传时点击不会写入剪贴板。
    */
-  text?: CopyIconText;
+  text?: CopyText;
   /**
    * 自定义触发节点，例如 `Button`。
    * 未传时显示 Typography 复制图标。
@@ -50,7 +50,7 @@ export type OwnProps = {
    */
   duration?: number;
   /** 复制成功后触发。 */
-  onCopy?: CopyIconCopyHandler;
+  onCopy?: CopyHandler;
   /** 剪贴板 MIME。 */
   format?: 'text/plain' | 'text/html';
   /** 禁用复制。 */
@@ -62,7 +62,7 @@ export type OwnProps = {
   /** 根节点额外 style。 */
   style?: CSSProperties;
   /** 语义化节点 className。 */
-  classNames?: Partial<Record<CopyIconSemanticName, string>>;
+  classNames?: Partial<Record<CopySemanticName, string>>;
   /** 语义化节点 style。 */
-  styles?: Partial<Record<CopyIconSemanticName, CSSProperties>>;
+  styles?: Partial<Record<CopySemanticName, CSSProperties>>;
 };

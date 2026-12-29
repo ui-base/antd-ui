@@ -13,7 +13,7 @@ import {
 } from 'react';
 import type { CSSProperties, FC, MouseEvent, ReactElement, ReactNode } from 'react';
 import { i18n } from './i18n/index';
-import { createCopyIconTokenStyle, ensureCopyIconStyles } from './styles';
+import { createCopyTokenStyle, ensureCopyStyles } from './styles';
 import type { OwnProps } from './types';
 
 function mergeClassName(...parts: Array<string | undefined>): string | undefined {
@@ -96,7 +96,7 @@ function resolveDuration(duration: number | undefined): number {
  * `tooltip` 默认打开，设为 `false` 时关闭提示。
  * 跟随 `@antd-ui/config-provider` 的 `isMobile`。H5 默认长按出 tooltip，复制成功后仍 toast，需要放在 antd `App` 内。
  */
-export const CopyIcon: FC<OwnProps> = (props) => {
+export const Copy: FC<OwnProps> = (props) => {
   const isMobile = useIsMobile();
   const translate = useTranslate(i18n);
   const notice = useNotice();
@@ -110,7 +110,7 @@ export const CopyIcon: FC<OwnProps> = (props) => {
   const tooltipEnabled = (props.tooltip ?? true) && props.tooltips !== false;
   const toastMode = isMobile && tooltipEnabled && (mobile == null || mobile === 'toast');
   const skipTooltip = !tooltipEnabled || (isMobile && mobile === 'toast');
-  const tokenStyle = useMemo(() => createCopyIconTokenStyle(token), [token]);
+  const tokenStyle = useMemo(() => createCopyTokenStyle(token), [token]);
   const rootRef = useRef<HTMLSpanElement>(null);
   const hostRef = useRef<HTMLSpanElement>(null);
   const timerRef = useRef<number | undefined>(undefined);
@@ -120,7 +120,7 @@ export const CopyIcon: FC<OwnProps> = (props) => {
   const title = tooltipTitle(props.tooltips, copied, copyLabel, copiedLabel);
 
   useEffect(() => {
-    ensureCopyIconStyles();
+    ensureCopyStyles();
     return () => {
       if (timerRef.current != null) {
         window.clearTimeout(timerRef.current);
@@ -170,7 +170,7 @@ export const CopyIcon: FC<OwnProps> = (props) => {
 
   const typography = (
     <Typography.Text
-      className="antd-ui-copy-icon-typography"
+      className="antd-ui-copy-typography"
       disabled={disabled || !canCopy}
       copyable={canCopy ? copyable : false}
     />
@@ -186,7 +186,7 @@ export const CopyIcon: FC<OwnProps> = (props) => {
 
   const trigger = (
     <span
-      className={mergeClassName('antd-ui-copy-icon-trigger', props.classNames?.trigger)}
+      className={mergeClassName('antd-ui-copy-trigger', props.classNames?.trigger)}
       style={props.styles?.trigger}
       onClick={hasTrigger ? triggerCopy : undefined}
     >
@@ -196,8 +196,8 @@ export const CopyIcon: FC<OwnProps> = (props) => {
         <button
           type="button"
           className={mergeClassName(
-            'antd-ui-copy-icon-btn',
-            copied ? 'antd-ui-copy-icon-btn-copied' : undefined,
+            'antd-ui-copy-btn',
+            copied ? 'antd-ui-copy-btn-copied' : undefined,
             props.classNames?.icon,
           )}
           style={props.styles?.icon}
@@ -224,16 +224,16 @@ export const CopyIcon: FC<OwnProps> = (props) => {
     <span
       ref={rootRef}
       className={mergeClassName(
-        'antd-ui-copy-icon',
-        isMobile ? 'antd-ui-copy-icon-mobile' : undefined,
-        disabled ? 'antd-ui-copy-icon-disabled' : undefined,
+        'antd-ui-copy',
+        isMobile ? 'antd-ui-copy-mobile' : undefined,
+        disabled ? 'antd-ui-copy-disabled' : undefined,
         props.className,
         props.classNames?.root,
       )}
       style={mergeStyle(tokenStyle, props.style, props.styles?.root)}
     >
       {triggerNode}
-      <span ref={hostRef} className="antd-ui-copy-icon-host" aria-hidden inert>
+      <span ref={hostRef} className="antd-ui-copy-host" aria-hidden inert>
         {typography}
       </span>
     </span>
