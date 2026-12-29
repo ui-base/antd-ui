@@ -72,6 +72,14 @@ export function AppDemo({ children }: { children?: React.ReactNode }) {
 </ConfigProvider>
 ```
 
+`@antd-ui/amount-input` 的换算配置可通过 `amount` 统一下发。嵌套 `ConfigProvider` 时，内层继承外层的 `isMobile`、`language`、`fallbackLanguage`，`components` 和 `amount` 会合并，内层优先。内层传了 `locale` 或 `mobileBreakpoint` 时，按内层的设置重新判断。
+
+```tsx
+<ConfigProvider language="zh-CN" amount={{ scale: 100, currency: 'USD' }}>
+  <ConfigProvider amount={{ currency: 'CNY', rate: 7.2 }}>{children}</ConfigProvider>
+</ConfigProvider>
+```
+
 ---
 
 ## 3. API
@@ -80,24 +88,25 @@ export function AppDemo({ children }: { children?: React.ReactNode }) {
 
 除下表参数外，其余参数与 antd `ConfigProvider` 相同，例如 `locale`、`theme`、`componentSize`、`getPopupContainer`。
 
-| 参数               | 说明                               | 默认值                                                       |
-| ------------------ | ---------------------------------- | ------------------------------------------------------------ |
-| `isMobile`         | 是否移动端                         | 视口宽度小于 `mobileBreakpoint` 时为 `true`                  |
-| `language`         | BCP 47 语言码，如 `zh-CN`、`en-US` | 跟随 `locale`，再跟随浏览器语言，最终回退 `fallbackLanguage` |
-| `fallbackLanguage` | 无法识别当前语言时使用的回退语言   | `zh-CN`                                                      |
-| `mobileBreakpoint` | 移动端断点，单位 px                | `768`                                                        |
-| `components`       | 组件局部样式配置                   | -                                                            |
-| `children`         | 子节点                             | -                                                            |
+| 参数               | 说明                                                   | 默认值                                                       |
+| ------------------ | ------------------------------------------------------ | ------------------------------------------------------------ |
+| `isMobile`         | 是否移动端                                             | 视口宽度小于 `mobileBreakpoint` 时为 `true`                  |
+| `language`         | BCP 47 语言码，如 `zh-CN`、`en-US`                     | 跟随 `locale`，再跟随浏览器语言，最终回退 `fallbackLanguage` |
+| `fallbackLanguage` | 无法识别当前语言时使用的回退语言                       | `zh-CN`                                                      |
+| `mobileBreakpoint` | 移动端断点，单位 px                                    | `768`                                                        |
+| `components`       | 组件局部样式配置                                       | -                                                            |
+| `amount`           | 金额换算配置：`scale`、`rate`、`precision`、`currency` | -                                                            |
+| `children`         | 子节点                                                 | -                                                            |
 
 `ConfigProvider.ConfigContext`、`ConfigProvider.config`、`ConfigProvider.useConfig` 与 antd 一致。
 
 ### Hooks
 
-| Hook            | 说明                                            |
-| --------------- | ----------------------------------------------- |
-| `useConfig()`   | 返回 `{ isMobile, language, fallbackLanguage }` |
-| `useIsMobile()` | 返回当前是否为移动端                            |
-| `useLanguage()` | 返回当前语言                                    |
+| Hook            | 说明                                                                |
+| --------------- | ------------------------------------------------------------------- |
+| `useConfig()`   | 返回 `{ isMobile, language, fallbackLanguage, components, amount }` |
+| `useIsMobile()` | 返回当前是否为移动端                                                |
+| `useLanguage()` | 返回当前语言                                                        |
 
 未包裹 `ConfigProvider` 时，这些 Hook 仍会自动判断，便于单独使用。
 

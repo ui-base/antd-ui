@@ -1,4 +1,6 @@
 export { ConfigProvider } from './config-provider';
+export { mergeAmountConfig } from './amount';
+export type { AmountConfig } from './amount';
 export { useConfig, useIsMobile, useLanguage } from './use-config';
 export { createI18n, ensureI18nLanguage } from './i18n/create-i18n';
 export { loadI18nLocale } from './i18n/load-locale';

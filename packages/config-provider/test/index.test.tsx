@@ -342,6 +342,60 @@ describe('ConfigProvider', () => {
     expect(screen.getByText('notice-local')).toBeInTheDocument();
   });
 
+  test('嵌套时继承外层配置', () => {
+    const { result } = renderHook(() => useConfig(), {
+      wrapper: ({ children }) => (
+        <ConfigProvider
+          isMobile
+          language="ja-JP"
+          fallbackLanguage="en-US"
+          locale={zhCN}
+          components={{ notice: { className: 'a', styles: { root: { color: 'red' } } } }}
+          amount={{ scale: 1, rate: 2, currency: 'USD', precision: 3 }}
+        >
+          <ConfigProvider
+            components={{ notice: { className: 'b', styles: { root: { margin: 0 } } } }}
+            amount={{ rate: 7 }}
+          >
+            {children}
+          </ConfigProvider>
+        </ConfigProvider>
+      ),
+    });
+    expect(result.current).toMatchObject({
+      isMobile: true,
+      language: 'ja-JP',
+      fallbackLanguage: 'en-US',
+      components: {
+        notice: { className: 'a b', styles: { root: { color: 'red', margin: 0 } } },
+      },
+      amount: { scale: 1, rate: 7, currency: 'USD', precision: 3 },
+    });
+  });
+
+  test('嵌套时内层配置优先', () => {
+    const { result } = renderHook(() => useConfig(), {
+      wrapper: ({ children }) => (
+        <ConfigProvider
+          isMobile
+          language="ja-JP"
+          amount={{ scale: 1, currency: 'USD', precision: 3 }}
+        >
+          <ConfigProvider
+            mobileBreakpoint={500}
+            locale={enUS}
+            amount={{ currency: 'EUR' }}
+          >
+            {children}
+          </ConfigProvider>
+        </ConfigProvider>
+      ),
+    });
+    expect(result.current.isMobile).toBe(false);
+    expect(result.current.language).toBe('en-US');
+    expect(result.current.amount).toEqual({ scale: 1, currency: 'EUR' });
+  });
+
   test('未传 language 时跟随自身 locale', () => {
     function Demo() {
       return <span>{useLanguage()}</span>;

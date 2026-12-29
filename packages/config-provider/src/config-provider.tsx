@@ -1,10 +1,12 @@
 import { ConfigProvider as AntdConfigProvider } from 'antd';
 import { I18n } from '@i18nx/react';
-import { useMemo, useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import type { FC, ReactNode } from 'react';
+import { mergeAmountConfig } from './amount';
 import { ConfigContext, PackVersionContext } from './context';
 import { ensureI18nLanguage } from './i18n/create-i18n';
 import { normalizeLanguage } from './language';
+import { mergeComponentConfig } from './style';
 import { MobileAntdHost } from './touch-feedback';
 import type { OwnProps } from './types';
 import { useDetectLanguage } from './use-detect-language';
@@ -23,6 +25,7 @@ type I18nBridgeProps = {
  * 同步语言在 SSR 阶段即可读到对应文案；异步语言加载完成后再刷新一次。
  */
 const I18nBridge: FC<I18nBridgeProps> = (props) => {
+  const parentVersion = useContext(PackVersionContext);
   const [packVersion, setPackVersion] = useState(0);
 
   useIsomorphicLayoutEffect(() => {
@@ -44,7 +47,7 @@ const I18nBridge: FC<I18nBridgeProps> = (props) => {
   }, [props.language, props.fallbackLanguage]);
 
   return (
-    <PackVersionContext.Provider value={packVersion}>
+    <PackVersionContext.Provider value={parentVersion + packVersion}>
       <I18n.Context.Provider value={props.language}>
         {props.children}
       </I18n.Context.Provider>
@@ -62,22 +65,54 @@ const ConfigProviderRoot: FC<OwnProps> = (props) => {
     language: languageProp,
     fallbackLanguage: fallbackLanguageProp,
     mobileBreakpoint,
-    components,
+    components: componentsProp,
+    amount: amountProp,
     children,
     ...antdProps
   } = props;
+  const parent = useContext(ConfigContext);
   const detectedMobile = useDetectMobile(mobileBreakpoint ?? 768);
-  const fallbackLanguage = normalizeLanguage(fallbackLanguageProp);
-  const language = useDetectLanguage(languageProp, fallbackLanguage, antdProps.locale);
-  const isMobile = isMobileProp ?? detectedMobile;
+  const fallbackLanguage = normalizeLanguage(
+    fallbackLanguageProp,
+    parent?.fallbackLanguage,
+  );
+  const detectedLanguage = useDetectLanguage(
+    languageProp,
+    fallbackLanguage,
+    antdProps.locale,
+  );
+  const language =
+    parent && languageProp == null && antdProps.locale == null
+      ? parent.language
+      : detectedLanguage;
+  const isMobile =
+    isMobileProp ??
+    (parent && mobileBreakpoint == null ? parent.isMobile : detectedMobile);
+  const parentComponents = parent?.components;
+  const components = useMemo(
+    () => mergeComponentConfig(parentComponents, componentsProp),
+    [parentComponents, componentsProp],
+  );
+  const parentAmount = parent?.amount;
+  const hasAmount = parentAmount != null || amountProp != null;
+  const { scale, rate, precision, currency } = mergeAmountConfig(
+    parentAmount,
+    amountProp,
+  );
+  // 按字段缓存，避免内联对象让所有金额组件重复渲染。
+  const amount = useMemo(
+    () => (hasAmount ? { scale, rate, precision, currency } : undefined),
+    [hasAmount, scale, rate, precision, currency],
+  );
   const value = useMemo(
     () => ({
       isMobile,
       language,
       fallbackLanguage,
       components,
+      amount,
     }),
-    [isMobile, language, fallbackLanguage, components],
+    [isMobile, language, fallbackLanguage, components, amount],
   );
 
   const content = (
