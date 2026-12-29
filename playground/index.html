@@ -4,10 +4,26 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content"
     />
+    <meta name="format-detection" content="telephone=no, email=no, address=no" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="antd-ui" />
+    <meta name="renderer" content="webkit" />
+    <meta name="force-rendering" content="webkit" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
     <title>antd-ui playground</title>
     <style>
+      html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        touch-action: manipulation;
+      }
+
       body {
         margin: 0;
         background: #fff;
@@ -16,12 +32,24 @@
       .playground-layout {
         min-height: 100vh;
         min-height: 100dvh;
+        padding: 24px;
         background: var(--ant-color-bg-container, #fff);
+      }
+
+      @media (max-width: 767px) {
+        .playground-layout {
+          padding: 12px;
+        }
       }
     </style>
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      document.addEventListener('gesturestart', function (event) {
+        event.preventDefault();
+      });
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
