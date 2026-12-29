@@ -12,6 +12,13 @@
 - 样式优先消费 antd token；允许用户通过 ConfigProvider、组件 props 或单次调用覆盖 `className` / `classNames` / `styles`
 - 不要再做一个聚合全部组件的 `@antd-ui/antd-ui` 总包
 
+## 样式
+
+- 组件样式与 antd 保持一致，使用普通 class 选择器，如 `.antd-ui-xxx`，并尽量保持单个 class 的优先级
+- 不要用 `` 把整个选择器降成零优先级。只有在已有选择器上追加条件、且不能抬高原优先级时才使用，例如 `config-provider` 改写 antd 的 `:hover`
+- 通过 `@ant-design/cssinjs` 的 `useStyleRegister` 注册样式时传入 `layer: { name: 'antd' }`，让用户开启 `<StyleProvider layer>` 后样式与 antd 进入同一层。不要自行强制套 `@layer`
+- **不要乱用新的 CSS 特性。** 优先使用成熟、常见的写法，兼容范围以 antd 支持的浏览器为准。能用普通 class、状态 class 或 antd token 解决的，就不要用 `:has()`、`:is()`、容器查询、`color-mix()` 等特性；确有必要时在注释里说明原因
+
 ## 组件写法
 
 - React 组件必须使用如下格式，不要写成 `export function Xxxx`：
