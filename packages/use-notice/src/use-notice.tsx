@@ -1,4 +1,4 @@
-import { useConfig, useTranslate } from '@antd-ui/config-provider';
+import { useConfig } from '@antd-ui/config-provider';
 import type { NoticeStyleConfig } from '@antd-ui/config-provider';
 import { App, theme } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
@@ -103,19 +103,10 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
   const { isMobile, language, fallbackLanguage, components } = useConfig();
   const { token } = theme.useToken();
   const { modal, message, notification } = App.useApp();
-  const translate = useTranslate(i18n);
   const locale = resolveLocaleCode(options?.locale ?? language, fallbackLanguage);
   const [packVersion, setPackVersion] = useState(0);
-  const texts = options?.locale
-    ? resolveNoticeTexts({
-        locale,
-        texts: options.texts,
-      })
-    : {
-        ok: options?.texts?.ok ?? translate('ok'),
-        cancel: options?.texts?.cancel ?? translate('cancel'),
-        iSee: options?.texts?.iSee ?? translate('iSee'),
-      };
+  // 始终按 `locale` 取词，未包裹 Provider 时首帧也不会读到实例上残留的语言。
+  const texts = resolveNoticeTexts({ locale, texts: options?.texts });
   const tokenStyle = useMemo(() => createNoticeTokenStyle(token), [token]);
   const hookStyle = useMemo(
     () => mergeNoticeStyleConfig(components?.notice, pickStyleConfig(options)),
@@ -126,10 +117,14 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
     ensureNoticeStyles();
   }, []);
 
+  const readBuiltinTexts = () => Object.values(resolveNoticeTexts({ locale })).join('\n');
+  const renderedTexts = readBuiltinTexts();
+
   useEffect(() => {
     let cancelled = false;
     void i18n.changeLanguage(locale).then(() => {
-      if (!cancelled) {
+      // 只有文案确实变化时才刷新，同步语言和已加载的语言无需再渲染。
+      if (!cancelled && readBuiltinTexts() !== renderedTexts) {
         setPackVersion((value) => value + 1);
       }
     });
@@ -469,15 +464,5 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
     };
 
     return { alert, confirm, toast, notification: notify, isMobile };
-  }, [
-    hookStyle,
-    isMobile,
-    message,
-    modal,
-    notification,
-    packVersion,
-    texts,
-    tokenStyle,
-    translate,
-  ]);
+  }, [hookStyle, isMobile, message, modal, notification, packVersion, texts, tokenStyle]);
 }

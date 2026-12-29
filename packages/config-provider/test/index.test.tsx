@@ -4,12 +4,14 @@ import byBY from 'antd/locale/by_BY';
 import enUS from 'antd/locale/en_US';
 import sqAL from 'antd/locale/sq_AL';
 import zhCN from 'antd/locale/zh_CN';
-import { render, renderHook, screen } from '@testing-library/react';
+import { act, render, renderHook, screen } from '@testing-library/react';
+import { memo } from 'react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
 import {
   ConfigProvider,
   createI18n,
+  ensureI18nLanguage,
   I18N_LANGUAGES,
   loadI18nLocale,
   useConfig,
@@ -532,6 +534,39 @@ describe('createI18n', () => {
     expect(await screen.findByText('こんにちは')).toBeInTheDocument();
   });
 
+  test('只有异步加载语言包后才刷新，已就绪的语言不重复渲染', async () => {
+    const i18n = createI18n({
+      zh: { hello: '你好' },
+      en: { hello: 'Hello' },
+      load: async () => ({ default: { hello: '안녕하세요' } }),
+    });
+    let renders = 0;
+    const Demo = memo(() => {
+      renders += 1;
+      const t = useTranslate(i18n);
+      return <span>{t('hello')}</span>;
+    });
+    const mount = async (language: string) => {
+      renders = 0;
+      const view = render(
+        <ConfigProvider isMobile={false} language={language}>
+          <Demo />
+        </ConfigProvider>,
+      );
+      await act(async () => {
+        await ensureI18nLanguage(language);
+      });
+      const text = view.container.textContent;
+      view.unmount();
+      return { renders, text };
+    };
+
+    expect(await mount('zh-CN')).toEqual({ renders: 1, text: '你好' });
+    expect(await mount('en-US')).toEqual({ renders: 1, text: 'Hello' });
+    expect(await mount('ja-JP')).toEqual({ renders: 2, text: '안녕하세요' });
+    expect(await mount('ja-JP')).toEqual({ renders: 1, text: '안녕하세요' });
+  });
+
   test('loadI18nLocale 拒绝非法文件名', async () => {
     await expect(loadI18nLocale(import.meta.url, '../zh-cn')).rejects.toThrow(
       '非法的语言包文件名',
@@ -549,5 +584,14 @@ describe('createI18n', () => {
     await expect(loadI18nLocale(from, 'ja-jp')).resolves.toMatchObject({
       default: { iSee: '了解' },
     });
+  });
+
+  test('loadI18nLocale 从加载表读取对应语言包', async () => {
+    const loaders = { 'ja-jp': async () => ({ default: { iSee: '了解' } }) };
+    await expect(loadI18nLocale(loaders, 'ja-jp')).resolves.toEqual({
+      default: { iSee: '了解' },
+    });
+    await expect(loadI18nLocale(loaders, 'ko-kr')).rejects.toThrow('缺少语言包');
+    await expect(loadI18nLocale(loaders, 'xx-yy')).rejects.toThrow('未知的语言包');
   });
 });

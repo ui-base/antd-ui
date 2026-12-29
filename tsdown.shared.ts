@@ -1,12 +1,14 @@
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import {
   build,
   defineConfig as defineTsdownConfig,
   type BuildContext,
   type RolldownChunk,
+  type TsdownPlugin,
   type UserConfig,
 } from 'tsdown';
+import { expandI18nLocales, listLazyLocales } from './i18n-locales.ts';
 
 /**
  * 主构建完成后再单独编译语言包。
@@ -38,7 +40,47 @@ async function emitI18nLocales(
   });
 }
 
-function withI18nLocales(config: UserConfig): UserConfig {
+/** 构建期间标记语言包引用，解析时转成指向 `dist/locales` 的外部依赖。 */
+const LOCALE_MARKER = 'antd-ui-locale:';
+
+/**
+ * 把 `loadI18nLocale(import.meta.url, file)` 展开成逐个语言的 `import()`。
+ * 这些引用标为外部依赖，语言包仍由 {@link emitI18nLocales} 单独编译，主包结构不变。
+ */
+function createI18nLocalesPlugin(): TsdownPlugin {
+  return {
+    name: 'antd-ui:i18n-locales',
+    transform: {
+      filter: { id: /[\\/]src[\\/]i18n[\\/]index\.ts$/ },
+      handler(code, id) {
+        const dir = join(dirname(id), 'locales');
+        if (!existsSync(dir)) return null;
+        const expanded = expandI18nLocales(
+          code,
+          listLazyLocales(dir),
+          LOCALE_MARKER,
+          'js',
+        );
+        if (expanded === undefined) {
+          this.error(`${id} 中未找到 loadI18nLocale(import.meta.url, file)`);
+        }
+        return { code: expanded, map: null };
+      },
+    },
+    resolveId: {
+      filter: { id: /^antd-ui-locale:/ },
+      handler(id) {
+        return { id: `./locales/${id.slice(LOCALE_MARKER.length)}`, external: true };
+      },
+    },
+  };
+}
+
+function withI18nLocales(input: UserConfig): UserConfig {
+  const config: UserConfig = {
+    ...input,
+    plugins: [input.plugins, createI18nLocalesPlugin()],
+  };
   const hooks = config.hooks;
 
   if (typeof hooks === 'function') {

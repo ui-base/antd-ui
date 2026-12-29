@@ -105,8 +105,10 @@ describe('TiptapEditor', () => {
 
     const editor = document.querySelector('.tiptap');
     expect(editor).toBeTruthy();
-    editor!.innerHTML = '<p>已修改</p>';
-    editor!.dispatchEvent(new Event('input', { bubbles: true }));
+    await act(async () => {
+      editor!.innerHTML = '<p>已修改</p>';
+      editor!.dispatchEvent(new Event('input', { bubbles: true }));
+    });
   });
 
   test('H5 全屏后仍能打开更多抽屉', async () => {

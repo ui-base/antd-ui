@@ -2,7 +2,7 @@ import { ConfigProvider as AntdUiConfigProvider } from '@antd-ui/config-provider
 import { App, ConfigProvider, Modal } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import enUS from 'antd/locale/en_US';
-import { render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -21,6 +21,15 @@ function createWrapper(locale = zhCN) {
       </ConfigProvider>
     );
   };
+}
+
+/** 命令式调用会直接更新 antd 状态，需要放进 act。 */
+function inAct<T>(call: () => T): T {
+  let value!: T;
+  act(() => {
+    value = call();
+  });
+  return value;
 }
 
 function mockMatchMedia(matches: boolean) {
@@ -45,7 +54,9 @@ function buttonName(text: string) {
 
 afterEach(() => {
   mockMatchMedia(false);
-  Modal.destroyAll();
+  act(() => {
+    Modal.destroyAll();
+  });
   document.getElementById('antd-ui-notice-mobile-toast')?.remove();
   resetPageLock();
 });
@@ -142,7 +153,7 @@ describe('useNotice', () => {
   test('alert 使用内置中文按钮，并在确认后结束', async () => {
     const user = userEvent.setup();
     const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
-    const pending = result.current.alert('保存成功');
+    const pending = inAct(() => result.current.alert('保存成功'));
 
     expect(await screen.findByText('保存成功')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '知道了' })).toBeInTheDocument();
@@ -154,7 +165,7 @@ describe('useNotice', () => {
   test('alert 打开时锁住页面滚动，关闭后恢复', async () => {
     const user = userEvent.setup();
     const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
-    const pending = result.current.alert('锁住滚动');
+    const pending = inAct(() => result.current.alert('锁住滚动'));
 
     expect(await screen.findByText('锁住滚动')).toBeInTheDocument();
     expect(document.documentElement.style.overflow).toBe('hidden');
@@ -178,7 +189,7 @@ describe('useNotice', () => {
       expect(result.current.isMobile).toBe(true);
     });
 
-    const pending = result.current.confirm('还要继续吗？');
+    const pending = inAct(() => result.current.confirm('还要继续吗？'));
     expect(await screen.findByText('还要继续吗？')).toBeInTheDocument();
     expect(document.documentElement.style.overflow).toBe('hidden');
     expect(document.body.style.position).toBe('fixed');
@@ -194,7 +205,7 @@ describe('useNotice', () => {
     const { result } = renderHook(() => useNotice(), {
       wrapper: createWrapper(enUS),
     });
-    void result.current.alert('Saved');
+    void inAct(() => result.current.alert('Saved'));
 
     expect(await screen.findByRole('button', { name: 'Got it' })).toBeInTheDocument();
   });
@@ -316,12 +327,25 @@ describe('useNotice', () => {
     ).toBeInTheDocument();
   });
 
+  test('自定义 locale 的语言包加载完成后刷新按钮文案', async () => {
+    const { result } = renderHook(() => useNotice({ locale: 'ko-KR' }), {
+      wrapper: createWrapper(),
+    });
+    const initial = result.current;
+    await waitFor(() => {
+      expect(result.current).not.toBe(initial);
+    });
+    void inAct(() => result.current.alert('저장됨'));
+
+    expect(await screen.findByRole('button', { name: '확인' })).toBeInTheDocument();
+  });
+
   test('日文 locale 会加载对应按钮文案', async () => {
     await loadNoticeTexts({ locale: 'ja-JP' });
     const { result } = renderHook(() => useNotice({ locale: 'ja-JP' }), {
       wrapper: createWrapper(),
     });
-    void result.current.alert('保存しました');
+    void inAct(() => result.current.alert('保存しました'));
 
     expect(
       await screen.findByRole('button', { name: buttonName('了解') }),
@@ -330,7 +354,7 @@ describe('useNotice', () => {
 
   test('单次调用可覆盖按钮文字', async () => {
     const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
-    void result.current.alert({ content: '自定义', okText: '关闭' });
+    void inAct(() => result.current.alert({ content: '自定义', okText: '关闭' }));
 
     expect(
       await screen.findByRole('button', { name: buttonName('关闭') }),
@@ -341,7 +365,7 @@ describe('useNotice', () => {
     const { result } = renderHook(() => useNotice({ texts: { iSee: '收下' } }), {
       wrapper: createWrapper(),
     });
-    void result.current.alert('覆盖');
+    void inAct(() => result.current.alert('覆盖'));
 
     expect(
       await screen.findByRole('button', { name: buttonName('收下') }),
@@ -352,15 +376,17 @@ describe('useNotice', () => {
     const user = userEvent.setup();
     const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
 
-    const confirmed = result.current.confirm('删除这条记录？');
+    const confirmed = inAct(() => result.current.confirm('删除这条记录？'));
     expect(await screen.findByText('删除这条记录？')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: buttonName('确定') }));
     await expect(confirmed).resolves.toBe(true);
 
-    const cancelled = result.current.confirm({
-      content: '还要继续吗？',
-      cancelText: '再想想',
-    });
+    const cancelled = inAct(() =>
+      result.current.confirm({
+        content: '还要继续吗？',
+        cancelText: '再想想',
+      }),
+    );
     expect(await screen.findByText('还要继续吗？')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '再想想' }));
     await expect(cancelled).resolves.toBe(false);
@@ -370,11 +396,13 @@ describe('useNotice', () => {
     const user = userEvent.setup();
     const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
 
-    const pending = result.current.confirm({
-      content: '确认删除？',
-      okText: '删除',
-      danger: true,
-    });
+    const pending = inAct(() =>
+      result.current.confirm({
+        content: '确认删除？',
+        okText: '删除',
+        danger: true,
+      }),
+    );
     const okButton = await screen.findByRole('button', { name: buttonName('删除') });
     expect(okButton.className).toContain('ant-btn-dangerous');
     await user.click(okButton);
@@ -390,11 +418,13 @@ describe('useNotice', () => {
       expect(result.current.isMobile).toBe(true);
     });
 
-    const pending = result.current.confirm({
-      content: '确认删除？',
-      okText: '删除',
-      danger: true,
-    });
+    const pending = inAct(() =>
+      result.current.confirm({
+        content: '确认删除？',
+        okText: '删除',
+        danger: true,
+      }),
+    );
     const okButton = await screen.findByRole('button', { name: '删除' });
     expect(okButton.className).toContain('antd-ui-notice-action-error');
     await user.click(okButton);
@@ -404,10 +434,12 @@ describe('useNotice', () => {
   test('toast 与 notification 可展示内容', async () => {
     const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
 
-    result.current.toast('已复制');
+    inAct(() => result.current.toast('已复制'));
     expect(await screen.findByText('已复制')).toBeInTheDocument();
 
-    result.current.notification({ title: '新消息', content: '你有一条通知' });
+    inAct(() =>
+      result.current.notification({ title: '新消息', content: '你有一条通知' }),
+    );
     expect(await screen.findByText('新消息')).toBeInTheDocument();
     expect(screen.getByText('你有一条通知')).toBeInTheDocument();
   });
@@ -415,7 +447,7 @@ describe('useNotice', () => {
   test('PC toast duration 按毫秒关闭', async () => {
     const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
 
-    result.current.toast({ content: '短提示', duration: 400 });
+    inAct(() => result.current.toast({ content: '短提示', duration: 400 }));
     expect(await screen.findByText('短提示')).toBeInTheDocument();
     await waitFor(
       () => {
@@ -436,7 +468,7 @@ describe('useNotice', () => {
       expect(result.current.isMobile).toBe(true);
     });
 
-    result.current.toast({ content: '手机短提示', duration: 400 });
+    inAct(() => result.current.toast({ content: '手机短提示', duration: 400 }));
     expect(await screen.findByText('手机短提示')).toBeInTheDocument();
     await waitFor(
       () => {
@@ -461,7 +493,9 @@ describe('useNotice', () => {
       expect(result.current.isMobile).toBe(true);
     });
 
-    const pending = result.current.alert({ title: '提示', content: '移动端内容' });
+    const pending = inAct(() =>
+      result.current.alert({ title: '提示', content: '移动端内容' }),
+    );
     expect(await screen.findByText('移动端内容')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '知道了' }));
     await pending;
@@ -475,7 +509,9 @@ describe('useNotice', () => {
       expect(result.current.isMobile).toBe(true);
     });
 
-    result.current.notification({ title: '新消息', content: '你有一条通知' });
+    inAct(() =>
+      result.current.notification({ title: '新消息', content: '你有一条通知' }),
+    );
     expect(await screen.findByText('新消息')).toBeInTheDocument();
     expect(document.querySelector('.antd-ui-notice-mobile')).toBeTruthy();
     expect(document.querySelector('.ant-notification-top')).toBeTruthy();
@@ -489,7 +525,7 @@ describe('useNotice', () => {
       expect(result.current.isMobile).toBe(true);
     });
 
-    result.current.toast({ content: '手机提示', type: 'success' });
+    inAct(() => result.current.toast({ content: '手机提示', type: 'success' }));
     expect(await screen.findByText('手机提示')).toBeInTheDocument();
     expect(document.getElementById('antd-ui-notice-mobile-toast')).toBeTruthy();
   });
@@ -506,7 +542,7 @@ describe('useNotice', () => {
       expect(result.current.isMobile).toBe(true);
     });
 
-    void result.current.alert({ title: '提示', content: '可覆盖样式' });
+    void inAct(() => result.current.alert({ title: '提示', content: '可覆盖样式' }));
     const dialog = await screen.findByRole('dialog');
     expect(dialog.className).toContain('custom-notice');
     expect(dialog.style.getPropertyValue('--antd-ui-notice-color-info')).toBeTruthy();
@@ -521,11 +557,13 @@ describe('useNotice', () => {
       expect(result.current.isMobile).toBe(true);
     });
 
-    void result.current.alert({
-      title: '提示',
-      content: '自定义宽度',
-      styles: { root: { width: 280 } },
-    });
+    void inAct(() =>
+      result.current.alert({
+        title: '提示',
+        content: '自定义宽度',
+        styles: { root: { width: 280 } },
+      }),
+    );
     const dialog = await screen.findByRole('dialog');
     const modal = dialog.classList.contains('ant-modal')
       ? dialog
@@ -543,7 +581,7 @@ describe('useNotice', () => {
       { wrapper: createWrapper() },
     );
 
-    void result.current.confirm('确认样式');
+    void inAct(() => result.current.confirm('确认样式'));
     expect(await screen.findByText('确认样式')).toBeInTheDocument();
     expect(document.querySelector('.pc-ok')).toBeTruthy();
     expect(document.querySelector('.pc-body')).toBeTruthy();
@@ -557,11 +595,13 @@ describe('useNotice', () => {
       expect(result.current.isMobile).toBe(true);
     });
 
-    result.current.toast({
-      content: '自定义 toast',
-      className: 'custom-toast',
-      styles: { toast: { letterSpacing: '1px' } },
-    });
+    inAct(() =>
+      result.current.toast({
+        content: '自定义 toast',
+        className: 'custom-toast',
+        styles: { toast: { letterSpacing: '1px' } },
+      }),
+    );
     expect(await screen.findByText('自定义 toast')).toBeInTheDocument();
     const toast = document.getElementById('antd-ui-notice-mobile-toast');
     expect(toast?.className).toContain('custom-toast');
@@ -584,7 +624,7 @@ describe('useNotice', () => {
       expect(result.current.isMobile).toBe(true);
     });
 
-    void result.current.alert('token');
+    void inAct(() => result.current.alert('token'));
     const dialog = await screen.findByRole('dialog');
     expect(dialog.style.getPropertyValue('--antd-ui-notice-color-info')).toBe('#123456');
   });
@@ -604,7 +644,7 @@ describe('useNotice', () => {
       expect(result.current.isMobile).toBe(true);
     });
 
-    void result.current.alert('局部配置');
+    void inAct(() => result.current.alert('局部配置'));
     const dialog = await screen.findByRole('dialog');
     expect(dialog.className).toContain('provider-notice');
   });

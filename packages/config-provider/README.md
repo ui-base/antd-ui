@@ -124,7 +124,7 @@ H5 启用触屏反馈后会：
 - 去掉焦点 `outline`，包括键盘焦点框
 - 按钮按下时叠加浅色遮罩，链接按下时降低透明度
 
-其它组件包的文案按约定组织：`src/i18n/locales/zh-cn.ts` 为母本，`en-us.ts` 同步打进主包，其余语言 `export default` 并由 `createI18n` + `loadI18nLocale` 懒加载。`en-GB` 复用英文包。语言包文件名来自闭集，源码读同级 `locales/*.ts`，发布产物读 `locales/*.js`。
+其它组件包的文案按约定组织：`src/i18n/locales/zh-cn.ts` 为母本，`en-us.ts` 同步打进主包，其余语言 `export default` 并由 `createI18n` + `loadI18nLocale` 懒加载。`en-GB` 复用英文包。语言包文件名来自闭集，源码读同级 `locales/*.ts`，发布产物读 `locales/*.js`。构建时会把每个语言包展开成字面量路径的 `import()`，Vite、webpack 等打包工具可以直接按需拆分，使用方无需额外配置。
 
 i18n 运行时使用 `@i18nx/react`。`createI18n` 返回 `I18n` 实例；`ConfigProvider` 会先 `ensureI18nLanguage`，再写入 `I18n.Context`。组件内可用 `useTranslate(i18n)` 或 `<i18n.Translate path="ok" />` 读取文案。语言包用 `I18n.define` / `I18n.satisfies(zh).define` 定义。
 

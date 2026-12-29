@@ -10,12 +10,15 @@ function localeModuleExtension(from: URL): 'ts' | 'js' {
   return SOURCE_MODULE.test(from.pathname) ? 'ts' : 'js';
 }
 
+/** 语言包文件名 → 加载函数。构建时由工具生成，每项都是字面量路径的 `import()`。 */
+export type I18nLocaleLoaders<T> = Record<string, () => Promise<{ default: T }>>;
+
 /**
- * 按调用方 `import.meta.url` 加载已知语言包。
- * 文件名必须落在闭集内；源码读同级 `locales/${file}.ts`，发布产物读 `locales/${file}.js`。
+ * 按调用方 `import.meta.url` 或构建时生成的加载表加载已知语言包。
+ * 文件名必须落在闭集内；传地址时，源码读同级 `locales/${file}.ts`，发布产物读 `locales/${file}.js`。
  */
 export async function loadI18nLocale<T>(
-  from: string | URL,
+  from: string | URL | I18nLocaleLoaders<T>,
   file: string,
 ): Promise<{ default: T }> {
   if (!LOCALE_FILE.test(file)) {
@@ -25,7 +28,16 @@ export async function loadI18nLocale<T>(
     throw new TypeError(`未知的语言包：${file}`);
   }
 
-  const fromUrl = from instanceof URL ? from : new URL(from);
+  // 用 href 区分 URL，避免跨运行环境时 instanceof 判断失效。
+  if (typeof from !== 'string' && typeof from['href'] !== 'string') {
+    const load = (from as I18nLocaleLoaders<T>)[file];
+    if (!load) {
+      throw new TypeError(`缺少语言包：${file}`);
+    }
+    return load();
+  }
+
+  const fromUrl = from instanceof URL ? from : new URL(String(from));
   const url = new URL(`./locales/${file}.${localeModuleExtension(fromUrl)}`, fromUrl);
   return (await import(/* @vite-ignore */ url.href)) as { default: T };
 }

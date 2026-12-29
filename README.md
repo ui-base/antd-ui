@@ -22,6 +22,10 @@ pnpm release    # 发布到 npm
 
 工具链对齐 [aomex-contrib](https://github.com/aomex/aomex-contrib)：Node >= 24、pnpm、Prettier、commitlint、husky、TypeScript、vitest、tsdown、Changesets。本仓是前端库，构建目标为 browser，测试环境为 happy-dom。组件和钩子支持 SSR。
 
+## 在线预览
+
+playground 部署在 [GitHub Pages](https://ui-base.github.io/antd-ui/)。推送到 `main` 后由 `.github/workflows/deploy-pages.yml` 自动构建并发布，也可以在 Actions 页面手动触发。首次使用前，需要在仓库 **Settings → Pages** 中把 Source 设为 **GitHub Actions**。
+
 ## 包
 
 | 包                                                              | 说明              |

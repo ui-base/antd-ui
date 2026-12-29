@@ -1,6 +1,8 @@
 import { configDefaults, defineConfig } from 'vitest/config';
+import { i18nLocalesPlugin } from './i18n-locales';
 
 export default defineConfig({
+  plugins: [i18nLocalesPlugin()],
   // TC39 decorators：Vite 8/oxc 尚未支持降级；锁定 vite@7 并用 esbuild 处理
   esbuild: { target: 'es2022', jsx: 'automatic' },
   test: {

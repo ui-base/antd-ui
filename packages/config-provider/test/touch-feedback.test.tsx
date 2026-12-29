@@ -42,7 +42,7 @@ import {
   Typography,
   Upload,
 } from 'antd';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { useContext } from 'react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -219,7 +219,7 @@ describe('触屏反馈', () => {
     ).toContain('outline: none !important');
   });
 
-  test('antd 组件的 hover 规则在写入前被改写', () => {
+  test('antd 组件的 hover 规则在写入前被改写', async () => {
     render(
       <Wrapper isMobile={false}>
         <Button>保存</Button>
@@ -291,6 +291,8 @@ describe('触屏反馈', () => {
         </Splitter>
       </Wrapper>,
     );
+    // antd Menu 会在微任务里再更新一次。
+    await act(async () => {});
 
     const hoverParts = hoverSelectorParts(readStyleText());
     expect(hoverParts.length).toBeGreaterThan(20);

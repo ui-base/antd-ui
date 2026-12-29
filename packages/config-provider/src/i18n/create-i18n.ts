@@ -40,6 +40,8 @@ export type PackageI18n<T extends object> = I18n<
 >;
 
 const instances = new Set<I18n<any, any, any>>();
+/** 各实例的语言资源。`@i18nx/core` 加载完成后会把其中的加载函数替换成文案对象。 */
+const resourceTables: Array<Record<string, unknown>> = [];
 
 /**
  * 创建并注册包级 i18n 实例。
@@ -54,6 +56,8 @@ const instances = new Set<I18n<any, any, any>>();
  *   load: (file) => loadI18nLocale(import.meta.url, file),
  * });
  * ```
+ *
+ * 构建时 `import.meta.url` 会被展开成逐个语言的 `import()` 表，供打包工具识别。
  */
 export function createI18n<const T extends object>(
   opts: CreateI18nOptions<T>,
@@ -87,7 +91,23 @@ export function createI18n<const T extends object>(
     languageAlias: i18nLanguageAlias,
   });
   instances.add(i18n);
+  resourceTables.push(resources);
   return i18n;
+}
+
+function resolveTargetLanguage(language: string, fallbackLanguage: string) {
+  return (
+    resolveI18nLanguage(language) ?? resolveI18nLanguage(fallbackLanguage) ?? 'zh-CN'
+  );
+}
+
+/** 是否还有实例需要异步加载该语言。同步语言和已加载的语言返回 `false`。 */
+export function hasPendingI18nLanguage(
+  language: string,
+  fallbackLanguage = 'zh-CN',
+): boolean {
+  const resolved = resolveTargetLanguage(language, fallbackLanguage);
+  return resourceTables.some((table) => typeof table[resolved] === 'function');
 }
 
 /**
@@ -99,7 +119,6 @@ export async function ensureI18nLanguage(
   language: string,
   fallbackLanguage = 'zh-CN',
 ): Promise<void> {
-  const resolved =
-    resolveI18nLanguage(language) ?? resolveI18nLanguage(fallbackLanguage) ?? 'zh-CN';
+  const resolved = resolveTargetLanguage(language, fallbackLanguage);
   await Promise.all([...instances].map((i18n) => i18n.changeLanguage(resolved)));
 }

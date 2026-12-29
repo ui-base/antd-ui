@@ -121,11 +121,13 @@ describe('VerificationCodeInput', () => {
         <VerificationCodeInput onSend={async () => 3} onCountdownEnd={onCountdownEnd} />
       </Wrapper>,
     );
-    fireEvent.click(screen.getByRole('button', { name: /获取验证码/ }));
-    await vi.waitFor(() =>
-      expect(screen.getByRole('button', { name: /3 秒后重新获取/ })).toBeDisabled(),
-    );
-    await vi.advanceTimersByTimeAsync(3100);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /获取验证码/ }));
+    });
+    expect(screen.getByRole('button', { name: /3 秒后重新获取/ })).toBeDisabled();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3100);
+    });
     expect(screen.getByRole('button', { name: /重新获取/ })).toBeEnabled();
     expect(onCountdownEnd).toHaveBeenCalledTimes(1);
   });
@@ -137,12 +139,14 @@ describe('VerificationCodeInput', () => {
         <VerificationCodeInput persistKey="login" onSend={async () => 60} />
       </Wrapper>,
     );
-    fireEvent.click(screen.getByRole('button', { name: /获取验证码/ }));
-    await vi.waitFor(() =>
-      expect(screen.getByRole('button', { name: /60 秒后重新获取/ })).toBeInTheDocument(),
-    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /获取验证码/ }));
+    });
+    expect(screen.getByRole('button', { name: /60 秒后重新获取/ })).toBeInTheDocument();
     view.unmount();
-    await vi.advanceTimersByTimeAsync(20_000);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20_000);
+    });
     render(
       <Wrapper>
         <VerificationCodeInput persistKey="login" onSend={vi.fn()} />
