@@ -31,17 +31,29 @@ export function ensureAdaptiveSelectOverlayStyles(): void {
   box-sizing: border-box;
 }
 
-/* 最高高度含标题栏。默认 70dvh，可由调用方覆盖。 */
+/* 最高高度含标题栏。默认 70dvh，可由调用方覆盖。同时避开顶部安全区，避免顶到刘海。 */
 .ant-drawer:has(.antd-ui-adaptive-select-overlay) .ant-drawer-content-wrapper {
-  max-height: var(--antd-ui-adaptive-select-overlay-max-height-fallback, 70vh);
-  max-height: var(--antd-ui-adaptive-select-overlay-max-height, 70dvh);
+  max-height: min(
+    var(--antd-ui-adaptive-select-overlay-max-height-fallback, 70vh),
+    calc(100vh - env(safe-area-inset-top, 0px))
+  );
+  max-height: min(
+    var(--antd-ui-adaptive-select-overlay-max-height, 70dvh),
+    calc(100dvh - env(safe-area-inset-top, 0px))
+  );
 }
 
 .antd-ui-adaptive-select-overlay {
   display: flex;
   flex-direction: column;
-  max-height: var(--antd-ui-adaptive-select-overlay-max-height-fallback, 70vh);
-  max-height: var(--antd-ui-adaptive-select-overlay-max-height, 70dvh);
+  max-height: min(
+    var(--antd-ui-adaptive-select-overlay-max-height-fallback, 70vh),
+    calc(100vh - env(safe-area-inset-top, 0px))
+  );
+  max-height: min(
+    var(--antd-ui-adaptive-select-overlay-max-height, 70dvh),
+    calc(100dvh - env(safe-area-inset-top, 0px))
+  );
   overflow: hidden;
 }
 

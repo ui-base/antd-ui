@@ -27,6 +27,7 @@ describe('AdaptiveSelectOverlay', () => {
         .querySelector('.antd-ui-adaptive-select-overlay .ant-drawer-body')
         ?.getAttribute('style') ?? '';
     expect(css).toContain('safe-area-inset-bottom');
+    expect(css).toContain('safe-area-inset-top');
     expect(css).toContain('70vh');
     expect(css).toContain('70dvh');
     expect(
