@@ -70,6 +70,11 @@ export function ensureTiptapStyles(): void {
   /* 低于弹层，保证全屏时「更多」、链接、图片等抽屉仍能盖在编辑器上。 */
   z-index: var(--antd-ui-tiptap-z-fullscreen, 999);
   border-radius: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.antd-ui-tiptap-fullscreen:not(.antd-ui-tiptap-mobile) {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .antd-ui-tiptap-toolbar {
@@ -92,7 +97,18 @@ export function ensureTiptapStyles(): void {
   overflow: hidden;
   gap: 6px;
   padding: 8px 10px;
-  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+/* 贴在屏幕底部或全屏时，给 Home Indicator 留空。 */
+.antd-ui-tiptap-mobile.antd-ui-tiptap-toolbar-fixed .antd-ui-tiptap-toolbar,
+.antd-ui-tiptap-mobile.antd-ui-tiptap-fullscreen .antd-ui-tiptap-toolbar-bottom {
+  padding-bottom: calc(
+    8px +
+      max(
+        0px,
+        env(safe-area-inset-bottom, 0px) - var(--antd-ui-tiptap-keyboard-inset, 0px)
+      )
+  );
 }
 
 .antd-ui-tiptap-toolbar-main {
@@ -111,7 +127,10 @@ export function ensureTiptapStyles(): void {
 }
 
 .antd-ui-tiptap-mobile.antd-ui-tiptap-toolbar-fixed {
-  padding-bottom: calc(var(--antd-ui-tiptap-control-height-md, 32px) + 20px);
+  padding-bottom: calc(
+    var(--antd-ui-tiptap-control-height-md, 32px) + 20px +
+      env(safe-area-inset-bottom, 0px)
+  );
 }
 
 .antd-ui-tiptap-mobile.antd-ui-tiptap-toolbar-fixed .antd-ui-tiptap-toolbar {

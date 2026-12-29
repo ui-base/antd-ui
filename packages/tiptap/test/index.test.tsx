@@ -148,6 +148,12 @@ describe('TiptapEditor', () => {
     expect(document.querySelector('.antd-ui-tiptap-mobile')).toBeTruthy();
     expect(document.querySelector('.antd-ui-tiptap-toolbar-main')).toBeTruthy();
     expect(document.querySelector('.antd-ui-tiptap-toolbar-bottom')).toBeTruthy();
+    const css = document.getElementById('antd-ui-tiptap-style')?.textContent ?? '';
+    expect(css).toContain('safe-area-inset-top');
+    expect(css).toContain(
+      '.antd-ui-tiptap-mobile.antd-ui-tiptap-toolbar-fixed .antd-ui-tiptap-toolbar',
+    );
+    expect(css).toContain('safe-area-inset-bottom');
   });
 
   test('切换预设后工具栏跟随变化', async () => {
