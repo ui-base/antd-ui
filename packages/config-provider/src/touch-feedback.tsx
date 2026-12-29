@@ -1,26 +1,17 @@
 import { StyleContext, StyleProvider } from '@ant-design/cssinjs';
-import { ConfigProvider as AntdConfigProvider } from 'antd';
-import type { ThemeConfig } from 'antd';
+import { ConfigProvider as AntdConfigProvider, type ConfigProviderProps } from 'antd';
 import { useContext, useMemo } from 'react';
-import type { FC, ReactNode } from 'react';
+import type { FC } from 'react';
+import { mergeHostTheme } from './merge-theme';
 import { hoverTransformer, TOUCH_CLASS } from './touch-hover';
 import { acquireHoverStyleWatch, releaseHoverStyleWatch } from './touch-hover-watch';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 
-type OwnProps = {
+type OwnProps = ConfigProviderProps & {
   isMobile: boolean;
-  children?: ReactNode;
 };
 
 const STYLE_ID = 'antd-ui-touch-feedback-style';
-
-/** H5 全局字号与控件高度。antd 默认 14px / 32px 在真机上偏小。 */
-const MOBILE_THEME: ThemeConfig = {
-  token: {
-    fontSize: 16,
-    controlHeight: 40,
-  },
-};
 
 function ensureTouchStyles(prefixCls: string): void {
   if (typeof document === 'undefined') {
@@ -62,13 +53,13 @@ html.${TOUCH_CLASS} ${btn}:not(:disabled):not(${btn}-disabled):active::after {
   opacity: 0.08;
 }
 
-html.${TOUCH_CLASS} button:not(${btn}):not([class*='antd-ui-notice-action']):not(:disabled):active,
+html.${TOUCH_CLASS} button:not(${btn}):not([class*='antd-ui-notice-action']):not(:disabled):not([aria-selected='true']):active,
 html.${TOUCH_CLASS} label:not(${btn}):not([class*='antd-ui-notice-action']):active,
 html.${TOUCH_CLASS} summary:not(${btn}):not([class*='antd-ui-notice-action']):active,
 html.${TOUCH_CLASS} [role='button']:not(${btn}):not([class*='antd-ui-notice-action']):not([aria-disabled='true']):active,
 html.${TOUCH_CLASS} [role='tab']:not(${btn}):not([class*='antd-ui-notice-action']):not([aria-disabled='true']):active,
 html.${TOUCH_CLASS} [role='menuitem']:not(${btn}):not([class*='antd-ui-notice-action']):not([aria-disabled='true']):active,
-html.${TOUCH_CLASS} [role='option']:not(${btn}):not([class*='antd-ui-notice-action']):not([aria-disabled='true']):active,
+html.${TOUCH_CLASS} [role='option']:not(${btn}):not([class*='antd-ui-notice-action']):not([aria-disabled='true']):not([aria-selected='true']):active,
 html.${TOUCH_CLASS} .${prefixCls}-tabs-tab:not(${btn}):not([class*='antd-ui-notice-action']):not(.${prefixCls}-tabs-tab-disabled):active,
 html.${TOUCH_CLASS} .${prefixCls}-menu-item:not(${btn}):not([class*='antd-ui-notice-action']):not(.${prefixCls}-menu-item-disabled):active,
 html.${TOUCH_CLASS} .${prefixCls}-menu-submenu-title:not(${btn}):not([class*='antd-ui-notice-action']):active,
@@ -120,17 +111,29 @@ function releaseTouchMode(): void {
 }
 
 /**
- * 全局 H5 外观与触屏交互。
- * 放大默认字号和控件，去掉 hover 粘滞和点击水波纹。
+ * 全局 antd 外观与触屏交互。
+ * 透传 antd `ConfigProvider` 参数；未配置动画时长时写入加快后的默认值。
+ * H5 再放大默认字号和控件，并去掉 hover 粘滞和点击水波纹。
  */
 export const MobileAntdHost: FC<OwnProps> = (props) => {
-  const { getPrefixCls } = useContext(AntdConfigProvider.ConfigContext);
+  const antdConfig = useContext(AntdConfigProvider.ConfigContext);
+  const { getPrefixCls } = antdConfig;
   const styleContext = useContext(StyleContext);
   const prefixCls = getPrefixCls();
+  const hostTheme = useMemo(
+    () =>
+      mergeHostTheme({
+        isMobile: props.isMobile,
+        theme: props.theme,
+        parentTheme: antdConfig.theme,
+      }),
+    [props.isMobile, props.theme, antdConfig.theme],
+  );
   const transformers = useMemo(() => {
     const parent = styleContext.transformers ?? [];
     return parent.includes(hoverTransformer) ? parent : [...parent, hoverTransformer];
   }, [styleContext.transformers]);
+  const { isMobile, componentSize, wave, children, ...antdProps } = props;
 
   useIsomorphicLayoutEffect(() => {
     ensureTouchStyles(prefixCls);
@@ -151,7 +154,7 @@ export const MobileAntdHost: FC<OwnProps> = (props) => {
   }, []);
 
   useIsomorphicLayoutEffect(() => {
-    if (typeof document === 'undefined' || !props.isMobile) {
+    if (typeof document === 'undefined' || !isMobile) {
       return;
     }
 
@@ -159,16 +162,17 @@ export const MobileAntdHost: FC<OwnProps> = (props) => {
     return () => {
       releaseTouchMode();
     };
-  }, [props.isMobile]);
+  }, [isMobile]);
 
   return (
     <StyleProvider transformers={transformers}>
       <AntdConfigProvider
-        componentSize={props.isMobile ? 'middle' : undefined}
-        theme={props.isMobile ? MOBILE_THEME : undefined}
-        wave={props.isMobile ? { disabled: true } : undefined}
+        {...antdProps}
+        componentSize={isMobile ? 'middle' : componentSize}
+        theme={hostTheme}
+        wave={isMobile ? { disabled: true } : wave}
       >
-        {props.children}
+        {children}
       </AntdConfigProvider>
     </StyleProvider>
   );

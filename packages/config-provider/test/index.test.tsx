@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url';
-import { Button, ConfigProvider as AntdConfigProvider } from 'antd';
+import { Button, ConfigProvider as AntdConfigProvider, theme } from 'antd';
 import byBY from 'antd/locale/by_BY';
 import enUS from 'antd/locale/en_US';
 import sqAL from 'antd/locale/sq_AL';
@@ -121,6 +121,110 @@ describe('ConfigProvider', () => {
     expect(screen.getByText('ready')).toBeInTheDocument();
   });
 
+  test('PC 与 H5 都会加快 antd 动画时长', () => {
+    function MotionProbe() {
+      const { token } = theme.useToken();
+      return (
+        <span>
+          {token.motionDurationFast}/{token.motionDurationMid}/{token.motionDurationSlow}
+        </span>
+      );
+    }
+
+    const { rerender } = render(
+      <ConfigProvider isMobile={false}>
+        <MotionProbe />
+      </ConfigProvider>,
+    );
+
+    expect(screen.getByText('0.05s/0.1s/0.15s')).toBeInTheDocument();
+
+    rerender(
+      <ConfigProvider isMobile>
+        <MotionProbe />
+      </ConfigProvider>,
+    );
+
+    expect(screen.getByText('0.05s/0.1s/0.15s')).toBeInTheDocument();
+  });
+
+  test('外层关闭动画时仍保持 0s', () => {
+    function MotionProbe() {
+      const { token } = theme.useToken();
+      return <span>{token.motionDurationSlow}</span>;
+    }
+
+    render(
+      <AntdConfigProvider theme={{ token: { motion: false } }}>
+        <ConfigProvider isMobile={false}>
+          <MotionProbe />
+        </ConfigProvider>
+      </AntdConfigProvider>,
+    );
+
+    expect(screen.getByText('0s')).toBeInTheDocument();
+  });
+
+  test('已配置的动画时长会保留，未配置的档位仍用默认加快值', () => {
+    function MotionProbe() {
+      const { token } = theme.useToken();
+      return (
+        <span>
+          {token.motionDurationFast}/{token.motionDurationMid}/{token.motionDurationSlow}
+        </span>
+      );
+    }
+
+    const { rerender } = render(
+      <ConfigProvider isMobile={false} theme={{ token: { motionDurationSlow: '0.28s' } }}>
+        <MotionProbe />
+      </ConfigProvider>,
+    );
+
+    expect(screen.getByText('0.05s/0.1s/0.28s')).toBeInTheDocument();
+
+    rerender(
+      <AntdConfigProvider
+        theme={{
+          token: {
+            motionDurationFast: '0.08s',
+            motionDurationMid: '0.16s',
+            motionDurationSlow: '0.24s',
+          },
+        }}
+      >
+        <ConfigProvider isMobile={false}>
+          <MotionProbe />
+        </ConfigProvider>
+      </AntdConfigProvider>,
+    );
+
+    expect(screen.getByText('0.08s/0.16s/0.24s')).toBeInTheDocument();
+  });
+
+  test('可直接接收 antd locale 与 theme', () => {
+    function Demo() {
+      const { token } = theme.useToken();
+      return (
+        <span>
+          {useLanguage()}/{token.colorInfo}
+        </span>
+      );
+    }
+
+    render(
+      <ConfigProvider
+        isMobile={false}
+        locale={enUS}
+        theme={{ token: { colorInfo: '#123456' } }}
+      >
+        <Demo />
+      </ConfigProvider>,
+    );
+
+    expect(screen.getByText('en-US/#123456')).toBeInTheDocument();
+  });
+
   test('H5 时全局抬高 antd 字号与控件高度', () => {
     const { rerender } = render(
       <ConfigProvider isMobile={false}>
@@ -192,6 +296,19 @@ describe('ConfigProvider', () => {
       </ConfigProvider>,
     );
     expect(screen.getByText('notice-local')).toBeInTheDocument();
+  });
+
+  test('未传 language 时跟随自身 locale', () => {
+    function Demo() {
+      return <span>{useLanguage()}</span>;
+    }
+
+    render(
+      <ConfigProvider locale={enUS}>
+        <Demo />
+      </ConfigProvider>,
+    );
+    expect(screen.getByText('en-US')).toBeInTheDocument();
   });
 
   test('未传 language 时跟随 antd locale', () => {

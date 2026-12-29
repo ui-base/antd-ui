@@ -1,16 +1,17 @@
+import type { ConfigProviderProps } from 'antd';
 import type { ReactNode } from 'react';
 import type { I18nLanguage } from './i18n/languages';
 import type { ComponentConfig } from './style';
 
-/** `ConfigProvider` 自身 props。 */
-export type OwnProps = {
+/** `ConfigProvider` 自身 props。同时接收 antd `ConfigProvider` 的全部参数。 */
+export type OwnProps = ConfigProviderProps & {
   children?: ReactNode;
   /**
    * 是否移动端。未传时按视口宽度自动判断。
    */
   isMobile?: boolean;
   /**
-   * 语言。未传时依次跟随 antd `ConfigProvider` locale、浏览器语言。
+   * 语言。未传时依次跟随 antd `locale`、浏览器语言。
    * 默认值：跟随上下文，最终回退 `fallbackLanguage`
    */
   language?: string;
@@ -25,7 +26,7 @@ export type OwnProps = {
    */
   mobileBreakpoint?: number;
   /**
-   * 组件局部样式配置。主题色、圆角、字号等请优先改 antd `ConfigProvider` 的 token。
+   * 组件局部样式配置。主题色、圆角、字号等通过 `theme` 配置。
    */
   components?: ComponentConfig;
 };

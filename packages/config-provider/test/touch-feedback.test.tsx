@@ -182,6 +182,9 @@ describe('触屏反馈', () => {
     ).toContain(
       "a:active:not([disabled]):not([aria-disabled='true']):not([class*='-disabled'])",
     );
+    expect(
+      document.getElementById('antd-ui-touch-feedback-style')?.textContent,
+    ).toContain("[aria-selected='true']");
     expect(screen.getByRole('button', { name: /保\s*存/ })).toBeInTheDocument();
   });
 

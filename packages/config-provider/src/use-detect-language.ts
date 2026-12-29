@@ -1,4 +1,4 @@
-import { ConfigProvider } from 'antd';
+import { ConfigProvider, type ConfigProviderProps } from 'antd';
 import { useContext, useSyncExternalStore } from 'react';
 import type { I18nLanguage } from './i18n/languages';
 import { readNavigatorLanguage, resolveLanguage } from './language';
@@ -22,6 +22,7 @@ function getServerBrowserLanguage(): undefined {
 export function useDetectLanguage(
   language?: string,
   fallbackLanguage?: string,
+  locale?: ConfigProviderProps['locale'],
 ): I18nLanguage {
   const config = useContext(ConfigProvider.ConfigContext);
   const browserLanguage = useSyncExternalStore(
@@ -32,7 +33,7 @@ export function useDetectLanguage(
 
   return resolveLanguage({
     language,
-    antdLocale: config.locale?.locale,
+    antdLocale: locale?.locale ?? config.locale?.locale,
     browserLanguage,
     fallbackLanguage,
   });

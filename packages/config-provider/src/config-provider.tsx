@@ -1,3 +1,4 @@
+import { ConfigProvider as AntdConfigProvider } from 'antd';
 import { I18n } from '@i18nx/react';
 import { useMemo, useState } from 'react';
 import type { FC, ReactNode } from 'react';
@@ -52,34 +53,55 @@ const I18nBridge: FC<I18nBridgeProps> = (props) => {
 };
 
 /**
- * 共享配置 Provider。自动判断 `isMobile` 与 `language`，
- * 也可通过 props 覆盖，供其它组件与钩子读取。
- * H5 时会抬高 antd 默认字号与控件高度，并启用触屏反馈。
+ * 共享配置 Provider。透传 antd `ConfigProvider` 参数，并自动判断 `isMobile` 与 `language`。
+ * 未配置动画时长时会加快默认动画。H5 时还会抬高字号与控件高度，并启用触屏反馈。
  */
-export const ConfigProvider: FC<OwnProps> = (props) => {
-  const detectedMobile = useDetectMobile(props.mobileBreakpoint ?? 768);
-  const fallbackLanguage = normalizeLanguage(props.fallbackLanguage);
-  const language = useDetectLanguage(props.language, fallbackLanguage);
-  const isMobile = props.isMobile ?? detectedMobile;
+const ConfigProviderRoot: FC<OwnProps> = (props) => {
+  const {
+    isMobile: isMobileProp,
+    language: languageProp,
+    fallbackLanguage: fallbackLanguageProp,
+    mobileBreakpoint,
+    components,
+    children,
+    ...antdProps
+  } = props;
+  const detectedMobile = useDetectMobile(mobileBreakpoint ?? 768);
+  const fallbackLanguage = normalizeLanguage(fallbackLanguageProp);
+  const language = useDetectLanguage(languageProp, fallbackLanguage, antdProps.locale);
+  const isMobile = isMobileProp ?? detectedMobile;
   const value = useMemo(
     () => ({
       isMobile,
       language,
       fallbackLanguage,
-      components: props.components,
+      components,
     }),
-    [isMobile, language, fallbackLanguage, props.components],
+    [isMobile, language, fallbackLanguage, components],
   );
 
   const content = (
     <I18nBridge language={language} fallbackLanguage={fallbackLanguage}>
-      {props.children}
+      {children}
     </I18nBridge>
   );
 
   return (
     <ConfigContext.Provider value={value}>
-      <MobileAntdHost isMobile={isMobile}>{content}</MobileAntdHost>
+      <MobileAntdHost isMobile={isMobile} {...antdProps}>
+        {content}
+      </MobileAntdHost>
     </ConfigContext.Provider>
   );
 };
+
+/** 透传 antd `ConfigProvider`，并补上端类型、语言与默认动画时长。 */
+export const ConfigProvider: FC<OwnProps> & {
+  ConfigContext: typeof AntdConfigProvider.ConfigContext;
+  config: typeof AntdConfigProvider.config;
+  useConfig: typeof AntdConfigProvider.useConfig;
+} = Object.assign(ConfigProviderRoot, {
+  ConfigContext: AntdConfigProvider.ConfigContext,
+  config: AntdConfigProvider.config,
+  useConfig: AntdConfigProvider.useConfig,
+});
