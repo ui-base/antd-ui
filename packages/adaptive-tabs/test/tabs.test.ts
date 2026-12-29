@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { collectTabMetas, findAdjacentTabKey, resolveActiveKey } from '../src/tabs.ts';
+import { collectTabMetas, findAdjacentTabKey, resolveActiveKey } from '../src/tabs';
 
 const tabs = [
   { key: 'a', disabled: false },

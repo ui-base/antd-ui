@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { AdaptiveTabs } from '../src/index.ts';
+import { AdaptiveTabs } from '../src/index';
 
 const items = [
   { key: 'apple', label: '苹果', children: '苹果内容' },
@@ -101,7 +101,7 @@ describe('AdaptiveTabs', () => {
     );
   });
 
-  test('H5 保持默认字号，并允许内容区滑动切换', () => {
+  test('H5 跟随全局字号，并允许内容区滑动切换', () => {
     const onChange = vi.fn();
     const { container } = render(
       <Wrapper isMobile>
@@ -112,7 +112,7 @@ describe('AdaptiveTabs', () => {
     expect(container.querySelector('.ant-tabs-large')).toBeNull();
     expect(container.querySelector('.antd-ui-adaptive-tabs-mobile')).not.toBeNull();
     expect(getComputedStyle(container.querySelector('.ant-tabs-tab')!).fontSize).toBe(
-      '14px',
+      '16px',
     );
 
     const tabs = container.querySelectorAll('.ant-tabs-tab');

@@ -3,10 +3,10 @@ import { Tabs, theme } from 'antd';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, FC } from 'react';
 import type { TabsRef } from 'antd';
-import { collectTabMetas, findAdjacentTabKey, resolveActiveKey } from './tabs.ts';
-import { createAdaptiveTabsTokenStyle, ensureAdaptiveTabsStyles } from './styles.ts';
-import { useTabSwipe } from './swipe.ts';
-import type { OwnProps } from './types.ts';
+import { collectTabMetas, findAdjacentTabKey, resolveActiveKey } from './tabs';
+import { createAdaptiveTabsTokenStyle, ensureAdaptiveTabsStyles } from './styles';
+import { useTabSwipe } from './swipe';
+import type { OwnProps } from './types';
 
 function mergeClassName(...parts: Array<string | undefined>): string | undefined {
   const value = parts.filter(Boolean).join(' ');

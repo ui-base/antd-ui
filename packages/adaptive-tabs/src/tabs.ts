@@ -1,7 +1,7 @@
 import { Children, isValidElement } from 'react';
 import type { ReactNode } from 'react';
 import type { TabsProps } from 'antd';
-import type { TabMeta } from './types.ts';
+import type { TabMeta } from './types';
 
 /** 从 `items` 或 `TabPane` 子节点收集标签 key 与禁用状态。 */
 export function collectTabMetas(

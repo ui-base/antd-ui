@@ -5,8 +5,8 @@ import { ConfigProvider as AntdConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
-import { AdaptiveTabs } from '../src/index.ts';
-import { ensureAdaptiveTabsStyles } from '../src/styles.ts';
+import { AdaptiveTabs } from '../src/index';
+import { ensureAdaptiveTabsStyles } from '../src/styles';
 
 describe('SSR', () => {
   test('无 DOM 时可渲染标签页', () => {
