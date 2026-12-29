@@ -1,7 +1,7 @@
 import { ConfigProvider } from '@antd-ui/config-provider';
 import { App, Button, ConfigProvider as AntdConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -240,18 +240,41 @@ describe('CopyIcon', () => {
     });
   });
 
+  test('H5 默认长按展示 tooltip，且不触发复制', async () => {
+    const writeText = mockClipboard();
+    render(
+      <Wrapper isMobile>
+        <CopyIcon text="mobile-longpress" />
+      </Wrapper>,
+    );
+
+    const button = screen.getByRole('button', { name: '复制' });
+    fireEvent.pointerDown(button, { button: 0, pointerId: 1, pointerType: 'touch' });
+    await act(async () => {
+      await new Promise((resolve) => {
+        window.setTimeout(resolve, 520);
+      });
+    });
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('复制');
+
+    fireEvent.pointerUp(button, { button: 0, pointerId: 1, pointerType: 'touch' });
+    fireEvent.click(button);
+    expect(writeText).not.toHaveBeenCalled();
+    expect(document.getElementById('antd-ui-notice-mobile-toast')).toBeNull();
+  });
+
   test('H5 longpress 短按复制后不出 toast', async () => {
     const user = userEvent.setup();
     const writeText = mockClipboard();
     render(
       <Wrapper isMobile>
-        <CopyIcon text="mobile-longpress" mobile="longpress" />
+        <CopyIcon text="mobile-longpress-only" mobile="longpress" />
       </Wrapper>,
     );
 
     await user.click(screen.getByRole('button', { name: '复制' }));
     await waitFor(() => {
-      expect(writeText).toHaveBeenCalledWith('mobile-longpress');
+      expect(writeText).toHaveBeenCalledWith('mobile-longpress-only');
     });
     expect(document.getElementById('antd-ui-notice-mobile-toast')).toBeNull();
   });
@@ -312,7 +335,16 @@ describe('CopyIcon', () => {
       </Wrapper>,
     );
 
-    await user.click(screen.getByRole('button', { name: '复制' }));
+    const button = screen.getByRole('button', { name: '复制' });
+    fireEvent.pointerDown(button, { button: 0, pointerId: 1, pointerType: 'touch' });
+    await act(async () => {
+      await new Promise((resolve) => {
+        window.setTimeout(resolve, 520);
+      });
+    });
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    await user.click(button);
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith('mobile-tooltip-off');
     });

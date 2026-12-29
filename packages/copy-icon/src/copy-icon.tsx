@@ -94,7 +94,7 @@ function resolveDuration(duration: number | undefined): number {
  * 复制成功后打勾展示时长由 `duration` 控制，默认 800 毫秒。
  * 内部用 `span` 包住触发节点，再套 `@antd-ui/adaptive-tooltip`。
  * `tooltip` 默认打开，设为 `false` 时关闭提示。
- * 跟随 `@antd-ui/config-provider` 的 `isMobile`。H5 默认复制成功后 toast，需要放在 antd `App` 内。
+ * 跟随 `@antd-ui/config-provider` 的 `isMobile`。H5 默认长按出 tooltip，复制成功后仍 toast，需要放在 antd `App` 内。
  */
 export const CopyIcon: FC<OwnProps> = (props) => {
   const isMobile = useIsMobile();
@@ -104,10 +104,12 @@ export const CopyIcon: FC<OwnProps> = (props) => {
   const disabled = props.disabled ?? false;
   const canCopy = props.text != null;
   const hasTrigger = props.children != null;
-  const mobile = props.mobile ?? 'toast';
+  const mobile = props.mobile;
+  const tooltipMobile = mobile ?? 'longpress';
   const duration = resolveDuration(props.duration);
   const tooltipEnabled = (props.tooltip ?? true) && props.tooltips !== false;
-  const toastMode = isMobile && mobile === 'toast' && tooltipEnabled;
+  const toastMode = isMobile && tooltipEnabled && (mobile == null || mobile === 'toast');
+  const skipTooltip = !tooltipEnabled || (isMobile && mobile === 'toast');
   const tokenStyle = useMemo(() => createCopyIconTokenStyle(token), [token]);
   const rootRef = useRef<HTMLSpanElement>(null);
   const hostRef = useRef<HTMLSpanElement>(null);
@@ -210,14 +212,13 @@ export const CopyIcon: FC<OwnProps> = (props) => {
     </span>
   );
 
-  const triggerNode =
-    !tooltipEnabled || toastMode ? (
-      trigger
-    ) : (
-      <AdaptiveTooltip title={title} mobile={mobile} duration={duration}>
-        {trigger}
-      </AdaptiveTooltip>
-    );
+  const triggerNode = skipTooltip ? (
+    trigger
+  ) : (
+    <AdaptiveTooltip title={title} mobile={tooltipMobile} duration={duration}>
+      {trigger}
+    </AdaptiveTooltip>
+  );
 
   return (
     <span

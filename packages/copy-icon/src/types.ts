@@ -27,7 +27,7 @@ export type OwnProps = {
    */
   icon?: ReactNode | [ReactNode, ReactNode];
   /**
-   * 是否展示 tooltip。关闭后仍可复制，H5 默认 toast 也不再展示。
+   * 是否展示 tooltip。关闭后仍可复制，H5 长按提示和 toast 也不再展示。
    * `tooltips` 为 `false` 时同样不展示。
    * 默认值：`true`
    */
@@ -39,8 +39,9 @@ export type OwnProps = {
   tooltips?: false | ReactNode | [ReactNode, ReactNode];
   /**
    * H5 提示方式。
-   * `toast` 复制成功后 toast，`longpress` 长按出提示，`press` 按下后出提示，`hidden` 不展示提示。
-   * 默认值：`toast`
+   * 未传时默认长按出提示，复制成功后仍 toast。
+   * `toast` 只在复制成功后 toast，`longpress` 只长按出提示，`press` 按下后出提示，`hidden` 不展示提示。
+   * 默认值：长按提示，复制成功后 toast
    */
   mobile?: AdaptiveTooltipMobile;
   /**
