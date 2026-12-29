@@ -38,11 +38,13 @@
   },
   "dependencies": {
     "@antd-ui/config-provider": "workspace:^",
+    "@antd-ui/use-page-lock": "workspace:^",
     "@i18nx/react": "^0.3.1"
   },
   "devDependencies": {
     "@ant-design/icons": "^6.3.4",
     "@antd-ui/config-provider": "workspace:^",
+    "@antd-ui/use-page-lock": "workspace:^",
     "antd": "^6.7.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

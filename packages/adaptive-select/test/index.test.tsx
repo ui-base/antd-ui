@@ -168,9 +168,8 @@ describe('AdaptiveSelect', () => {
     expect(bodyStyle).toContain('--antd-ui-adaptive-select-color-text');
     expect(bodyStyle).toContain('--antd-ui-adaptive-select-color-bg');
     expect(bodyStyle).toContain('--antd-ui-adaptive-select-option-height: 52px');
-    expect(document.documentElement.style.overflow).toBe('hidden');
-    expect(document.body.style.overflow).toBe('hidden');
-    expect(document.body.style.position).toBe('fixed');
+    expect(getComputedStyle(document.body).overflowY).toBe('hidden');
+    expect(document.body.style.position).toBe('');
     expect(
       document.querySelector<HTMLElement>('.ant-drawer-content-wrapper')?.style.height,
     ).toBe('auto');

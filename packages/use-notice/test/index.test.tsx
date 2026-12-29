@@ -8,13 +8,12 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { loadNoticeTexts, resolveLocaleCode, resolveNoticeTexts } from '../src/locale';
 import { zh } from '../src/i18n/locales/zh-cn';
-import { resetPageLock } from '../src/page-lock';
 import { useNotice } from '../src/index';
 
-function createWrapper(locale = zhCN) {
+function createWrapper(locale = zhCN, motion = true) {
   return function Wrapper(props: { children: ReactNode }) {
     return (
-      <ConfigProvider locale={locale}>
+      <ConfigProvider locale={locale} theme={motion ? undefined : { token: { motion } }}>
         <AntdUiConfigProvider>
           <App>{props.children}</App>
         </AntdUiConfigProvider>
@@ -58,8 +57,19 @@ afterEach(() => {
     Modal.destroyAll();
   });
   document.getElementById('antd-ui-notice-mobile-toast')?.remove();
-  resetPageLock();
 });
+
+/** 模拟单指滑动，返回这次滑动是否被拦截。 */
+function swipeBlocked(target: Element): boolean {
+  const send = (type: string, clientX: number, clientY: number) => {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'touches', { value: [{ clientX, clientY }] });
+    target.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  send('touchstart', 200, 200);
+  return send('touchmove', 200, 100);
+}
 
 describe('locale', () => {
   test('规范常见语言码', () => {
@@ -162,28 +172,13 @@ describe('useNotice', () => {
     await pending;
   });
 
-  test('alert 打开时锁住页面滚动，关闭后恢复', async () => {
-    const user = userEvent.setup();
-    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
-    const pending = inAct(() => result.current.alert('锁住滚动'));
-
-    expect(await screen.findByText('锁住滚动')).toBeInTheDocument();
-    expect(document.documentElement.style.overflow).toBe('hidden');
-    expect(document.body.style.overflow).toBe('hidden');
-    expect(document.body.style.position).toBe('fixed');
-
-    await user.click(screen.getByRole('button', { name: '知道了' }));
-    await pending;
-    await waitFor(() => {
-      expect(document.documentElement.style.overflow).toBe('');
-      expect(document.body.style.position).toBe('');
-    });
-  });
-
   test('移动端 confirm 打开时锁住页面滚动', async () => {
     mockMatchMedia(true);
     const user = userEvent.setup();
-    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+    // 关掉动画，让弹窗在测试环境里能正常关闭。
+    const { result } = renderHook(() => useNotice(), {
+      wrapper: createWrapper(zhCN, false),
+    });
 
     await waitFor(() => {
       expect(result.current.isMobile).toBe(true);
@@ -191,13 +186,13 @@ describe('useNotice', () => {
 
     const pending = inAct(() => result.current.confirm('还要继续吗？'));
     expect(await screen.findByText('还要继续吗？')).toBeInTheDocument();
-    expect(document.documentElement.style.overflow).toBe('hidden');
-    expect(document.body.style.position).toBe('fixed');
+    expect(swipeBlocked(document.body)).toBe(true);
+    expect(document.body.style.position).toBe('');
 
     await user.click(screen.getByRole('button', { name: '取消' }));
     await expect(pending).resolves.toBe(false);
     await waitFor(() => {
-      expect(document.documentElement.style.overflow).toBe('');
+      expect(swipeBlocked(document.body)).toBe(false);
     });
   });
 

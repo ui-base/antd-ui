@@ -19,7 +19,6 @@ import {
   normalizeNotification,
   normalizeToast,
 } from './normalize';
-import { lockPageScroll } from './page-lock';
 import { ensureNoticeStyles } from './styles';
 import { createNoticeTokenStyle } from './token';
 import type {
@@ -149,7 +148,6 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
       const styleConfig = resolveStyle(dialogOptions);
       const actionText =
         dialogOptions.okText || (mode === 'alert' ? texts.iSee : texts.ok);
-      const unlockPage = lockPageScroll();
 
       const hook = modal.confirm({
         ...rest,
@@ -197,7 +195,6 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
               try {
                 await onOk?.();
                 hook.destroy();
-                unlockPage();
                 settle(true);
               } catch (error) {
                 fail(error);
@@ -207,7 +204,6 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
               try {
                 await onCancel?.();
                 hook.destroy();
-                unlockPage();
                 settle(false);
               } catch (error) {
                 fail(error);
@@ -218,13 +214,11 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
         onCancel: async () => {
           try {
             await onCancel?.();
-            unlockPage();
             settle(false);
           } catch (error) {
             fail(error);
           }
         },
-        afterClose: unlockPage,
       });
     };
 
@@ -251,7 +245,6 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
         const rest = omitStyleConfig(dialogRest);
         const styleConfig = resolveStyle(dialogOptions);
         const open = resolveAlertOpen(modal, type);
-        const unlockPage = lockPageScroll();
         open({
           ...rest,
           centered: true,
@@ -283,7 +276,6 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
           onOk: async () => {
             try {
               await onOk?.();
-              unlockPage();
               settle();
             } catch (error) {
               reject(error);
@@ -291,10 +283,8 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
             }
           },
           onCancel: () => {
-            unlockPage();
             settle();
           },
-          afterClose: unlockPage,
         });
       });
     };
@@ -326,7 +316,6 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
         const { maskClosable, onOk, onCancel, danger, ...dialogRest } = dialogOptions;
         const rest = omitStyleConfig(dialogRest);
         const styleConfig = resolveStyle(dialogOptions);
-        const unlockPage = lockPageScroll();
         modal.confirm({
           ...rest,
           centered: true,
@@ -364,7 +353,6 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
           onOk: async () => {
             try {
               await onOk?.();
-              unlockPage();
               settle(true);
             } catch (error) {
               reject(error);
@@ -374,14 +362,12 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
           onCancel: async () => {
             try {
               await onCancel?.();
-              unlockPage();
               settle(false);
             } catch (error) {
               reject(error);
               throw error;
             }
           },
-          afterClose: unlockPage,
         });
       });
     };

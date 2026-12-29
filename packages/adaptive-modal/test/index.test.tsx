@@ -19,6 +19,18 @@ function Wrapper(props: { children: ReactNode; isMobile?: boolean }) {
   );
 }
 
+/** 模拟单指滑动，返回这次滑动是否被拦截。 */
+function swipeBlocked(target: Element): boolean {
+  const send = (type: string, clientX: number, clientY: number) => {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'touches', { value: [{ clientX, clientY }] });
+    target.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  send('touchstart', 200, 200);
+  return send('touchmove', 200, 100);
+}
+
 describe('AdaptiveModal', () => {
   test('桌面端打开 Modal，并触发确定与取消', async () => {
     const user = userEvent.setup();
@@ -120,8 +132,8 @@ describe('AdaptiveModal', () => {
     expect(document.querySelector('.ant-modal')).toBeNull();
     expect(document.querySelector('.antd-ui-adaptive-select-overlay')).toBeNull();
     expect(document.querySelector('.ant-drawer-close-end')).toBeTruthy();
-    expect(document.documentElement.style.overflow).toBe('hidden');
-    expect(document.body.style.position).toBe('fixed');
+    expect(swipeBlocked(document.querySelector('.ant-drawer-mask')!)).toBe(true);
+    expect(document.body.style.position).toBe('');
 
     const css =
       document.getElementById('antd-ui-adaptive-modal-style')?.textContent ?? '';

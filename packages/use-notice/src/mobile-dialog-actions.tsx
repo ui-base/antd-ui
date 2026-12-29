@@ -1,4 +1,5 @@
 import type { NoticeStyleConfig } from '@antd-ui/config-provider';
+import { usePageLock } from '@antd-ui/use-page-lock';
 import { useRef, useState } from 'react';
 import type { CSSProperties, FC, ReactNode } from 'react';
 import { pickSemanticClass, pickSemanticStyle } from './semantic';
@@ -39,6 +40,8 @@ export const MobileDialogActions: FC<OwnProps> = (props) => {
   const cancelStyle: CSSProperties | undefined = props.styles?.cancelButton;
   const pendingRef = useRef(false);
   const [pending, setPending] = useState(false);
+  // 操作栏随弹窗挂载和卸载，锁定范围与弹窗的显示时间一致。
+  usePageLock(true);
 
   const run = async (action: () => void | Promise<void>) => {
     if (pendingRef.current) {

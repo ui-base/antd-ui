@@ -5,6 +5,18 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
 import { AdaptiveSelectOverlay } from '../src/index';
 
+/** 模拟单指滑动，返回这次滑动是否被拦截。 */
+function swipeBlocked(target: Element): boolean {
+  const send = (type: string, clientX: number, clientY: number) => {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'touches', { value: [{ clientX, clientY }] });
+    target.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  send('touchstart', 200, 200);
+  return send('touchmove', 200, 100);
+}
+
 describe('AdaptiveSelectOverlay', () => {
   test('打开后显示标题栏，并锁住页面滚动', async () => {
     const user = userEvent.setup();
@@ -42,8 +54,8 @@ describe('AdaptiveSelectOverlay', () => {
     ).toContain('70dvh');
     expect(bodyStyle).not.toContain('padding: 0');
     expect(bodyStyle).toContain('--antd-ui-adaptive-select-overlay-color-bg');
-    expect(document.documentElement.style.overflow).toBe('hidden');
-    expect(document.body.style.position).toBe('fixed');
+    expect(swipeBlocked(document.querySelector('.ant-drawer-mask')!)).toBe(true);
+    expect(document.body.style.position).toBe('');
     expect(
       document.querySelector<HTMLElement>('.ant-drawer-content-wrapper')?.style.height,
     ).toBe('auto');

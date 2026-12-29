@@ -1,4 +1,5 @@
 import { useIsMobile } from '@antd-ui/config-provider';
+import { usePageLock } from '@antd-ui/use-page-lock';
 import { Button, ConfigProvider, Drawer, Modal, theme } from 'antd';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, FC, ReactNode } from 'react';
@@ -8,7 +9,6 @@ import {
   ensureAdaptiveModalStyles,
 } from './styles';
 import type { AdaptiveModalSemanticName, OwnProps } from './types';
-import { usePageLock } from './use-page-lock';
 
 function readLocaleText(localeText: ReactNode | undefined, fallback: string): ReactNode {
   return localeText ?? fallback;

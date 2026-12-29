@@ -32,6 +32,7 @@ playground 部署在 [GitHub Pages](https://ui-base.github.io/antd-ui/)。推送
 | --------------------------------------------------------------- | ----------------- |
 | [`config-provider`](./packages/config-provider)                 | 共享配置 Provider |
 | [`use-notice`](./packages/use-notice)                           | 响应式反馈 Hook   |
+| [`use-page-lock`](./packages/use-page-lock)                     | 弹层滚动锁定 Hook |
 | [`adaptive-select`](./packages/adaptive-select)                 | 响应式选择器      |
 | [`adaptive-select-overlay`](./packages/adaptive-select-overlay) | H5 选择确认层     |
 | [`adaptive-date-picker`](./packages/adaptive-date-picker)       | 响应式日期时间    |

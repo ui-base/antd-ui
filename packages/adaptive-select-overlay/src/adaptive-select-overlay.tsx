@@ -1,3 +1,4 @@
+import { usePageLock } from '@antd-ui/use-page-lock';
 import { ConfigProvider, Drawer, theme } from 'antd';
 import { useContext, useEffect, useMemo } from 'react';
 import type { CSSProperties, FC, ReactNode } from 'react';
@@ -6,7 +7,6 @@ import {
   ensureAdaptiveSelectOverlayStyles,
 } from './styles';
 import type { OwnProps } from './types';
-import { usePageLock } from './use-page-lock';
 
 function readLocaleText(localeText: ReactNode | undefined, fallback: string): ReactNode {
   return localeText ?? fallback;
