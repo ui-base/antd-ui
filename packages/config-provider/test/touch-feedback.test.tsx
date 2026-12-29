@@ -1,4 +1,3 @@
-import { ConfigProvider } from '@antd-ui/config-provider';
 import {
   Alert,
   Anchor,
@@ -45,6 +44,7 @@ import {
 import { render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
+import { ConfigProvider } from '../src/index';
 import {
   ACTIVE_DISABLED_GUARD,
   HOVER_GUARD,
@@ -52,15 +52,12 @@ import {
   rewriteHoverSelector,
   TOUCH_CLASS,
   TOUCH_SELECTOR,
-} from '../src/hover.ts';
-import { TouchFeedback } from '../src/index.ts';
+} from '../src/touch-hover';
 
 function Wrapper(props: { children: ReactNode; isMobile?: boolean }) {
   return (
     <AntdConfigProvider>
-      <ConfigProvider isMobile={props.isMobile}>
-        <TouchFeedback>{props.children}</TouchFeedback>
-      </ConfigProvider>
+      <ConfigProvider isMobile={props.isMobile}>{props.children}</ConfigProvider>
     </AntdConfigProvider>
   );
 }
@@ -128,7 +125,7 @@ describe('rewriteHoverSelector', () => {
   });
 });
 
-describe('TouchFeedback', () => {
+describe('触屏反馈', () => {
   test('移动端挂上触屏 class，并注入反馈样式', async () => {
     render(
       <Wrapper isMobile>

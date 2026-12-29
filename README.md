@@ -27,7 +27,6 @@ pnpm release    # 发布到 npm
 | 包                                                              | 说明              |
 | --------------------------------------------------------------- | ----------------- |
 | [`config-provider`](./packages/config-provider)                 | 共享配置 Provider |
-| [`touch-feedback`](./packages/touch-feedback)                   | antd 触屏交互     |
 | [`use-notice`](./packages/use-notice)                           | 响应式反馈 Hook   |
 | [`adaptive-select`](./packages/adaptive-select)                 | 响应式选择器      |
 | [`adaptive-select-overlay`](./packages/adaptive-select-overlay) | H5 选择确认层     |

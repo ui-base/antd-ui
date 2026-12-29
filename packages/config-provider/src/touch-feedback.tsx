@@ -1,18 +1,25 @@
-import { useIsMobile } from '@antd-ui/config-provider';
 import { StyleContext, StyleProvider } from '@ant-design/cssinjs';
 import { ConfigProvider as AntdConfigProvider } from 'antd';
-import { useContext, useEffect, useLayoutEffect, useMemo } from 'react';
+import type { ThemeConfig } from 'antd';
+import { useContext, useMemo } from 'react';
 import type { FC, ReactNode } from 'react';
-import { hoverTransformer, TOUCH_CLASS } from './hover.ts';
+import { hoverTransformer, TOUCH_CLASS } from './touch-hover';
+import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 
-export type OwnProps = {
+type OwnProps = {
+  isMobile: boolean;
   children?: ReactNode;
 };
 
 const STYLE_ID = 'antd-ui-touch-feedback-style';
 
-const useIsomorphicLayoutEffect =
-  typeof window === 'undefined' ? useEffect : useLayoutEffect;
+/** H5 全局字号与控件高度。antd 默认 14px / 32px 在真机上偏小。 */
+const MOBILE_THEME: ThemeConfig = {
+  token: {
+    fontSize: 16,
+    controlHeight: 40,
+  },
+};
 
 function ensureTouchStyles(prefixCls: string): void {
   if (typeof document === 'undefined') {
@@ -112,11 +119,10 @@ function releaseTouchMode(): void {
 }
 
 /**
- * antd 触屏交互。移动端去掉 hover 粘滞和点击水波纹，按下反馈接近 antd-mobile。
- * 建议包在 `@antd-ui/config-provider` 内部，以便跟随 `isMobile`。
+ * 全局 H5 外观与触屏交互。
+ * 放大默认字号和控件，去掉 hover 粘滞和点击水波纹。
  */
-export const TouchFeedback: FC<OwnProps> = (props) => {
-  const touch = useIsMobile();
+export const MobileAntdHost: FC<OwnProps> = (props) => {
   const { getPrefixCls } = useContext(AntdConfigProvider.ConfigContext);
   const styleContext = useContext(StyleContext);
   const prefixCls = getPrefixCls();
@@ -130,7 +136,7 @@ export const TouchFeedback: FC<OwnProps> = (props) => {
   }, [prefixCls]);
 
   useIsomorphicLayoutEffect(() => {
-    if (typeof document === 'undefined' || !touch) {
+    if (typeof document === 'undefined' || !props.isMobile) {
       return;
     }
 
@@ -138,11 +144,15 @@ export const TouchFeedback: FC<OwnProps> = (props) => {
     return () => {
       releaseTouchMode();
     };
-  }, [touch]);
+  }, [props.isMobile]);
 
   return (
     <StyleProvider transformers={transformers}>
-      <AntdConfigProvider wave={touch ? { disabled: true } : undefined}>
+      <AntdConfigProvider
+        componentSize={props.isMobile ? 'middle' : undefined}
+        theme={props.isMobile ? MOBILE_THEME : undefined}
+        wave={props.isMobile ? { disabled: true } : undefined}
+      >
         {props.children}
       </AntdConfigProvider>
     </StyleProvider>

@@ -1,7 +1,7 @@
 import { useTranslate as useI18nTranslate } from '@i18nx/react';
 import type { I18n } from '@i18nx/react';
 import { useCallback, useContext } from 'react';
-import { PackVersionContext } from './context.ts';
+import { PackVersionContext } from './context';
 
 /**
  * 读取文案。语言包异步就绪后会随 `ConfigProvider` 刷新，

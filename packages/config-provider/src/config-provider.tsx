@@ -1,15 +1,18 @@
 import { I18n } from '@i18nx/react';
 import { useMemo, useState } from 'react';
 import type { FC, ReactNode } from 'react';
-import { ConfigContext, PackVersionContext } from './context.ts';
-import { ensureI18nLanguage } from './i18n/create-i18n.ts';
-import type { OwnProps } from './types.ts';
-import { useDetectLanguage } from './use-detect-language.ts';
-import { useDetectMobile } from './use-detect-mobile.ts';
-import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect.ts';
+import { ConfigContext, PackVersionContext } from './context';
+import { ensureI18nLanguage } from './i18n/create-i18n';
+import { normalizeLanguage } from './language';
+import { MobileAntdHost } from './touch-feedback';
+import type { OwnProps } from './types';
+import { useDetectLanguage } from './use-detect-language';
+import { useDetectMobile } from './use-detect-mobile';
+import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 
 type I18nBridgeProps = {
   language: string;
+  fallbackLanguage: string;
   children?: ReactNode;
 };
 
@@ -23,7 +26,7 @@ const I18nBridge: FC<I18nBridgeProps> = (props) => {
 
   useIsomorphicLayoutEffect(() => {
     let cancelled = false;
-    void ensureI18nLanguage(props.language)
+    void ensureI18nLanguage(props.language, props.fallbackLanguage)
       .then(() => {
         if (!cancelled) {
           setPackVersion((value) => value + 1);
@@ -37,7 +40,7 @@ const I18nBridge: FC<I18nBridgeProps> = (props) => {
     return () => {
       cancelled = true;
     };
-  }, [props.language]);
+  }, [props.language, props.fallbackLanguage]);
 
   return (
     <PackVersionContext.Provider value={packVersion}>
@@ -51,23 +54,32 @@ const I18nBridge: FC<I18nBridgeProps> = (props) => {
 /**
  * 共享配置 Provider。自动判断 `isMobile` 与 `language`，
  * 也可通过 props 覆盖，供其它组件与钩子读取。
+ * H5 时会抬高 antd 默认字号与控件高度，并启用触屏反馈。
  */
 export const ConfigProvider: FC<OwnProps> = (props) => {
   const detectedMobile = useDetectMobile(props.mobileBreakpoint ?? 768);
-  const language = useDetectLanguage(props.language);
+  const fallbackLanguage = normalizeLanguage(props.fallbackLanguage);
+  const language = useDetectLanguage(props.language, fallbackLanguage);
   const isMobile = props.isMobile ?? detectedMobile;
   const value = useMemo(
     () => ({
       isMobile,
       language,
+      fallbackLanguage,
       components: props.components,
     }),
-    [isMobile, language, props.components],
+    [isMobile, language, fallbackLanguage, props.components],
+  );
+
+  const content = (
+    <I18nBridge language={language} fallbackLanguage={fallbackLanguage}>
+      {props.children}
+    </I18nBridge>
   );
 
   return (
     <ConfigContext.Provider value={value}>
-      <I18nBridge language={language}>{props.children}</I18nBridge>
+      <MobileAntdHost isMobile={isMobile}>{content}</MobileAntdHost>
     </ConfigContext.Provider>
   );
 };

@@ -1,8 +1,8 @@
 # @antd-ui/config-provider
 
-共享配置 Provider，全局提供 `isMobile` 与 `language`，供其它组件和钩子读取。
+共享配置 Provider，全局提供 `isMobile`、`language` 与 `fallbackLanguage`，供其它组件和钩子读取。H5 时会把 antd 默认字号调到 `16`、控件高度调到 `40`，让按钮和正文在真机上保持可读、可点，不必在每个组件里单独放大。同时启用触屏反馈：去掉 hover 粘滞和点击水波纹，按下反馈接近 antd-mobile。桌面端仍保留 antd 原有 hover 与水波纹。
 
-未传 `isMobile` 时，按视口宽度自动判断；未传 `language` 时，依次跟随 antd `ConfigProvider` locale、浏览器语言，最终回退 `zh-CN`。语言码使用与 antd locale 对齐的 BCP 47 闭集（如 `zh-CN`、`en-US`、`ja-JP`）。`zh_CN`、`zh-cn`、`ZH_CN` 等横线 / 下划线 / 大小写写法，以及 antd 的 `by`、`tk_TK`、`uz-latn` 会归一到规范码。
+未传 `isMobile` 时，按视口宽度自动判断；未传 `language` 时，依次跟随 antd `ConfigProvider` locale、浏览器语言，最终回退 `fallbackLanguage`（默认 `zh-CN`）。语言码使用与 antd locale 对齐的 BCP 47 闭集（如 `zh-CN`、`en-US`、`ja-JP`）。`zh_CN`、`zh-cn`、`ZH_CN` 等横线 / 下划线 / 大小写写法，以及 antd 的 `by`、`tk_TK`、`uz-latn` 会归一到规范码。无法识别时使用 `fallbackLanguage`。
 
 ---
 
@@ -57,12 +57,12 @@ export function AppDemo({ children }: { children?: React.ReactNode }) {
 也可以显式覆盖：
 
 ```tsx
-<ConfigProvider isMobile language="en-US" mobileBreakpoint={768}>
+<ConfigProvider isMobile language="en-US" fallbackLanguage="zh-CN" mobileBreakpoint={768}>
   {children}
 </ConfigProvider>
 ```
 
-主题色、圆角、字号请优先改 antd `ConfigProvider` 的 token。组件局部样式可通过 `components` 下发：
+PC 下主题色、圆角、字号请优先改 antd `ConfigProvider` 的 token。H5 会在此基础上覆盖 `fontSize` 与 `controlHeight`，并自动启用触屏反馈，不必再单独包裹其它组件。组件局部样式可通过 `components` 下发：
 
 ```tsx
 <ConfigProvider components={{ notice: { className: 'notice-local' } }}>
@@ -76,27 +76,35 @@ export function AppDemo({ children }: { children?: React.ReactNode }) {
 
 ### `ConfigProvider`
 
-| 参数               | 说明                               | 默认值                                               |
-| ------------------ | ---------------------------------- | ---------------------------------------------------- |
-| `isMobile`         | 是否移动端                         | 视口宽度小于 `mobileBreakpoint` 时为 `true`          |
-| `language`         | BCP 47 语言码，如 `zh-CN`、`en-US` | 跟随 antd locale，再跟随浏览器语言，最终回退 `zh-CN` |
-| `mobileBreakpoint` | 移动端断点，单位 px                | `768`                                                |
-| `components`       | 组件局部样式配置                   | -                                                    |
-| `children`         | 子节点                             | -                                                    |
+| 参数               | 说明                               | 默认值                                                          |
+| ------------------ | ---------------------------------- | --------------------------------------------------------------- |
+| `isMobile`         | 是否移动端                         | 视口宽度小于 `mobileBreakpoint` 时为 `true`                     |
+| `language`         | BCP 47 语言码，如 `zh-CN`、`en-US` | 跟随 antd locale，再跟随浏览器语言，最终回退 `fallbackLanguage` |
+| `fallbackLanguage` | 无法识别当前语言时使用的回退语言   | `zh-CN`                                                         |
+| `mobileBreakpoint` | 移动端断点，单位 px                | `768`                                                           |
+| `components`       | 组件局部样式配置                   | -                                                               |
+| `children`         | 子节点                             | -                                                               |
 
 ### Hooks
 
-| Hook            | 说明                          |
-| --------------- | ----------------------------- |
-| `useConfig()`   | 返回 `{ isMobile, language }` |
-| `useIsMobile()` | 返回当前是否为移动端          |
-| `useLanguage()` | 返回当前语言                  |
+| Hook            | 说明                                            |
+| --------------- | ----------------------------------------------- |
+| `useConfig()`   | 返回 `{ isMobile, language, fallbackLanguage }` |
+| `useIsMobile()` | 返回当前是否为移动端                            |
+| `useLanguage()` | 返回当前语言                                    |
 
 未包裹 `ConfigProvider` 时，这些 Hook 仍会自动判断，便于单独使用。
 
-支持 SSR。服务端读不到视口和浏览器语言：未传 `isMobile` 时按 PC 输出，未传 `language` 且没有 antd locale 时回退 `zh-CN`，水合后再按视口和 `navigator.language` 更新。若要首屏就准确，请显式传入 `isMobile` 与 `language`。`zh-CN` / `en-US` / `en-GB` 可直接渲染；其它语言请在服务端渲染前调用 `ensureI18nLanguage`。
+支持 SSR。服务端读不到视口和浏览器语言：未传 `isMobile` 时按 PC 输出，未传 `language` 且没有 antd locale 时回退 `fallbackLanguage`，水合后再按视口和 `navigator.language` 更新。若要首屏就准确，请显式传入 `isMobile` 与 `language`。antd 各组件的 `:hover` 会在样式写入前改写；触屏 class 和事件监听在客户端挂载后生效。`zh-CN` / `en-US` / `en-GB` 可直接渲染；其它语言请在服务端渲染前调用 `ensureI18nLanguage`。
 
-其它组件包的文案按 aomex 约定组织：`src/i18n/locales/zh-cn.ts` 为母本，`en-us.ts` 同步打进主包，其余语言 `export default` 并由 `createI18n` + `loadI18nLocale` 懒加载。`en-GB` 复用英文包。
+H5 启用触屏反馈后会：
+
+- 去掉点击水波纹
+- 让全部 antd 组件的 `:hover` 只在非触屏模式生效，触屏下改到未禁用元素的按下态
+- 去掉系统点击高亮
+- 按钮按下时叠加浅色遮罩，链接按下时降低透明度
+
+其它组件包的文案按约定组织：`src/i18n/locales/zh-cn.ts` 为母本，`en-us.ts` 同步打进主包，其余语言 `export default` 并由 `createI18n` + `loadI18nLocale` 懒加载。`en-GB` 复用英文包。语言包文件名来自闭集，源码读同级 `locales/*.ts`，发布产物读 `locales/*.js`。
 
 i18n 运行时使用 `@i18nx/react`。`createI18n` 返回 `I18n` 实例；`ConfigProvider` 会先 `ensureI18nLanguage`，再写入 `I18n.Context`。组件内可用 `useTranslate(i18n)` 或 `<i18n.Translate path="ok" />` 读取文案。语言包用 `I18n.define` / `I18n.satisfies(zh).define` 定义。
 

@@ -1,10 +1,18 @@
-import { resolveI18nLanguage, type I18nLanguage } from './i18n/languages.ts';
+import { resolveI18nLanguage, type I18nLanguage } from './i18n/languages';
 
-const fallbackLanguage: I18nLanguage = 'zh-CN';
+/** 无法识别语言时的默认回退语言。 */
+export const DEFAULT_FALLBACK_LANGUAGE: I18nLanguage = 'zh-CN';
 
-/** 将语言码规范为闭集中的 BCP 47 写法，无法识别时回退 `zh-CN`。 */
-export function normalizeLanguage(input?: string): I18nLanguage {
-  return resolveI18nLanguage(input ?? '') ?? fallbackLanguage;
+/** 将语言码规范为闭集中的 BCP 47 写法，无法识别时回退 `fallbackLanguage`。 */
+export function normalizeLanguage(
+  input?: string,
+  fallbackLanguage: string = DEFAULT_FALLBACK_LANGUAGE,
+): I18nLanguage {
+  return (
+    resolveI18nLanguage(input ?? '') ??
+    resolveI18nLanguage(fallbackLanguage) ??
+    DEFAULT_FALLBACK_LANGUAGE
+  );
 }
 
 /**
@@ -23,8 +31,10 @@ export function resolveLanguage(params: {
   language?: string;
   antdLocale?: string;
   browserLanguage?: string;
+  fallbackLanguage?: string;
 }): I18nLanguage {
   return normalizeLanguage(
-    params.language ?? params.antdLocale ?? params.browserLanguage ?? fallbackLanguage,
+    params.language ?? params.antdLocale ?? params.browserLanguage,
+    params.fallbackLanguage,
   );
 }

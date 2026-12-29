@@ -1,4 +1,5 @@
-import { ConfigProvider as AntdConfigProvider } from 'antd';
+import { pathToFileURL } from 'node:url';
+import { Button, ConfigProvider as AntdConfigProvider } from 'antd';
 import byBY from 'antd/locale/by_BY';
 import enUS from 'antd/locale/en_US';
 import sqAL from 'antd/locale/sq_AL';
@@ -15,9 +16,9 @@ import {
   useIsMobile,
   useLanguage,
   useTranslate,
-} from '../src/index.ts';
-import { i18nLanguageAlias, resolveI18nLanguage } from '../src/i18n/languages.ts';
-import { normalizeLanguage, resolveLanguage } from '../src/language.ts';
+} from '../src/index';
+import { i18nLanguageAlias, resolveI18nLanguage } from '../src/i18n/languages';
+import { normalizeLanguage, resolveLanguage } from '../src/language';
 
 function mockMatchMedia(matches: boolean) {
   Object.defineProperty(window, 'matchMedia', {
@@ -49,6 +50,7 @@ describe('language', () => {
     expect(normalizeLanguage('ja')).toBe('ja-JP');
     expect(normalizeLanguage('pt')).toBe('pt-PT');
     expect(normalizeLanguage('xx-YY')).toBe('zh-CN');
+    expect(normalizeLanguage('xx-YY', 'en-US')).toBe('en-US');
   });
 
   test('resolveI18nLanguage 按 RFC 4647 回退', () => {
@@ -102,6 +104,10 @@ describe('language', () => {
     expect(resolveLanguage({ antdLocale: 'zh-cn' })).toBe('zh-CN');
     expect(resolveLanguage({ browserLanguage: 'ja-JP' })).toBe('ja-JP');
     expect(resolveLanguage({})).toBe('zh-CN');
+    expect(resolveLanguage({ fallbackLanguage: 'en-US' })).toBe('en-US');
+    expect(resolveLanguage({ language: 'xx-YY', fallbackLanguage: 'en-US' })).toBe(
+      'en-US',
+    );
   });
 });
 
@@ -113,6 +119,29 @@ describe('ConfigProvider', () => {
       </ConfigProvider>,
     );
     expect(screen.getByText('ready')).toBeInTheDocument();
+  });
+
+  test('H5 时全局抬高 antd 字号与控件高度', () => {
+    const { rerender } = render(
+      <ConfigProvider isMobile={false}>
+        <Button>保存</Button>
+      </ConfigProvider>,
+    );
+
+    const pcButton = screen.getByRole('button', { name: /保\s*存/ });
+    expect(getComputedStyle(pcButton).fontSize).toBe('14px');
+    expect(getComputedStyle(pcButton).height).toBe('32px');
+
+    rerender(
+      <ConfigProvider isMobile>
+        <Button>保存</Button>
+      </ConfigProvider>,
+    );
+
+    const mobileButton = screen.getByRole('button', { name: /保\s*存/ });
+    expect(getComputedStyle(mobileButton).fontSize).toBe('16px');
+    expect(getComputedStyle(mobileButton).height).toBe('40px');
+    expect(mobileButton.className).not.toContain('ant-btn-lg');
   });
 
   test('可通过 props 覆盖 isMobile 与 language', () => {
@@ -131,6 +160,24 @@ describe('ConfigProvider', () => {
       </ConfigProvider>,
     );
     expect(screen.getByText('H5-en-US')).toBeInTheDocument();
+  });
+
+  test('无法识别语言时使用 fallbackLanguage', () => {
+    function Demo() {
+      const config = useConfig();
+      return (
+        <span>
+          {config.language}-{config.fallbackLanguage}
+        </span>
+      );
+    }
+
+    render(
+      <ConfigProvider language="xx-YY" fallbackLanguage="en-US">
+        <Demo />
+      </ConfigProvider>,
+    );
+    expect(screen.getByText('en-US-en-US')).toBeInTheDocument();
   });
 
   test('可下发组件局部样式配置', () => {
@@ -210,11 +257,12 @@ describe('useConfig fallback', () => {
     const { result } = renderHook(() => useConfig(), { wrapper });
     expect(result.current.isMobile).toBe(false);
     expect(result.current.language).toBe('zh-CN');
+    expect(result.current.fallbackLanguage).toBe('zh-CN');
   });
 });
 
 describe('createI18n', () => {
-  test('中英同步，缺语言包时回退英文', async () => {
+  test('中英同步，其余语言按文件加载', async () => {
     const i18n = createI18n({
       zh: { hello: '你好' },
       en: { hello: 'Hello' },
@@ -222,9 +270,10 @@ describe('createI18n', () => {
         if (file === 'ja-jp') {
           return { default: { hello: 'こんにちは' } };
         }
-        const error = new Error(`missing ${file}`) as NodeJS.ErrnoException;
-        error.code = 'ERR_MODULE_NOT_FOUND';
-        throw error;
+        if (file === 'de-de') {
+          return { default: { hello: 'Hallo' } };
+        }
+        throw new Error(`unexpected ${file}`);
       },
     });
 
@@ -239,7 +288,7 @@ describe('createI18n', () => {
     await i18n.changeLanguage('JA_jp');
     expect(i18n.t('hello', {}, 'JA_jp')).toBe('こんにちは');
     await i18n.changeLanguage('de-DE');
-    expect(i18n.t('hello', {}, 'de-DE')).toBe('Hello');
+    expect(i18n.t('hello', {}, 'de-DE')).toBe('Hallo');
   });
 
   test('ConfigProvider 加载语言后 useTranslate 可读到对应文案', async () => {
@@ -250,9 +299,7 @@ describe('createI18n', () => {
         if (file === 'ja-jp') {
           return { default: { hello: 'こんにちは' } };
         }
-        const error = new Error(`missing ${file}`) as NodeJS.ErrnoException;
-        error.code = 'ERR_MODULE_NOT_FOUND';
-        throw error;
+        throw new Error(`unexpected ${file}`);
       },
     });
 
@@ -274,5 +321,18 @@ describe('createI18n', () => {
     await expect(loadI18nLocale(import.meta.url, '../zh-cn')).rejects.toThrow(
       '非法的语言包文件名',
     );
+  });
+
+  test('loadI18nLocale 拒绝未知语言包', async () => {
+    await expect(loadI18nLocale(import.meta.url, 'xx-yy')).rejects.toThrow(
+      '未知的语言包',
+    );
+  });
+
+  test('loadI18nLocale 按源码位置加载已知语言包', async () => {
+    const from = pathToFileURL(`${process.cwd()}/packages/use-notice/src/i18n/index.ts`);
+    await expect(loadI18nLocale(from, 'ja-jp')).resolves.toMatchObject({
+      default: { iSee: '了解' },
+    });
   });
 });

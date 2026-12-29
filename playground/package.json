@@ -15,7 +15,6 @@
     "@antd-ui/adaptive-tabs": "workspace:*",
     "@antd-ui/adaptive-tooltip": "workspace:*",
     "@antd-ui/config-provider": "workspace:*",
-    "@antd-ui/touch-feedback": "workspace:*",
     "@antd-ui/crop-upload": "workspace:*",
     "@antd-ui/crop-upload-form-item": "workspace:*",
     "@antd-ui/quantity-input": "workspace:*",

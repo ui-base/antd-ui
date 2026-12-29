@@ -181,6 +181,15 @@ export function resolveI18nLocaleFile(language: I18nLanguage): string {
   );
 }
 
+const localeFiles = new Set(
+  I18N_LANGUAGES.map((language) => resolveI18nLocaleFile(language)),
+);
+
+/** 是否为闭集中的语言包文件名（如 `ja-jp`、`fr-fr`）。 */
+export function isI18nLocaleFile(file: string): boolean {
+  return localeFiles.has(file);
+}
+
 /** 生成同一标签的横线 / 下划线，以及字母大小写的全部组合。 */
 function collectAliasKeys(tag: string): string[] {
   const hyphen = tag.trim().replaceAll('_', '-');
