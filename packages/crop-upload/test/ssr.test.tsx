@@ -5,7 +5,7 @@ import { App, ConfigProvider as AntdConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
-import { CropUpload } from '../src/index.ts';
+import { CropUpload } from '../src/index';
 
 describe('SSR', () => {
   test('无 DOM 时可渲染上传入口', () => {

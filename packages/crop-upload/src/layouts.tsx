@@ -3,16 +3,16 @@ import { DeleteOutlined } from '@ant-design/icons';
 import { theme } from 'antd';
 import { useEffect, useMemo } from 'react';
 import type { FC, MouseEvent } from 'react';
-import { CropUploadPreview } from './crop-upload-preview.tsx';
-import { CropUploadTrigger } from './crop-upload-trigger.tsx';
+import { CropUploadPreview } from './crop-upload-preview';
+import { CropUploadTrigger } from './crop-upload-trigger';
 import {
   createCropUploadFieldTokenStyle,
   ensureCropUploadFieldStyles,
-} from './field-styles.ts';
-import { canRemoveCount } from './count.ts';
-import { i18n } from './i18n/index.ts';
-import type { CropShape, CropUploadPreset } from './types.ts';
-import { useCropUploadField } from './use-crop-upload-field.ts';
+} from './field-styles';
+import { canRemoveCount } from './count';
+import { i18n } from './i18n/index';
+import type { CropShape, CropUploadPreset } from './types';
+import { useCropUploadField } from './use-crop-upload-field';
 
 /** 预览缩略图。PC 悬停显示删除，H5 删除在右上角垃圾桶按钮。 */
 const PictureThumb: FC<{ index: number; shape?: CropShape }> = (props) => {

@@ -1,9 +1,9 @@
 import { useTranslate } from '@antd-ui/config-provider';
 import type { FC } from 'react';
-import { canRemoveCount } from './count.ts';
-import { i18n } from './i18n/index.ts';
-import type { CropUploadRemoveProps } from './types.ts';
-import { useCropUploadField } from './use-crop-upload-field.ts';
+import { canRemoveCount } from './count';
+import { i18n } from './i18n/index';
+import type { CropUploadRemoveProps } from './types';
+import { useCropUploadField } from './use-crop-upload-field';
 
 /** 清除字段图片。无值、禁用或移动端时不渲染；H5 删除在图片右上角垃圾桶按钮。 */
 export const CropUploadRemove: FC<CropUploadRemoveProps> = (props) => {

@@ -5,9 +5,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { cropImageFile } from '../src/crop-image.ts';
-import { CropUpload } from '../src/index.ts';
-import { zh } from '../src/i18n/locales/zh-cn.ts';
+import { cropImageFile } from '../src/crop-image';
+import { CropUpload } from '../src/index';
+import { zh } from '../src/i18n/locales/zh-cn';
 
 vi.mock('react-easy-crop', async () => {
   const React = await import('react');

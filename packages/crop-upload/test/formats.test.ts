@@ -4,7 +4,7 @@ import {
   formatsToAccept,
   isAcceptedFile,
   resolveAccept,
-} from '../src/formats.ts';
+} from '../src/formats';
 
 describe('formats', () => {
   test('默认 accept 覆盖 jpg jpeg png gif webp', () => {

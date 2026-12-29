@@ -3,12 +3,12 @@ import { Image } from 'antd';
 import type { UploadFile } from 'antd';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FC } from 'react';
-import { canRemoveCount, fromValues, resolveCountLimits, toValues } from './count.ts';
-import { CropUploadFieldContext } from './context.ts';
-import { ensureCropUploadFieldStyles } from './field-styles.ts';
-import { resolveAccept } from './formats.ts';
-import { CropUploadLayoutView } from './layouts.tsx';
-import type { CropUploadPreset, OwnProps } from './types.ts';
+import { canRemoveCount, fromValues, resolveCountLimits, toValues } from './count';
+import { CropUploadFieldContext } from './context';
+import { ensureCropUploadFieldStyles } from './field-styles';
+import { resolveAccept } from './formats';
+import { CropUploadLayoutView } from './layouts';
+import type { CropUploadPreset, OwnProps } from './types';
 
 function isBlobUrl(url: string | undefined): url is string {
   return !!url && url.startsWith('blob:');

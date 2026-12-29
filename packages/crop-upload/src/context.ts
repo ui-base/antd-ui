@@ -1,7 +1,7 @@
 import type { UploadFile } from 'antd';
 import { createContext } from 'react';
-import type { CropUploadInterceptorProps } from './crop-upload-interceptor.tsx';
-import type { CropShape } from './types.ts';
+import type { CropUploadInterceptorProps } from './crop-upload-interceptor';
+import type { CropShape } from './types';
 
 /** 字段内部状态，供 slot 组件读取。 */
 export type CropUploadFieldContextValue = {

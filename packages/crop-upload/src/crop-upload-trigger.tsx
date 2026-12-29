@@ -1,15 +1,15 @@
 import { theme, Upload } from 'antd';
 import type { CSSProperties, FC } from 'react';
 import { useEffect, useMemo } from 'react';
-import { CropUploadInterceptor } from './crop-upload-interceptor.tsx';
+import { CropUploadInterceptor } from './crop-upload-interceptor';
 import {
   createCropUploadFieldTokenStyle,
   ensureCropUploadFieldStyles,
-} from './field-styles.ts';
-import { resolvePreviewSize } from './preview-size.ts';
-import { CropUploadTriggerContent } from './trigger-content.tsx';
-import type { CropUploadTriggerProps } from './types.ts';
-import { useCropUploadField } from './use-crop-upload-field.ts';
+} from './field-styles';
+import { resolvePreviewSize } from './preview-size';
+import { CropUploadTriggerContent } from './trigger-content';
+import type { CropUploadTriggerProps } from './types';
+import { useCropUploadField } from './use-crop-upload-field';
 
 const LIST_IGNORE = Upload.LIST_IGNORE;
 

@@ -1,8 +1,8 @@
-export { CropUpload } from './crop-upload.tsx';
-export { CropUploadPreview } from './crop-upload-preview.tsx';
-export { CropUploadRemove } from './crop-upload-remove.tsx';
-export { CropUploadTrigger } from './crop-upload-trigger.tsx';
-export { useCropUploadField } from './use-crop-upload-field.ts';
+export { CropUpload } from './crop-upload';
+export { CropUploadPreview } from './crop-upload-preview';
+export { CropUploadRemove } from './crop-upload-remove';
+export { CropUploadTrigger } from './crop-upload-trigger';
+export { useCropUploadField } from './use-crop-upload-field';
 export type {
   CropShape,
   CropUploadFormat,
@@ -14,6 +14,6 @@ export type {
   CropUploadTriggerVariant,
   CropUploadValue,
   OwnProps,
-} from './types.ts';
-export type { OwnProps as CropUploadProps } from './types.ts';
-export type { CropUploadFieldContextValue } from './context.ts';
+} from './types';
+export type { OwnProps as CropUploadProps } from './types';
+export type { CropUploadFieldContextValue } from './context';

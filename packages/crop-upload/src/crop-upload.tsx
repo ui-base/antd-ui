@@ -1,9 +1,9 @@
 import type { FC } from 'react';
-import { CropUploadControl } from './crop-upload-control.tsx';
-import { CropUploadPreview } from './crop-upload-preview.tsx';
-import { CropUploadRemove } from './crop-upload-remove.tsx';
-import { CropUploadTrigger } from './crop-upload-trigger.tsx';
-import type { OwnProps } from './types.ts';
+import { CropUploadControl } from './crop-upload-control';
+import { CropUploadPreview } from './crop-upload-preview';
+import { CropUploadRemove } from './crop-upload-remove';
+import { CropUploadTrigger } from './crop-upload-trigger';
+import type { OwnProps } from './types';
 
 const CropUploadRoot: FC<OwnProps> = (props) => {
   return <CropUploadControl {...props} />;

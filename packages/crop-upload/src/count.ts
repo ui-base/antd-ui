@@ -1,4 +1,4 @@
-import type { CropUploadValue } from './types.ts';
+import type { CropUploadValue } from './types';
 
 /** 把字段值规范成地址列表。 */
 export function toValues(value: CropUploadValue | undefined): string[] {

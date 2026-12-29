@@ -5,9 +5,9 @@ import { Modal, Slider, theme } from 'antd';
 import { useEffect, useMemo } from 'react';
 import type { CSSProperties, FC, ReactNode } from 'react';
 import Cropper, { type Area } from 'react-easy-crop';
-import { i18n } from './i18n/index.ts';
-import { createCropUploadTokenStyle, ensureCropUploadStyles } from './styles.ts';
-import type { CropShape } from './types.ts';
+import { i18n } from './i18n/index';
+import { createCropUploadTokenStyle, ensureCropUploadStyles } from './styles';
+import type { CropShape } from './types';
 
 const ZOOM_STEP = 0.1;
 

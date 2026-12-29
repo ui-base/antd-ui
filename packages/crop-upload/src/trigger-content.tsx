@@ -9,9 +9,9 @@ import {
 import { Button, ConfigProvider } from 'antd';
 import { useContext } from 'react';
 import type { FC } from 'react';
-import { i18n } from './i18n/index.ts';
-import type { CropUploadTriggerVariant } from './types.ts';
-import { useCropUploadField } from './use-crop-upload-field.ts';
+import { i18n } from './i18n/index';
+import type { CropUploadTriggerVariant } from './types';
+import { useCropUploadField } from './use-crop-upload-field';
 
 /** 内置触发器内容。卡片显示加号，圆形显示相机，拖拽走 antd 说明结构，按钮显示选择图片。 */
 export const CropUploadTriggerContent: FC<{

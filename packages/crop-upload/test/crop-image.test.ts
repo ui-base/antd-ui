@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { cropImageFile } from '../src/crop-image.ts';
+import { cropImageFile } from '../src/crop-image';
 
 class MockImage {
   decoding = 'async';

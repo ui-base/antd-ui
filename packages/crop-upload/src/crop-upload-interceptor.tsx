@@ -4,12 +4,12 @@ import type { UploadProps } from 'antd';
 import { Children, cloneElement, useEffect, useRef, useState } from 'react';
 import type { FC, ReactElement, ReactNode } from 'react';
 import type { Area } from 'react-easy-crop';
-import { CropDialog } from './crop-dialog.tsx';
-import { cropImageFile } from './crop-image.ts';
-import { isAcceptedFile, resolveAccept } from './formats.ts';
-import { i18n } from './i18n/index.ts';
-import { ensureCropUploadStyles } from './styles.ts';
-import type { CropShape, CropUploadSemanticName } from './types.ts';
+import { CropDialog } from './crop-dialog';
+import { cropImageFile } from './crop-image';
+import { isAcceptedFile, resolveAccept } from './formats';
+import { i18n } from './i18n/index';
+import { ensureCropUploadStyles } from './styles';
+import type { CropShape, CropUploadSemanticName } from './types';
 import type { CSSProperties } from 'react';
 
 /** 内部拦截器 props。包装 `Upload` 并打开裁剪层。 */

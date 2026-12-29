@@ -6,12 +6,12 @@ import type { CSSProperties, FC, KeyboardEvent } from 'react';
 import {
   createCropUploadFieldTokenStyle,
   ensureCropUploadFieldStyles,
-} from './field-styles.ts';
-import { CropUploadMobileRemove } from './crop-upload-mobile-remove.tsx';
-import { i18n } from './i18n/index.ts';
-import { resolvePreviewSize } from './preview-size.ts';
-import type { CropUploadPreviewProps } from './types.ts';
-import { useCropUploadField } from './use-crop-upload-field.ts';
+} from './field-styles';
+import { CropUploadMobileRemove } from './crop-upload-mobile-remove';
+import { i18n } from './i18n/index';
+import { resolvePreviewSize } from './preview-size';
+import type { CropUploadPreviewProps } from './types';
+import { useCropUploadField } from './use-crop-upload-field';
 
 function PreviewItem(props: {
   url?: string;

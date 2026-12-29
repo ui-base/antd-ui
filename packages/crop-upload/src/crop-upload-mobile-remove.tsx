@@ -2,9 +2,9 @@ import { useTranslate } from '@antd-ui/config-provider';
 import { DeleteOutlined } from '@ant-design/icons';
 import { theme } from 'antd';
 import type { FC, MouseEvent } from 'react';
-import { canRemoveCount } from './count.ts';
-import { i18n } from './i18n/index.ts';
-import { useCropUploadField } from './use-crop-upload-field.ts';
+import { canRemoveCount } from './count';
+import { i18n } from './i18n/index';
+import { useCropUploadField } from './use-crop-upload-field';
 
 /** 移动端图片右上角的删除按钮。 */
 export const CropUploadMobileRemove: FC<{ index: number }> = (props) => {

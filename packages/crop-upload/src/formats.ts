@@ -1,4 +1,4 @@
-import type { CropUploadFormat } from './types.ts';
+import type { CropUploadFormat } from './types';
 
 /** 未指定格式时允许 jpg / jpeg / png / gif / webp。 */
 export const DEFAULT_FORMATS: CropUploadFormat[] = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
