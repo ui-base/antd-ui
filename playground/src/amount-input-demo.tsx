@@ -1,4 +1,5 @@
-import { AmountInput, toDisplayAmount } from '@antd-ui/amount-input';
+import { AmountInput, AmountText, useFormatAmount } from '@antd-ui/amount-input';
+import { ConfigProvider } from '@antd-ui/config-provider';
 import { Button, Form, Segmented, Space, Typography } from 'antd';
 import { useState } from 'react';
 import type { FC, ReactNode } from 'react';
@@ -28,10 +29,8 @@ export const AmountInputDemo: FC = () => {
   const [currency, setCurrency] = useState<DisplayCurrency>('CNY');
   const [formValue, setFormValue] = useState('尚未提交');
   const rate = rates[currency];
-  const displayMin = toDisplayAmount(100, {
-    rate,
-    precision: currency === 'JPY' ? 0 : 2,
-  });
+  const format = useFormatAmount({ rate, currency });
+  const displayMin = format(100);
 
   return (
     <Space direction="vertical" size="middle" style={{ width: '100%' }}>
@@ -44,6 +43,10 @@ export const AmountInputDemo: FC = () => {
       >
         <AmountInput value={cents} currency="USD" onChange={setCents} />
         <Typography.Text>记账金额：{cents ?? '空'}</Typography.Text>
+        <Typography.Text>
+          展示金额：
+          <AmountText value={cents} currency="USD" />
+        </Typography.Text>
       </Scene>
       <Scene
         title="汇率换算"
@@ -81,6 +84,40 @@ export const AmountInputDemo: FC = () => {
         desc="currency 为 JPY 时小数位为 0，scale 仍为 100，value 为 150000 时显示 1500。"
       >
         <AmountInput defaultValue={150000} currency="JPY" suffix="JPY" min={100000} />
+      </Scene>
+      <Scene
+        title="金额展示"
+        desc="AmountText 与 AmountInput 使用相同的换算规则，支持正负着色、分段样式和按容器宽度缩小。"
+      >
+        <ConfigProvider amount={{ currency: 'CNY' }}>
+          <Space size="large" wrap>
+            <AmountText value={128000} signDisplay="exceptZero" colored />
+            <AmountText value={-3650} signDisplay="exceptZero" colored />
+            <AmountText value={0} signDisplay="exceptZero" colored />
+            <AmountText value={null} />
+          </Space>
+        </ConfigProvider>
+        <Space size="large" align="baseline" wrap>
+          <AmountText
+            value={29990}
+            currency="CNY"
+            suffix="/月"
+            style={{ fontSize: 32, fontWeight: 600 }}
+            styles={{
+              symbol: { fontSize: 18, marginInlineEnd: 2 },
+              fraction: { fontSize: 18 },
+              suffix: { fontSize: 14, fontWeight: 400 },
+            }}
+          />
+          <div style={{ width: 200, maxWidth: '100%' }}>
+            <AmountText
+              value="98765432100"
+              currency="USD"
+              autoShrink
+              style={{ fontSize: 32, fontWeight: 600 }}
+            />
+          </div>
+        </Space>
       </Scene>
       <Scene title="关闭科学计数" desc="allowExponent 为 false 时，输入字母 e 会被拒绝。">
         <AmountInput defaultValue={1234} currency="USD" allowExponent={false} />
