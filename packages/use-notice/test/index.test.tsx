@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { loadNoticeTexts, resolveLocaleCode, resolveNoticeTexts } from '../src/locale';
 import { zh } from '../src/i18n/locales/zh-cn';
+import { resetPageLock } from '../src/page-lock';
 import { useNotice } from '../src/index';
 
 function createWrapper(locale = zhCN) {
@@ -46,6 +47,7 @@ afterEach(() => {
   mockMatchMedia(false);
   Modal.destroyAll();
   document.getElementById('antd-ui-notice-mobile-toast')?.remove();
+  resetPageLock();
 });
 
 describe('locale', () => {
@@ -147,6 +149,45 @@ describe('useNotice', () => {
 
     await user.click(screen.getByRole('button', { name: '知道了' }));
     await pending;
+  });
+
+  test('alert 打开时锁住页面滚动，关闭后恢复', async () => {
+    const user = userEvent.setup();
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+    const pending = result.current.alert('锁住滚动');
+
+    expect(await screen.findByText('锁住滚动')).toBeInTheDocument();
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.body.style.position).toBe('fixed');
+
+    await user.click(screen.getByRole('button', { name: '知道了' }));
+    await pending;
+    await waitFor(() => {
+      expect(document.documentElement.style.overflow).toBe('');
+      expect(document.body.style.position).toBe('');
+    });
+  });
+
+  test('移动端 confirm 打开时锁住页面滚动', async () => {
+    mockMatchMedia(true);
+    const user = userEvent.setup();
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+
+    await waitFor(() => {
+      expect(result.current.isMobile).toBe(true);
+    });
+
+    const pending = result.current.confirm('还要继续吗？');
+    expect(await screen.findByText('还要继续吗？')).toBeInTheDocument();
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(document.body.style.position).toBe('fixed');
+
+    await user.click(screen.getByRole('button', { name: '取消' }));
+    await expect(pending).resolves.toBe(false);
+    await waitFor(() => {
+      expect(document.documentElement.style.overflow).toBe('');
+    });
   });
 
   test('跟随 antd 英文 locale', async () => {
@@ -323,6 +364,41 @@ describe('useNotice', () => {
     expect(await screen.findByText('还要继续吗？')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '再想想' }));
     await expect(cancelled).resolves.toBe(false);
+  });
+
+  test('PC confirm danger 时确认按钮为危险样式', async () => {
+    const user = userEvent.setup();
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+
+    const pending = result.current.confirm({
+      content: '确认删除？',
+      okText: '删除',
+      danger: true,
+    });
+    const okButton = await screen.findByRole('button', { name: buttonName('删除') });
+    expect(okButton.className).toContain('ant-btn-dangerous');
+    await user.click(okButton);
+    await expect(pending).resolves.toBe(true);
+  });
+
+  test('移动端 confirm danger 时确认文字为错误色', async () => {
+    mockMatchMedia(true);
+    const user = userEvent.setup();
+    const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
+
+    await waitFor(() => {
+      expect(result.current.isMobile).toBe(true);
+    });
+
+    const pending = result.current.confirm({
+      content: '确认删除？',
+      okText: '删除',
+      danger: true,
+    });
+    const okButton = await screen.findByRole('button', { name: '删除' });
+    expect(okButton.className).toContain('antd-ui-notice-action-error');
+    await user.click(okButton);
+    await expect(pending).resolves.toBe(true);
   });
 
   test('toast 与 notification 可展示内容', async () => {

@@ -7,6 +7,7 @@ import type { NoticeType } from './types';
 export type OwnProps = {
   mode: 'alert' | 'confirm';
   type?: NoticeType;
+  danger?: boolean;
   okText: ReactNode;
   cancelText: ReactNode;
   classNames?: NoticeStyleConfig['classNames'];
@@ -15,8 +16,8 @@ export type OwnProps = {
   onCancel: () => void | Promise<void>;
 };
 
-function resolveActionClass(type?: NoticeType): string {
-  if (type === 'error') {
+function resolveActionClass(type?: NoticeType, danger?: boolean): string {
+  if (danger || type === 'error') {
     return 'antd-ui-notice-action-error';
   }
   if (type === 'warning') {
@@ -80,7 +81,7 @@ export const MobileDialogActions: FC<OwnProps> = (props) => {
       <button
         type="button"
         className={mergeClassName(
-          resolveActionClass(props.type),
+          resolveActionClass(props.type, props.danger),
           props.classNames?.okButton,
         )}
         style={okStyle}

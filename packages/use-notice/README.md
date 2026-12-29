@@ -16,7 +16,7 @@ pnpm add @antd-ui/use-notice @antd-ui/config-provider @ant-design/icons antd rea
 
 `useNotice` 需要放在 antd 的 `App` 组件内使用。建议同时包裹 `@antd-ui/config-provider`，以便全局共享 `isMobile` 与 `language`。
 
-Hook 可以在服务端调用。`alert`、`confirm`、`toast`、`notification` 依赖 DOM，请在客户端事件里触发。
+Hook 可以在服务端调用。`alert`、`confirm`、`toast`、`notification` 依赖 DOM，请在客户端事件里触发。`alert` 与 `confirm` 打开期间会锁住页面滚动，关闭后恢复。
 
 ---
 
@@ -75,6 +75,11 @@ const notice = useNotice({
 
 notice.alert({ content: 'Done', okText: 'Got it' });
 notice.confirm({ content: 'Delete?', okText: 'Delete', cancelText: 'Keep' });
+notice.confirm({
+  content: '删除后不可恢复',
+  okText: '删除',
+  danger: true,
+});
 ```
 
 优先级：单次调用传入的文字 > `useNotice({ texts })` > 内置 i18n。
@@ -128,13 +133,13 @@ notice.alert({
 
 返回：
 
-| 方法                               | 说明                                       |
-| ---------------------------------- | ------------------------------------------ |
-| `alert(content \| options)`        | 提示对话框，确认后 resolve                 |
-| `confirm(content \| options)`      | 确认对话框，确认 `true`，取消 `false`      |
-| `toast(content \| options)`        | 轻提示。PC 使用 Message，H5 使用居中 Toast |
-| `notification(content \| options)` | 通知提醒。H5 置于顶部                      |
-| `isMobile`                         | 当前是否为移动端，来自全局配置             |
+| 方法                               | 说明                                                                   |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| `alert(content \| options)`        | 提示对话框，确认后 resolve                                             |
+| `confirm(content \| options)`      | 确认对话框，确认 `true`，取消 `false`。`danger: true` 时确认按钮为红色 |
+| `toast(content \| options)`        | 轻提示。PC 使用 Message，H5 使用居中 Toast                             |
+| `notification(content \| options)` | 通知提醒。H5 置于顶部                                                  |
+| `isMobile`                         | 当前是否为移动端，来自全局配置                                         |
 
 `toast` 与 `notification` 的 `duration` 单位为毫秒。toast 默认 `2000`，notification 默认 `4500`。
 

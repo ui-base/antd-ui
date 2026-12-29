@@ -29,7 +29,7 @@ const alertKeys = [
   'maskClosable',
   ...styleKeys,
 ];
-const confirmKeys = [...alertKeys, 'cancelText', 'onCancel'];
+const confirmKeys = [...alertKeys, 'cancelText', 'onCancel', 'danger'];
 const toastKeys = ['content', 'type', 'duration', ...styleKeys];
 const notificationKeys = ['title', 'content', 'type', 'duration', ...styleKeys];
 

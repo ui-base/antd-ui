@@ -13,3 +13,7 @@
 用法改为只包裹 `@antd-ui/config-provider`，通过其 `locale` 与 `theme` 配置语言和主题。
 
 `toast` 与 `notification` 的 `duration` 单位为毫秒。toast 默认 2000，notification 默认 4500。
+
+`confirm` 支持 `danger`。开启后 PC 确认按钮为红色，H5 确认文字为红色。
+
+`alert` 与 `confirm` 打开期间锁住页面滚动，关闭后恢复。

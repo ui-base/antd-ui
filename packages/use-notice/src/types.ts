@@ -48,6 +48,11 @@ export type ConfirmOptions = DialogBaseOptions & {
   /** 取消按钮文字。未传时使用内置 i18n 或 `useNotice` 的 `texts`。 */
   cancelText?: ReactNode;
   onCancel?: () => void | Promise<void>;
+  /**
+   * 确认按钮使用危险样式。PC 为红色按钮，H5 为红色确认文字。
+   * 默认值：`false`
+   */
+  danger?: boolean;
 };
 
 /** `toast` 参数。也可直接传入内容节点。 */
