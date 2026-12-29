@@ -4,7 +4,7 @@ import type {
   ConfirmOptions,
   NotificationOptions,
   ToastOptions,
-} from './types.ts';
+} from './types';
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return (

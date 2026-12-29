@@ -1,4 +1,4 @@
-export { useNotice } from './use-notice.tsx';
+export { useNotice } from './use-notice';
 export type {
   AlertOptions,
   ConfirmOptions,
@@ -9,4 +9,4 @@ export type {
   ToastOptions,
   UseNoticeOptions,
   UseNoticeResult,
-} from './types.ts';
+} from './types';

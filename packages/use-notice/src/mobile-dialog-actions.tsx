@@ -1,8 +1,8 @@
 import type { NoticeStyleConfig } from '@antd-ui/config-provider';
 import { useRef, useState } from 'react';
 import type { CSSProperties, FC, ReactNode } from 'react';
-import { pickSemanticClass, pickSemanticStyle } from './semantic.ts';
-import type { NoticeType } from './types.ts';
+import { pickSemanticClass, pickSemanticStyle } from './semantic';
+import type { NoticeType } from './types';
 
 export type OwnProps = {
   mode: 'alert' | 'confirm';

@@ -7,10 +7,10 @@ import {
 } from '@ant-design/icons';
 import { createRoot, type Root } from 'react-dom/client';
 import type { CSSProperties, FC, ReactNode } from 'react';
-import { pickSemanticClass, pickSemanticStyle } from './semantic.ts';
-import { applyNoticeTokenStyle } from './token.ts';
-import type { NoticeType } from './types.ts';
-import { ensureNoticeStyles } from './styles.ts';
+import { pickSemanticClass, pickSemanticStyle } from './semantic';
+import { applyNoticeTokenStyle } from './token';
+import type { NoticeType } from './types';
+import { ensureNoticeStyles } from './styles';
 
 type ToastIconProps = {
   type: NoticeType;

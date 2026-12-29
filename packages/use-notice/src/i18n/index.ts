@@ -1,6 +1,6 @@
 import { createI18n, loadI18nLocale } from '@antd-ui/config-provider';
-import { en } from './locales/en-us.ts';
-import { zh } from './locales/zh-cn.ts';
+import { en } from './locales/en-us';
+import { zh } from './locales/zh-cn';
 
 /** use-notice 内置按钮文案。中英同步，其余语言按文件懒加载。 */
 export const i18n = createI18n({

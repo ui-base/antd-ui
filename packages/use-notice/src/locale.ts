@@ -1,12 +1,19 @@
 import { resolveI18nLanguage } from '@antd-ui/config-provider';
-import { i18n } from './i18n/index.ts';
-import type { NoticeTexts, ResolvedNoticeTexts } from './types.ts';
+import { i18n } from './i18n/index';
+import type { NoticeTexts, ResolvedNoticeTexts } from './types';
 
 const fallbackLocale = 'zh-CN';
 
-/** 将语言码规范到闭集中的 BCP 47 写法。 */
-export function resolveLocaleCode(input?: string): string {
-  return resolveI18nLanguage(input ?? '') ?? fallbackLocale;
+/** 将语言码规范到闭集中的 BCP 47 写法。无法识别时回退 `fallbackLanguage`。 */
+export function resolveLocaleCode(
+  input?: string,
+  fallbackLanguage: string = fallbackLocale,
+): string {
+  return (
+    resolveI18nLanguage(input ?? '') ??
+    resolveI18nLanguage(fallbackLanguage) ??
+    fallbackLocale
+  );
 }
 
 function mergeNoticeTexts(

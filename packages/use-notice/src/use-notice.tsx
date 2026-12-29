@@ -3,24 +3,24 @@ import type { NoticeStyleConfig } from '@antd-ui/config-provider';
 import { App, theme } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { i18n } from './i18n/index.ts';
-import { resolveLocaleCode, resolveNoticeTexts } from './locale.ts';
-import { mergeNoticeStyleConfig } from './merge-style.ts';
-import { MobileDialogActions } from './mobile-dialog-actions.tsx';
+import { i18n } from './i18n/index';
+import { resolveLocaleCode, resolveNoticeTexts } from './locale';
+import { mergeNoticeStyleConfig } from './merge-style';
+import { MobileDialogActions } from './mobile-dialog-actions';
 import {
   pickSemanticClass,
   pickSemanticStyle,
   resolveMobileDialogWidth,
-} from './semantic.ts';
-import { showMobileToast } from './mobile-toast.tsx';
+} from './semantic';
+import { showMobileToast } from './mobile-toast';
 import {
   normalizeAlert,
   normalizeConfirm,
   normalizeNotification,
   normalizeToast,
-} from './normalize.ts';
-import { ensureNoticeStyles } from './styles.ts';
-import { createNoticeTokenStyle } from './token.ts';
+} from './normalize';
+import { ensureNoticeStyles } from './styles';
+import { createNoticeTokenStyle } from './token';
 import type {
   AlertOptions,
   ConfirmOptions,
@@ -29,7 +29,7 @@ import type {
   ToastOptions,
   UseNoticeOptions,
   UseNoticeResult,
-} from './types.ts';
+} from './types';
 
 function resolveAlertOpen(
   modal: ReturnType<typeof App.useApp>['modal'],
@@ -99,11 +99,11 @@ function mergeStyle(
  * `classNames` / `styles`。
  */
 export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
-  const { isMobile, language, components } = useConfig();
+  const { isMobile, language, fallbackLanguage, components } = useConfig();
   const { token } = theme.useToken();
   const { modal, message, notification } = App.useApp();
   const translate = useTranslate(i18n);
-  const locale = resolveLocaleCode(options?.locale ?? language);
+  const locale = resolveLocaleCode(options?.locale ?? language, fallbackLanguage);
   const [packVersion, setPackVersion] = useState(0);
   const texts = options?.locale
     ? resolveNoticeTexts({

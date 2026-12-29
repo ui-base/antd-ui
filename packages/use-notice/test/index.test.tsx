@@ -6,9 +6,9 @@ import { render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { loadNoticeTexts, resolveLocaleCode, resolveNoticeTexts } from '../src/locale.ts';
-import { zh } from '../src/i18n/locales/zh-cn.ts';
-import { useNotice } from '../src/index.ts';
+import { loadNoticeTexts, resolveLocaleCode, resolveNoticeTexts } from '../src/locale';
+import { zh } from '../src/i18n/locales/zh-cn';
+import { useNotice } from '../src/index';
 
 function createWrapper(locale = zhCN) {
   return function Wrapper(props: { children: ReactNode }) {
@@ -62,6 +62,7 @@ describe('locale', () => {
     expect(resolveLocaleCode('by_BY')).toBe('be-BY');
     expect(resolveLocaleCode('tk_TK')).toBe('tk-TM');
     expect(resolveLocaleCode('sq')).toBe('sq-AL');
+    expect(resolveLocaleCode('xx-YY', 'en-US')).toBe('en-US');
   });
 
   test('自定义文字覆盖内置 i18n', () => {
@@ -155,6 +156,123 @@ describe('useNotice', () => {
     void result.current.alert('Saved');
 
     expect(await screen.findByRole('button', { name: 'Got it' })).toBeInTheDocument();
+  });
+
+  test('挂载后切换语言，alert 按钮跟随新语言', async () => {
+    const user = userEvent.setup();
+
+    function AlertButton() {
+      const notice = useNotice();
+      return (
+        <button type="button" onClick={() => void notice.alert('切换后')}>
+          alert
+        </button>
+      );
+    }
+
+    function Demo(props: { locale: typeof zhCN }) {
+      return (
+        <ConfigProvider locale={props.locale}>
+          <AntdUiConfigProvider>
+            <App>
+              <AlertButton />
+            </App>
+          </AntdUiConfigProvider>
+        </ConfigProvider>
+      );
+    }
+
+    const { rerender } = render(<Demo locale={zhCN} />);
+    await user.click(screen.getByRole('button', { name: 'alert' }));
+    expect(await screen.findByRole('button', { name: '知道了' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '知道了' }));
+
+    rerender(<Demo locale={enUS} />);
+    await user.click(screen.getByRole('button', { name: 'alert' }));
+    expect(await screen.findByRole('button', { name: 'Got it' })).toBeInTheDocument();
+  });
+
+  test('移动端挂载后切换语言，alert 与 confirm 按钮跟随新语言', async () => {
+    mockMatchMedia(true);
+    const user = userEvent.setup();
+
+    function NoticeButtons() {
+      const notice = useNotice();
+      return (
+        <>
+          <button type="button" onClick={() => void notice.alert('切换后')}>
+            alert
+          </button>
+          <button type="button" onClick={() => void notice.confirm('确认切换')}>
+            confirm
+          </button>
+        </>
+      );
+    }
+
+    function Demo(props: { locale: typeof zhCN }) {
+      return (
+        <ConfigProvider locale={props.locale}>
+          <AntdUiConfigProvider isMobile>
+            <App>
+              <NoticeButtons />
+            </App>
+          </AntdUiConfigProvider>
+        </ConfigProvider>
+      );
+    }
+
+    const { rerender } = render(<Demo locale={zhCN} />);
+    await user.click(screen.getByRole('button', { name: 'alert' }));
+    expect(await screen.findByRole('button', { name: '知道了' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '知道了' }));
+
+    rerender(<Demo locale={enUS} />);
+    await user.click(screen.getByRole('button', { name: 'alert' }));
+    expect(await screen.findByRole('button', { name: 'Got it' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Got it' }));
+
+    await user.click(screen.getByRole('button', { name: 'confirm' }));
+    expect(await screen.findByRole('button', { name: 'OK' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+  });
+
+  test('移动端挂载后切换到日文，alert 按钮跟随新语言', async () => {
+    mockMatchMedia(true);
+    const user = userEvent.setup();
+
+    function AlertButton() {
+      const notice = useNotice();
+      return (
+        <button type="button" onClick={() => void notice.alert('切换后')}>
+          alert
+        </button>
+      );
+    }
+
+    function Demo(props: { language: string }) {
+      return (
+        <ConfigProvider locale={zhCN}>
+          <AntdUiConfigProvider isMobile language={props.language}>
+            <App>
+              <AlertButton />
+            </App>
+          </AntdUiConfigProvider>
+        </ConfigProvider>
+      );
+    }
+
+    const { rerender } = render(<Demo language="zh-CN" />);
+    await user.click(screen.getByRole('button', { name: 'alert' }));
+    expect(await screen.findByRole('button', { name: '知道了' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '知道了' }));
+
+    rerender(<Demo language="ja-JP" />);
+    await loadNoticeTexts({ locale: 'ja-JP' });
+    await user.click(screen.getByRole('button', { name: 'alert' }));
+    expect(
+      await screen.findByRole('button', { name: buttonName('了解') }),
+    ).toBeInTheDocument();
   });
 
   test('日文 locale 会加载对应按钮文案', async () => {

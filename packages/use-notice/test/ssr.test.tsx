@@ -5,9 +5,9 @@ import { App, ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
-import { showMobileToast } from '../src/mobile-toast.tsx';
-import { ensureNoticeStyles } from '../src/styles.ts';
-import { useNotice } from '../src/index.ts';
+import { showMobileToast } from '../src/mobile-toast';
+import { ensureNoticeStyles } from '../src/styles';
+import { useNotice } from '../src/index';
 
 function Probe() {
   const notice = useNotice();
