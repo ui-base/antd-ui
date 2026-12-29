@@ -5,8 +5,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { AdaptiveSelect } from '../src/index.ts';
-import { flattenOptions } from '../src/options.ts';
+import { AdaptiveSelect } from '../src/index';
+import { flattenOptions } from '../src/options';
 
 const options = [
   { value: 'apple', label: '苹果' },
@@ -160,7 +160,7 @@ describe('AdaptiveSelect', () => {
     expect(bodyStyle).not.toContain('padding: 0');
     expect(bodyStyle).toContain('--antd-ui-adaptive-select-color-text');
     expect(bodyStyle).toContain('--antd-ui-adaptive-select-color-bg');
-    expect(bodyStyle).toContain('--antd-ui-adaptive-select-option-height: 44px');
+    expect(bodyStyle).toContain('--antd-ui-adaptive-select-option-height: 52px');
     expect(document.documentElement.style.overflow).toBe('hidden');
     expect(document.body.style.overflow).toBe('hidden');
     expect(document.body.style.position).toBe('fixed');

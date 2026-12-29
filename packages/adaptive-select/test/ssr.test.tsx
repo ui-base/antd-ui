@@ -4,7 +4,7 @@ import { ConfigProvider } from '@antd-ui/config-provider';
 import { ConfigProvider as AntdConfigProvider } from 'antd';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
-import { AdaptiveSelect } from '../src/index.ts';
+import { AdaptiveSelect } from '../src/index';
 
 describe('SSR', () => {
   test('无 DOM 时可渲染选择器', () => {

@@ -1,6 +1,6 @@
 import type { DefaultOptionType } from 'antd/es/select';
 import type { ReactNode } from 'react';
-import type { SelectOption } from './types.ts';
+import type { SelectOption } from './types';
 
 function readText(value: ReactNode, fallback: string): string {
   if (typeof value === 'string' || typeof value === 'number') {

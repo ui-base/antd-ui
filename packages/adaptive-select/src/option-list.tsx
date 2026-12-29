@@ -1,7 +1,7 @@
 import { CheckOutlined } from '@ant-design/icons';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { FC, ReactNode } from 'react';
-import type { SelectOption } from './types.ts';
+import type { SelectOption } from './types';
 
 const useIsomorphicLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;

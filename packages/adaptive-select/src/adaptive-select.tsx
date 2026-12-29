@@ -3,8 +3,8 @@ import { CheckOutlined } from '@ant-design/icons';
 import { Select } from 'antd';
 import { useState } from 'react';
 import type { FC } from 'react';
-import { MobileSelect } from './mobile-select.tsx';
-import type { OwnProps } from './types.ts';
+import { MobileSelect } from './mobile-select';
+import type { OwnProps } from './types';
 
 /**
  * 响应式选择器。PC 使用 antd Select 下拉；H5 使用底部抽屉和选项列表。

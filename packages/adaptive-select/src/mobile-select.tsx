@@ -2,10 +2,10 @@ import { AdaptiveSelectOverlay } from '@antd-ui/adaptive-select-overlay';
 import { ConfigProvider, Input, Select, theme } from 'antd';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import type { FC, ReactNode } from 'react';
-import { OptionList } from './option-list.tsx';
-import { filterOptions, flattenOptions } from './options.ts';
-import { createAdaptiveSelectTokenStyle, ensureAdaptiveSelectStyles } from './styles.ts';
-import type { OwnProps, SelectOption } from './types.ts';
+import { OptionList } from './option-list';
+import { filterOptions, flattenOptions } from './options';
+import { createAdaptiveSelectTokenStyle, ensureAdaptiveSelectStyles } from './styles';
+import type { OwnProps, SelectOption } from './types';
 
 type RawValue = string | number;
 type LabeledValue = { value: RawValue; label?: ReactNode };
