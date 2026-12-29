@@ -25,6 +25,7 @@ import { AdaptiveModalDemo } from './adaptive-modal-demo';
 import { AdaptiveSelectDemo } from './adaptive-select-demo';
 import { AdaptiveTabsDemo } from './adaptive-tabs-demo';
 import { AdaptiveTooltipDemo } from './adaptive-tooltip-demo';
+import { AmountInputDemo } from './amount-input-demo';
 import { CopyIconDemo } from './copy-icon-demo';
 import { CropUploadDemo } from './crop-upload-demo';
 import { loadAntdLocale } from './load-antd-locale';
@@ -226,6 +227,11 @@ export function App() {
                   key: 'quantity-input',
                   label: '数量输入 · quantity-input',
                   children: <QuantityInputDemo />,
+                },
+                {
+                  key: 'amount-input',
+                  label: '金额输入 · amount-input',
+                  children: <AmountInputDemo />,
                 },
                 {
                   key: 'copy-icon',

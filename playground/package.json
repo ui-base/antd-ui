@@ -18,6 +18,7 @@
     "@antd-ui/crop-upload": "workspace:*",
     "@antd-ui/crop-upload-form-item": "workspace:*",
     "@antd-ui/quantity-input": "workspace:*",
+    "@antd-ui/amount-input": "workspace:*",
     "@antd-ui/copy-icon": "workspace:*",
     "@antd-ui/tiptap": "workspace:*",
     "@antd-ui/use-notice": "workspace:*",
