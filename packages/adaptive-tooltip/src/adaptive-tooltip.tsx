@@ -10,8 +10,8 @@ import {
   useState,
 } from 'react';
 import type { FC, MouseEvent, PointerEvent, ReactElement, ReactNode } from 'react';
-import { ensureAdaptiveTooltipStyles } from './styles.ts';
-import type { OwnProps } from './types.ts';
+import { ensureAdaptiveTooltipStyles } from './styles';
+import type { OwnProps } from './types';
 
 const LONG_PRESS_DELAY = 500;
 /** 提示默认展示时长，单位毫秒。 */

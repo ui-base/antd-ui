@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { AdaptiveTooltip } from '../src/index.ts';
+import { AdaptiveTooltip } from '../src/index';
 
 function Wrapper(props: { children: ReactNode; isMobile?: boolean }) {
   return (
