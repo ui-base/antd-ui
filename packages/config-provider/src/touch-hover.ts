@@ -1,18 +1,18 @@
 import type { CSSObject, Transformer } from '@ant-design/cssinjs';
 
-/** 触屏模式 class，挂在 `document.documentElement` 上。 */
-export const TOUCH_CLASS = 'antd-ui-touch';
+/** 移动端 class，挂在 `document.documentElement` 上。业务可用 `html.antd-ui-mobile` 写 H5 样式。 */
+export const MOBILE_CLASS = 'antd-ui-mobile';
 
 /**
- * 触屏守卫。`:hover` 只在 `html` 未挂触屏 class 时生效。
+ * 触屏守卫。`:hover` 只在 `html` 未挂移动端 class 时生效。
  * 用 `:where()` 包住 html 条件，避免改写后抬高特异性、压过禁用态文字颜色。
  */
-export const HOVER_GUARD = `:where(html:not(.${TOUCH_CLASS}))`;
+export const HOVER_GUARD = `:where(html:not(.${MOBILE_CLASS}))`;
 /**
  * 触屏按下态。触屏下把原来的 hover 反馈接到 `:active`。
  * 同样用 `:where()`，保持与原始 hover 选择器相同的特异性。
  */
-export const TOUCH_SELECTOR = `:where(html.${TOUCH_CLASS})`;
+export const TOUCH_SELECTOR = `:where(html.${MOBILE_CLASS})`;
 const HOVER_PSEUDO = /(^|[^\\]):hover\b/;
 const HOVER_PSEUDO_ALL = /(^|[^\\]):hover\b/g;
 /**

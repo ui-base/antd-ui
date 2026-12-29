@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { mergeHostTheme, MOTION_DEFAULTS } from '../src/merge-theme';
+import {
+  DEFAULT_FONT_SIZE,
+  mergeHostTheme,
+  MOTION_DEFAULTS,
+  resolveHostFontSize,
+} from '../src/merge-theme';
 
 describe('mergeHostTheme', () => {
   test('未配置时写入加快后的动画时长', () => {
@@ -61,5 +66,40 @@ describe('mergeHostTheme', () => {
         motionDurationSlow: '0.15s',
       },
     });
+  });
+});
+
+describe('resolveHostFontSize', () => {
+  test('PC 默认 14，H5 固定 16', () => {
+    expect(resolveHostFontSize({ isMobile: false })).toBe(DEFAULT_FONT_SIZE);
+    expect(resolveHostFontSize({ isMobile: true })).toBe(16);
+    expect(
+      resolveHostFontSize({
+        isMobile: true,
+        theme: { token: { fontSize: 18 } },
+      }),
+    ).toBe(16);
+  });
+
+  test('PC 跟随用户或外层主题字号', () => {
+    expect(
+      resolveHostFontSize({
+        isMobile: false,
+        theme: { token: { fontSize: 15 } },
+      }),
+    ).toBe(15);
+    expect(
+      resolveHostFontSize({
+        isMobile: false,
+        parentTheme: { token: { fontSize: 18 } },
+      }),
+    ).toBe(18);
+    expect(
+      resolveHostFontSize({
+        isMobile: false,
+        theme: { token: { fontSize: 15 } },
+        parentTheme: { token: { fontSize: 18 } },
+      }),
+    ).toBe(15);
   });
 });

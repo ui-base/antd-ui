@@ -38,6 +38,7 @@ function mockMatchMedia(matches: boolean) {
 
 afterEach(() => {
   mockMatchMedia(false);
+  document.documentElement.style.fontSize = '';
 });
 
 describe('language', () => {
@@ -246,6 +247,49 @@ describe('ConfigProvider', () => {
     expect(getComputedStyle(mobileButton).fontSize).toBe('16px');
     expect(getComputedStyle(mobileButton).height).toBe('40px');
     expect(mobileButton.className).not.toContain('ant-btn-lg');
+  });
+
+  test('把当前正文字号写到 html，作为 rem 基准', () => {
+    document.documentElement.style.fontSize = '20px';
+
+    const { rerender, unmount } = render(
+      <ConfigProvider isMobile={false}>
+        <Button>保存</Button>
+      </ConfigProvider>,
+    );
+
+    expect(document.documentElement.style.fontSize).toBe('14px');
+
+    rerender(
+      <ConfigProvider isMobile>
+        <Button>保存</Button>
+      </ConfigProvider>,
+    );
+
+    expect(document.documentElement.style.fontSize).toBe('16px');
+
+    rerender(
+      <ConfigProvider isMobile={false} theme={{ token: { fontSize: 15 } }}>
+        <Button>保存</Button>
+      </ConfigProvider>,
+    );
+
+    expect(document.documentElement.style.fontSize).toBe('15px');
+
+    unmount();
+    expect(document.documentElement.style.fontSize).toBe('20px');
+  });
+
+  test('PC 时 html 字号跟随外层 antd 主题', () => {
+    render(
+      <AntdConfigProvider theme={{ token: { fontSize: 18 } }}>
+        <ConfigProvider isMobile={false}>
+          <Button>保存</Button>
+        </ConfigProvider>
+      </AntdConfigProvider>,
+    );
+
+    expect(document.documentElement.style.fontSize).toBe('18px');
   });
 
   test('可通过 props 覆盖 isMobile 与 language', () => {

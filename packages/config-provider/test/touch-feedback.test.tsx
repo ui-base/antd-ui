@@ -51,7 +51,7 @@ import {
   rewriteHoverCssObject,
   rewriteHoverCssText,
   rewriteHoverSelector,
-  TOUCH_CLASS,
+  MOBILE_CLASS,
   TOUCH_SELECTOR,
 } from '../src/touch-hover';
 
@@ -77,7 +77,7 @@ function hoverSelectorParts(css: string): string[] {
 }
 
 afterEach(() => {
-  document.documentElement.classList.remove(TOUCH_CLASS);
+  document.documentElement.classList.remove(MOBILE_CLASS);
 });
 
 describe('rewriteHoverSelector', () => {
@@ -164,7 +164,7 @@ describe('rewriteHoverCssText', () => {
 });
 
 describe('触屏反馈', () => {
-  test('移动端挂上触屏 class，并注入反馈样式', async () => {
+  test('移动端挂上 antd-ui-mobile，并注入反馈样式', async () => {
     render(
       <Wrapper isMobile>
         <Button>保存</Button>
@@ -172,11 +172,24 @@ describe('触屏反馈', () => {
     );
 
     await waitFor(() => {
-      expect(document.documentElement.classList.contains(TOUCH_CLASS)).toBe(true);
+      expect(document.documentElement.classList.contains(MOBILE_CLASS)).toBe(true);
+      expect(MOBILE_CLASS).toBe('antd-ui-mobile');
     });
     expect(
       document.getElementById('antd-ui-touch-feedback-style')?.textContent,
     ).toContain('.ant-btn::after');
+    expect(
+      document.getElementById('antd-ui-touch-feedback-style')?.textContent,
+    ).toContain('outline: none !important');
+    expect(
+      document.getElementById('antd-ui-touch-feedback-style')?.textContent,
+    ).toContain('html.antd-ui-mobile *');
+    expect(
+      document.getElementById('antd-ui-touch-feedback-style')?.textContent,
+    ).toContain('-webkit-tap-highlight-color: rgba(0, 0, 0, 0)');
+    expect(
+      document.getElementById('antd-ui-touch-feedback-style')?.textContent,
+    ).toContain('-webkit-tap-highlight-color: transparent');
     expect(
       document.getElementById('antd-ui-touch-feedback-style')?.textContent,
     ).toContain(
@@ -188,7 +201,7 @@ describe('触屏反馈', () => {
     expect(screen.getByRole('button', { name: /保\s*存/ })).toBeInTheDocument();
   });
 
-  test('桌面端不挂触屏 class', async () => {
+  test('桌面端不挂 antd-ui-mobile', async () => {
     render(
       <Wrapper isMobile={false}>
         <Button>保存</Button>
@@ -198,7 +211,10 @@ describe('触屏反馈', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /保\s*存/ })).toBeInTheDocument();
     });
-    expect(document.documentElement.classList.contains(TOUCH_CLASS)).toBe(false);
+    expect(document.documentElement.classList.contains(MOBILE_CLASS)).toBe(false);
+    expect(
+      document.getElementById('antd-ui-touch-feedback-style')?.textContent,
+    ).toContain('outline: none !important');
   });
 
   test('antd 组件的 hover 规则在写入前被改写', () => {
@@ -301,7 +317,7 @@ describe('触屏反馈', () => {
     expect(checkboxHover.every((part) => part.startsWith(`${HOVER_GUARD} `))).toBe(true);
     expect(readStyleText()).toContain(TOUCH_SELECTOR);
     expect(readStyleText()).toMatch(
-      /:where\(html\.antd-ui-touch\) [^{]*ant-picker-cell:active:where\(:not\(:disabled\):not\(\[disabled\]\):not\(\[aria-disabled="true"\]\):not\(\[class\*="-disabled"\]\)\)/,
+      /:where\(html\.antd-ui-mobile\) [^{]*ant-picker-cell:active:where\(:not\(:disabled\):not\(\[disabled\]\):not\(\[aria-disabled="true"\]\):not\(\[class\*="-disabled"\]\)\)/,
     );
     expect(readStyleText()).toContain(':where(html');
     expect(

@@ -1,6 +1,6 @@
 # @antd-ui/config-provider
 
-共享配置 Provider，透传 antd `ConfigProvider` 的参数，并全局提供 `isMobile`、`language` 与 `fallbackLanguage`，供其它组件和钩子读取。项目只需包裹这一层。未配置动画时长时，会把默认值加快到 `0.05s / 0.1s / 0.15s`（antd 默认是 `0.1s / 0.2s / 0.3s`）；已经写下的 `motionDurationFast` / `motionDurationMid` / `motionDurationSlow`、`motionUnit`、`motionBase` 或 `motion: false` 会保留。H5 时会把 antd 默认字号调到 `16`、控件高度调到 `40`，让按钮和正文在真机上保持可读、可点，不必在每个组件里单独放大。同时启用触屏反馈：去掉 hover 粘滞和点击水波纹，按下反馈接近 antd-mobile。桌面端仍保留 antd 原有 hover 与水波纹。
+共享配置 Provider，透传 antd `ConfigProvider` 的参数，并全局提供 `isMobile`、`language` 与 `fallbackLanguage`，供其它组件和钩子读取。项目只需包裹这一层。未配置动画时长时，会把默认值加快到 `0.05s / 0.1s / 0.15s`（antd 默认是 `0.1s / 0.2s / 0.3s`）；已经写下的 `motionDurationFast` / `motionDurationMid` / `motionDurationSlow`、`motionUnit`、`motionBase` 或 `motion: false` 会保留。H5 时会把 antd 默认字号调到 `16`、控件高度调到 `40`，让按钮和正文在真机上保持可读、可点，不必在每个组件里单独放大。客户端挂载后还会把当前正文字号写到 `html`：PC 默认 `14px`，H5 为 `16px`；PC 若配置了 `theme.token.fontSize` 或外层 antd 主题字号，则跟随该值。业务文字可用 `rem`，`1rem` 等于当前端正文。H5 时会在 `html` 挂上 `antd-ui-mobile`，业务可用 `html.antd-ui-mobile` 写移动端样式。同时启用触屏反馈：去掉 hover 粘滞和点击水波纹，按下反馈接近 antd-mobile。桌面端仍保留 antd 原有 hover 与水波纹。焦点 `outline` 会全局去掉，包括键盘焦点框。
 
 未传 `isMobile` 时，按视口宽度自动判断；未传 `language` 时，依次跟随 `locale`、外层 antd locale、浏览器语言，最终回退 `fallbackLanguage`（默认 `zh-CN`）。语言码使用与 antd locale 对齐的 BCP 47 闭集（如 `zh-CN`、`en-US`、`ja-JP`）。`zh_CN`、`zh-cn`、`ZH_CN` 等横线 / 下划线 / 大小写写法，以及 antd 的 `by`、`tk_TK`、`uz-latn` 会归一到规范码。无法识别时使用 `fallbackLanguage`。
 
@@ -64,7 +64,7 @@ export function AppDemo({ children }: { children?: React.ReactNode }) {
 </ConfigProvider>
 ```
 
-主题色、圆角、字号和动画时长都通过 `theme` 配置。若要关闭动画，设置 `theme.token.motion = false`。H5 会覆盖 `fontSize` 与 `controlHeight`，并自动启用触屏反馈，不必再单独包裹其它组件。仍可放在外层 antd `ConfigProvider` 内部，外层已配置的 locale 与动画时长会继续生效。组件局部样式可通过 `components` 下发：
+主题色、圆角、字号和动画时长都通过 `theme` 配置。若要关闭动画，设置 `theme.token.motion = false`。H5 会覆盖 `fontSize` 与 `controlHeight`，并自动启用触屏反馈，不必再单独包裹其它组件。仍可放在外层 antd `ConfigProvider` 内部，外层已配置的 locale、字号与动画时长会继续生效。业务样式可用 `rem` 跟随根字号，例如正文 `1rem`、说明 `0.875rem`。组件局部样式可通过 `components` 下发：
 
 ```tsx
 <ConfigProvider components={{ notice: { className: 'notice-local' } }}>
@@ -101,13 +101,14 @@ export function AppDemo({ children }: { children?: React.ReactNode }) {
 
 未包裹 `ConfigProvider` 时，这些 Hook 仍会自动判断，便于单独使用。
 
-支持 SSR。服务端读不到视口和浏览器语言：未传 `isMobile` 时按 PC 输出，未传 `language` 且没有 locale 时回退 `fallbackLanguage`，水合后再按视口和 `navigator.language` 更新。若要首屏就准确，请显式传入 `isMobile` 与 `language`。antd 各组件的 `:hover` 会在样式写入前改写；客户端挂载后还会监听 `head` 里 `<style>` 的新增和内容变化，覆盖 SSR 之后继续插入的样式。触屏 class 和事件监听在客户端挂载后生效。`zh-CN` / `en-US` / `en-GB` 可直接渲染；其它语言请在服务端渲染前调用 `ensureI18nLanguage`。
+支持 SSR。服务端读不到视口和浏览器语言：未传 `isMobile` 时按 PC 输出，未传 `language` 且没有 locale 时回退 `fallbackLanguage`，水合后再按视口和 `navigator.language` 更新。若要首屏就准确，请显式传入 `isMobile` 与 `language`。antd 各组件的 `:hover` 会在样式写入前改写；客户端挂载后还会监听 `head` 里 `<style>` 的新增和内容变化，覆盖 SSR 之后继续插入的样式。`antd-ui-mobile`、根字号和事件监听在客户端挂载后生效。`zh-CN` / `en-US` / `en-GB` 可直接渲染；其它语言请在服务端渲染前调用 `ensureI18nLanguage`。
 
 H5 启用触屏反馈后会：
 
 - 去掉点击水波纹
 - 让 `:hover` 只在非触屏模式生效，触屏下改到未禁用元素的按下态；antd 样式在写入前改写，其它插入 `head` 的 `<style>` 由监听补齐
-- 去掉系统点击高亮
+- 去掉系统点击高亮。样式由运行时插入，并写到 H5 下的每个节点；同时提供 `transparent` 与全透明色，兼容新旧 iOS
+- 去掉焦点 `outline`，包括键盘焦点框
 - 按钮按下时叠加浅色遮罩，链接按下时降低透明度
 
 其它组件包的文案按约定组织：`src/i18n/locales/zh-cn.ts` 为母本，`en-us.ts` 同步打进主包，其余语言 `export default` 并由 `createI18n` + `loadI18nLocale` 懒加载。`en-GB` 复用英文包。语言包文件名来自闭集，源码读同级 `locales/*.ts`，发布产物读 `locales/*.js`。
