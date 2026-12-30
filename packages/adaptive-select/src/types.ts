@@ -1,8 +1,9 @@
 import type { SelectProps } from 'antd';
 import type { ReactNode } from 'react';
 
-export type OwnProps = SelectProps & {
-  /** 抽屉标题。 */
+/** H5 底部抽屉配置。PC 端忽略。 */
+export type MobileDrawerProps = {
+  /** 抽屉标题。未传时使用 `placeholder`。 */
   title?: ReactNode;
   /** 确定按钮文字。未传时跟随 antd locale，再回退 `确定`。 */
   okText?: ReactNode;
@@ -13,6 +14,11 @@ export type OwnProps = SelectProps & {
    * 默认值：`70dvh`
    */
   maxHeight?: string;
+};
+
+export type OwnProps = SelectProps & {
+  /** H5 底部抽屉配置。PC 端忽略。 */
+  mobileDrawer?: MobileDrawerProps;
 };
 
 export type SelectOption = {

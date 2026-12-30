@@ -30,12 +30,8 @@ export const AdaptiveSelect: FC<OwnProps> = (props) => {
   };
 
   if (!isMobile) {
-    const { title, okText, cancelText, maxHeight, menuItemSelectedIcon, ...selectProps } =
-      mergedProps;
-    void title;
-    void okText;
-    void cancelText;
-    void maxHeight;
+    const { mobileDrawer, menuItemSelectedIcon, ...selectProps } = mergedProps;
+    void mobileDrawer;
     return (
       <Select
         menuItemSelectedIcon={

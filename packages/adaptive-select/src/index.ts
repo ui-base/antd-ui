@@ -1,2 +1,2 @@
 export { AdaptiveSelect } from './adaptive-select';
-export type { OwnProps } from './types';
+export type { MobileDrawerProps, OwnProps } from './types';

@@ -110,6 +110,9 @@ describe('AdaptiveSelect', () => {
 
     await user.click(screen.getByRole('combobox'));
     expect(await screen.findByRole('button', { name: '确定' })).toBeInTheDocument();
+    expect(
+      document.querySelector('.antd-ui-adaptive-select-overlay-title')?.textContent,
+    ).toBe('请选择');
     expect(document.querySelector('.antd-ui-adaptive-select-list')).toBeTruthy();
     expect(
       document.querySelector(
@@ -313,5 +316,55 @@ describe('AdaptiveSelect', () => {
     await user.click(screen.getByRole('button', { name: '葡萄' }));
     await user.click(screen.getByRole('button', { name: '确定' }));
     expect(onChange).toHaveBeenCalledWith(['葡萄'], expect.anything());
+  });
+
+  test('桌面端把 title 交给 Select，不消费 mobileDrawer', async () => {
+    const user = userEvent.setup();
+    render(
+      <Wrapper isMobile={false}>
+        <AdaptiveSelect
+          title="原生标题"
+          mobileDrawer={{ title: '选择水果' }}
+          options={options}
+          placeholder="请选择"
+        />
+      </Wrapper>,
+    );
+
+    expect(document.querySelector('.ant-select')?.getAttribute('title')).toBe('原生标题');
+    await user.click(screen.getByRole('combobox'));
+    expect(await screen.findByText('苹果')).toBeInTheDocument();
+    expect(document.querySelector('.antd-ui-adaptive-select-drawer')).toBeNull();
+  });
+
+  test('移动端通过 mobileDrawer 覆盖抽屉文案和高度', async () => {
+    const user = userEvent.setup();
+    render(
+      <Wrapper isMobile>
+        <AdaptiveSelect
+          options={options}
+          placeholder="请选择"
+          mobileDrawer={{
+            title: '挑一个水果',
+            okText: '就这个',
+            cancelText: '先不选',
+            maxHeight: '50dvh',
+          }}
+        />
+      </Wrapper>,
+    );
+
+    await user.click(screen.getByRole('combobox'));
+    expect(await screen.findByText('挑一个水果')).toBeInTheDocument();
+    expect(
+      document.querySelector('.antd-ui-adaptive-select-overlay-title')?.textContent,
+    ).toBe('挑一个水果');
+    expect(screen.getByRole('button', { name: '就这个' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '先不选' })).toBeInTheDocument();
+    expect(
+      document
+        .querySelector<HTMLElement>('.ant-drawer-content-wrapper')
+        ?.getAttribute('style') ?? '',
+    ).toContain('50dvh');
   });
 });

@@ -95,7 +95,11 @@ export const MobileSelect: FC<OwnProps> = (props) => {
     const known = new Set(options.map((option) => option.value));
     return [...options, ...createdTags.filter((option) => !known.has(option.value))];
   }, [createdTags, options]);
-  const { title, okText, cancelText, maxHeight, ...selectProps } = props;
+  const { mobileDrawer, ...selectProps } = props;
+  const title = mobileDrawer?.title ?? props.placeholder;
+  const okText = mobileDrawer?.okText;
+  const cancelText = mobileDrawer?.cancelText;
+  const maxHeight = mobileDrawer?.maxHeight;
   const visibleOptions = useMemo(
     () => filterOptions(mergedOptions, keyword),
     [keyword, mergedOptions],
