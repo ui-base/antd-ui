@@ -131,7 +131,7 @@ export type OwnProps = VerificationCodeOptions &
      */
     layout?: VerificationCodeLayout;
     /**
-     * 发送成功后聚焦输入框。
+     * 发送成功后聚焦输入框并激活键盘。
      * 默认值：`true`
      */
     focusAfterSend?: boolean;

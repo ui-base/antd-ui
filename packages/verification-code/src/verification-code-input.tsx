@@ -1,8 +1,9 @@
 import { useConfig } from '@antd-ui/config-provider';
 import { ConfigProvider, Input, Space, theme } from 'antd';
-import { useImperativeHandle, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { InputRef } from 'antd';
 import type { AriaAttributes, ChangeEvent, FC } from 'react';
+import { holdSoftKeyboard } from './focus-input';
 import { normalizeCode, resolveLength } from './normalize';
 import { OtpField } from './otp-field';
 import type { OwnProps } from './types';
@@ -53,6 +54,25 @@ export const VerificationCodeInput: FC<OwnProps> = (props) => {
   const linkButton = layout === 'inline' || layout === 'otp';
   const aria = pickAria(props);
   const focusAfterSend = props.focusAfterSend ?? true;
+  const releaseHoldRef = useRef<(handover: boolean) => void>(() => {});
+
+  useEffect(() => {
+    return () => {
+      releaseHoldRef.current(false);
+    };
+  }, []);
+
+  function nativeCodeInput() {
+    return otpRef.current ?? inputRef.current?.input ?? null;
+  }
+
+  function focusCodeInput() {
+    if (otpRef.current) {
+      otpRef.current.focus();
+      return;
+    }
+    inputRef.current?.focus({ cursor: 'end' });
+  }
 
   function change(next: string) {
     const normalized = normalizeCode(next, charset, length);
@@ -93,11 +113,33 @@ export const VerificationCodeInput: FC<OwnProps> = (props) => {
         style: props.styles?.button
           ? { ...props.buttonProps?.style, ...props.styles.button }
           : props.buttonProps?.style,
+        onMouseDown: (event) => {
+          props.buttonProps?.onMouseDown?.(event);
+          // inline 的按钮在输入框里，按下时不要让 Input 抢焦点。
+          if (layout === 'inline') {
+            event.preventDefault();
+          }
+        },
+        onPointerDown: (event) => {
+          props.buttonProps?.onPointerDown?.(event);
+          if (layout === 'inline') {
+            event.stopPropagation();
+          }
+        },
       }}
-      onClick={() => {
+      onClick={(event) => {
+        // 点在 suffix 上时，antd Input 会在 click 里聚焦，键盘会提前出来。
+        if (layout === 'inline') {
+          event.stopPropagation();
+        }
+        releaseHoldRef.current(false);
+        const release = focusAfterSend ? holdSoftKeyboard(nativeCodeInput()) : () => {};
+        releaseHoldRef.current = release;
         void (async () => {
-          if ((await send()) && focusAfterSend) {
-            (otpRef.current ?? inputRef.current?.input)?.focus();
+          const ok = await send();
+          release(ok && focusAfterSend);
+          if (ok && focusAfterSend) {
+            focusCodeInput();
           }
         })();
       }}

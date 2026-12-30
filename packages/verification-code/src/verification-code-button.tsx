@@ -2,7 +2,7 @@ import { SendOutlined } from '@ant-design/icons';
 import { useLanguage, useTranslate } from '@antd-ui/config-provider';
 import { Button } from 'antd';
 import { useImperativeHandle, useRef } from 'react';
-import type { FC, ReactNode } from 'react';
+import type { FC, MouseEvent, ReactNode } from 'react';
 import { i18n } from './i18n/index';
 import type { VerificationCodeButtonProps, VerificationCodeState } from './types';
 import { formatShortSeconds, useShortCountdown } from './use-short-countdown';
@@ -14,7 +14,7 @@ type SendButtonProps = Pick<
   'sendText' | 'resendText' | 'countdownText' | 'buttonProps'
 > & {
   state: VerificationCodeState;
-  onClick?: () => void;
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
   /** 与输入框在同一行。空间不足时内置倒计时文案只显示秒数。 */
   fitInput?: boolean;
 };
@@ -67,9 +67,9 @@ export const SendButton: FC<SendButtonProps> = (props) => {
         buttonProps?.disabled
       }
       loading={state.sending}
-      onClick={() => {
+      onClick={(event) => {
         if (props.onClick) {
-          props.onClick();
+          props.onClick(event);
         } else {
           void state.send();
         }

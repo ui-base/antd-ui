@@ -301,6 +301,95 @@ describe('VerificationCodeInput', () => {
     },
   );
 
+  test.each(['compact', 'separate', 'inline'] as const)(
+    '%s 布局发送成功后聚焦输入框',
+    async (layout) => {
+      const user = userEvent.setup();
+      render(
+        <Wrapper>
+          <VerificationCodeInput layout={layout} onSend={() => 30} />
+        </Wrapper>,
+      );
+      await user.click(screen.getByRole('button', { name: /获取验证码/ }));
+      await waitFor(() => expect(screen.getByRole('textbox')).toHaveFocus());
+    },
+  );
+
+  test.each(['compact', 'inline', 'otp'] as const)(
+    '%s 布局发送完成前不聚焦输入框',
+    async (layout) => {
+      const user = userEvent.setup();
+      let finish!: (seconds: number) => void;
+      render(
+        <Wrapper>
+          <VerificationCodeInput
+            layout={layout}
+            onSend={() => new Promise((resolve) => (finish = resolve))}
+          />
+        </Wrapper>,
+      );
+      const input = screen.getByRole('textbox');
+      await user.click(screen.getByRole('button', { name: /获取验证码/ }));
+      expect(input).not.toHaveFocus();
+      expect(document.querySelector('input[aria-hidden="true"]')).toBeNull();
+      finish(30);
+      await waitFor(() => expect(input).toHaveFocus());
+    },
+  );
+
+  test.each(['compact', 'inline', 'otp'] as const)(
+    '触屏 %s 布局发送完成前不聚焦输入框，成功后再聚焦',
+    async (layout) => {
+      const original = window.matchMedia;
+      Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        configurable: true,
+        value: (query: string) => ({
+          matches: query.includes('pointer: coarse') || query.includes('hover: none'),
+          media: query,
+          onchange: null,
+          addListener: () => {},
+          removeListener: () => {},
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          dispatchEvent: () => false,
+        }),
+      });
+      try {
+        const user = userEvent.setup();
+        let finish!: (seconds: number) => void;
+        render(
+          <Wrapper>
+            <VerificationCodeInput
+              layout={layout}
+              onSend={() => new Promise((resolve) => (finish = resolve))}
+            />
+          </Wrapper>,
+        );
+        const input = screen.getByRole('textbox');
+        await user.click(screen.getByRole('button', { name: /获取验证码/ }));
+        const dummy = document.querySelector('input[aria-hidden="true"]');
+        expect(input).not.toHaveFocus();
+        expect(dummy).toHaveAttribute('inputmode', 'none');
+        expect(dummy).toHaveFocus();
+        finish(30);
+        await waitFor(() => expect(input).toHaveFocus());
+        await waitFor(() =>
+          expect(document.querySelector('input[aria-hidden="true"]')).toBeNull(),
+        );
+      } finally {
+        Object.defineProperty(window, 'matchMedia', {
+          writable: true,
+          configurable: true,
+          value: original,
+        });
+        document
+          .querySelectorAll('input[aria-hidden="true"]')
+          .forEach((node) => node.remove());
+      }
+    },
+  );
+
   test('跟随当前语言', () => {
     render(
       <Wrapper language="en-US">

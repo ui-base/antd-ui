@@ -93,7 +93,8 @@ const styles: CSSObject = {
   '@media (prefers-reduced-motion: reduce)': {
     [`${cell}-active:empty::after`]: { animationName: 'none' },
   },
-  // 真实输入框透明地盖在格子上，负责输入、粘贴和自动填充。
+  // 真实输入框盖在格子上，负责输入、粘贴和自动填充。文字由格子绘制。
+  // 不用 opacity: 0，否则部分移动端浏览器聚焦后不会弹出键盘。
   '.antd-ui-verification-code-cells > input': {
     'position': 'absolute',
     'inset': 0,
@@ -105,9 +106,15 @@ const styles: CSSObject = {
     'border': 0,
     // 不小于 16px，避免 iOS 聚焦时放大页面。
     'fontSize': 16,
-    'opacity': 0,
+    'color': 'transparent',
+    'caretColor': 'transparent',
+    'background': 'transparent',
     'cursor': 'text',
     '&:disabled': { cursor: 'not-allowed' },
+    '&::selection': {
+      color: 'transparent',
+      background: 'transparent',
+    },
   },
   '.antd-ui-verification-code .antd-ui-verification-code-input': {
     flex: '1 1 0',

@@ -79,7 +79,7 @@ export function Demo() {
 
 - `charset` 默认 `numeric`，只保留数字；`alphanumeric` 保留字母和数字；`any` 不限制。全角字符和各语言的数字会转成半角。
 - `length` 限制位数，达到时触发 `onComplete`。
-- 发送成功后自动聚焦输入框，可用 `focusAfterSend={false}` 关闭。
+- 发送成功后自动聚焦输入框并激活键盘，可用 `focusAfterSend={false}` 关闭。点击发送按钮时不会提前聚焦，也不会提前弹出键盘。
 - `autoComplete` 默认 `one-time-code`，支持填入短信验证码，并减少浏览器提示历史输入。
 
 ### 独立使用
