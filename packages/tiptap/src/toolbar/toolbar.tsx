@@ -162,7 +162,7 @@ export const TiptapToolbar: FC<TiptapToolbarProps> = (props) => {
       disabled={disabled}
       className={className}
       aria-label={label}
-      title={label}
+      mobileDrawer={{ title: label }}
       value={value}
       options={options}
       popupMatchSelectWidth={false}
