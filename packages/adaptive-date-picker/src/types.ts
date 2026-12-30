@@ -2,7 +2,8 @@ import type { DatePickerProps, TimePickerProps, TimeRangePickerProps } from 'ant
 import type { DatePicker } from 'antd';
 import type { ComponentProps, ReactNode } from 'react';
 
-type DrawerTextProps = {
+/** H5 底部抽屉配置。PC 端忽略。 */
+export type MobileDrawerProps = {
   /** 抽屉标题。 */
   title?: ReactNode;
   /** 确定按钮文字。未传时跟随 antd locale，再回退 `确定`。 */
@@ -16,9 +17,14 @@ type DrawerTextProps = {
   maxHeight?: string;
 };
 
-export type DatePickerOwnProps = DatePickerProps & DrawerTextProps;
+type DrawerConfigProps = {
+  /** H5 底部抽屉配置。PC 端忽略。 */
+  mobileDrawer?: MobileDrawerProps;
+};
+
+export type DatePickerOwnProps = DatePickerProps & DrawerConfigProps;
 export type RangePickerOwnProps = ComponentProps<typeof DatePicker.RangePicker> &
-  DrawerTextProps;
-export type TimePickerOwnProps = TimePickerProps & DrawerTextProps;
-export type TimeRangePickerOwnProps = TimeRangePickerProps & DrawerTextProps;
+  DrawerConfigProps;
+export type TimePickerOwnProps = TimePickerProps & DrawerConfigProps;
+export type TimeRangePickerOwnProps = TimeRangePickerProps & DrawerConfigProps;
 export type ModePickerOwnProps = Omit<DatePickerOwnProps, 'picker'>;

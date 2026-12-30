@@ -25,18 +25,18 @@ import { ConfigProvider } from '@antd-ui/config-provider';
 export function Demo() {
   return (
     <ConfigProvider>
-      <AdaptiveDatePicker title="选择日期" />
-      <AdaptiveDatePicker showTime title="选择日期时间" />
-      <AdaptiveDatePicker.RangePicker title="选择区间" />
-      <AdaptiveDatePicker.MonthPicker title="选择月份" />
-      <AdaptiveTimePicker title="选择时间" />
-      <AdaptiveTimePicker.RangePicker title="选择时间区间" />
+      <AdaptiveDatePicker mobileDrawer={{ title: '选择日期' }} />
+      <AdaptiveDatePicker showTime mobileDrawer={{ title: '选择日期时间' }} />
+      <AdaptiveDatePicker.RangePicker mobileDrawer={{ title: '选择区间' }} />
+      <AdaptiveDatePicker.MonthPicker mobileDrawer={{ title: '选择月份' }} />
+      <AdaptiveTimePicker mobileDrawer={{ title: '选择时间' }} />
+      <AdaptiveTimePicker.RangePicker mobileDrawer={{ title: '选择时间区间' }} />
     </ConfigProvider>
   );
 }
 ```
 
-`value`、`onChange`、`picker`、`showTime`、`disabledDate` 与 antd 一致。H5 抽屉的确定 / 取消文字默认读取 antd locale，也可通过 `okText`、`cancelText` 覆盖。H5 抽屉最高高度包含标题栏，默认 `100dvh`，可通过 `maxHeight` 覆盖，并且不会超过 `100dvh - safe-area-inset-top`。抽屉底部会留出 `safe-area-inset-bottom`；有安全区时不再叠加底栏原来的底边距。页面需设置 `viewport-fit=cover` 才能读到这块区域。
+`value`、`onChange`、`picker`、`showTime`、`disabledDate` 与 antd 一致。H5 抽屉配置放在 `mobileDrawer`：标题用 `title`，确定 / 取消文字默认读取 antd locale，也可通过 `okText`、`cancelText` 覆盖。抽屉最高高度包含标题栏，默认 `100dvh`，可通过 `maxHeight` 覆盖，并且不会超过 `100dvh - safe-area-inset-top`。抽屉底部会留出 `safe-area-inset-bottom`；有安全区时不再叠加底栏原来的底边距。页面需设置 `viewport-fit=cover` 才能读到这块区域。PC 端忽略 `mobileDrawer`。
 
 ---
 

@@ -37,7 +37,7 @@ describe('AdaptiveDatePicker', () => {
       <Wrapper isMobile>
         <AdaptiveDatePicker
           defaultValue={dayjs('2026-12-01')}
-          title="选择日期"
+          mobileDrawer={{ title: '选择日期' }}
           onChange={onChange}
         />
       </Wrapper>,
@@ -74,7 +74,10 @@ describe('AdaptiveDatePicker', () => {
     const user = userEvent.setup();
     render(
       <Wrapper isMobile>
-        <AdaptiveDatePicker defaultValue={dayjs('2026-12-01')} title="选择日期" />
+        <AdaptiveDatePicker
+          defaultValue={dayjs('2026-12-01')}
+          mobileDrawer={{ title: '选择日期' }}
+        />
       </Wrapper>,
     );
 
@@ -89,7 +92,7 @@ describe('AdaptiveDatePicker', () => {
     const user = userEvent.setup();
     render(
       <Wrapper isMobile>
-        <AdaptiveDatePicker.RangePicker title="选择区间" />
+        <AdaptiveDatePicker.RangePicker mobileDrawer={{ title: '选择区间' }} />
       </Wrapper>,
     );
 
@@ -133,7 +136,7 @@ describe('AdaptiveTimePicker', () => {
     const onChange = vi.fn();
     render(
       <Wrapper isMobile>
-        <AdaptiveTimePicker title="选择时间" onChange={onChange} />
+        <AdaptiveTimePicker mobileDrawer={{ title: '选择时间' }} onChange={onChange} />
       </Wrapper>,
     );
 
@@ -152,7 +155,7 @@ describe('AdaptiveTimePicker', () => {
     const onChange = vi.fn();
     render(
       <Wrapper isMobile>
-        <AdaptiveTimePicker title="选择时间" onChange={onChange} />
+        <AdaptiveTimePicker mobileDrawer={{ title: '选择时间' }} onChange={onChange} />
       </Wrapper>,
     );
 
@@ -173,7 +176,7 @@ describe('AdaptiveTimePicker', () => {
     const user = userEvent.setup();
     render(
       <Wrapper isMobile>
-        <AdaptiveTimePicker.RangePicker title="选择时间区间" />
+        <AdaptiveTimePicker.RangePicker mobileDrawer={{ title: '选择时间区间' }} />
       </Wrapper>,
     );
 

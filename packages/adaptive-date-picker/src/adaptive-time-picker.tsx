@@ -8,8 +8,14 @@ import type { TimePickerOwnProps, TimeRangePickerOwnProps } from './types';
 function stripDrawerProps<T extends TimePickerOwnProps | TimeRangePickerOwnProps>(
   props: T,
 ) {
-  const { title, okText, cancelText, maxHeight, ...pickerProps } = props;
-  return { title, okText, cancelText, maxHeight, pickerProps };
+  const { mobileDrawer, ...pickerProps } = props;
+  return {
+    title: mobileDrawer?.title,
+    okText: mobileDrawer?.okText,
+    cancelText: mobileDrawer?.cancelText,
+    maxHeight: mobileDrawer?.maxHeight,
+    pickerProps,
+  };
 }
 
 const AdaptiveTimePickerBase: FC<TimePickerOwnProps> = (props) => {

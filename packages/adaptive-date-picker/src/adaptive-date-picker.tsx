@@ -10,8 +10,14 @@ import type {
 } from './types';
 
 function stripDrawerProps<T extends DatePickerOwnProps | RangePickerOwnProps>(props: T) {
-  const { title, okText, cancelText, maxHeight, ...pickerProps } = props;
-  return { title, okText, cancelText, maxHeight, pickerProps };
+  const { mobileDrawer, ...pickerProps } = props;
+  return {
+    title: mobileDrawer?.title,
+    okText: mobileDrawer?.okText,
+    cancelText: mobileDrawer?.cancelText,
+    maxHeight: mobileDrawer?.maxHeight,
+    pickerProps,
+  };
 }
 
 const AdaptiveDatePickerBase: FC<DatePickerOwnProps> = (props) => {
