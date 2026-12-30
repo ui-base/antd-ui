@@ -173,7 +173,7 @@ export function App() {
                 style={{ width: 240 }}
                 onChange={setLanguage}
                 options={languageOptions}
-                title="选择语言"
+                mobileDrawer={{ title: '选择语言' }}
               />
               <Typography.Text>暗色</Typography.Text>
               <Switch checked={dark} onChange={setDark} />
@@ -190,12 +190,21 @@ export function App() {
                   label: '日期选择 · adaptive-date-picker',
                   children: (
                     <Space direction="vertical" size="middle">
-                      <AdaptiveDatePicker title="选择日期" />
-                      <AdaptiveDatePicker showTime title="选择日期时间" />
-                      <AdaptiveDatePicker.RangePicker title="选择区间" />
-                      <AdaptiveDatePicker.MonthPicker title="选择月份" />
-                      <AdaptiveTimePicker title="选择时间" />
-                      <AdaptiveTimePicker.RangePicker title="选择时间区间" />
+                      <AdaptiveDatePicker mobileDrawer={{ title: '选择日期' }} />
+                      <AdaptiveDatePicker
+                        showTime
+                        mobileDrawer={{ title: '选择日期时间' }}
+                      />
+                      <AdaptiveDatePicker.RangePicker
+                        mobileDrawer={{ title: '选择区间' }}
+                      />
+                      <AdaptiveDatePicker.MonthPicker
+                        mobileDrawer={{ title: '选择月份' }}
+                      />
+                      <AdaptiveTimePicker mobileDrawer={{ title: '选择时间' }} />
+                      <AdaptiveTimePicker.RangePicker
+                        mobileDrawer={{ title: '选择时间区间' }}
+                      />
                     </Space>
                   ),
                 },

@@ -58,7 +58,6 @@ export const AdaptiveSelectDemo: FC = () => {
         <AdaptiveSelect
           placeholder="选择水果"
           style={{ width: 240 }}
-          title="选择水果"
           options={fruitOptions}
           value={fruit}
           onChange={setFruit}
@@ -71,7 +70,6 @@ export const AdaptiveSelectDemo: FC = () => {
           optionFilterProp="label"
           placeholder="搜索水果"
           style={{ width: 240 }}
-          title="搜索水果"
           options={fruitOptions}
         />
       </Scene>
@@ -81,7 +79,6 @@ export const AdaptiveSelectDemo: FC = () => {
           allowClear
           placeholder="选择多种水果"
           style={{ width: 320, maxWidth: '100%' }}
-          title="选择多种水果"
           options={fruitOptions}
         />
       </Scene>
@@ -91,7 +88,6 @@ export const AdaptiveSelectDemo: FC = () => {
           defaultValue="orange"
           placeholder="选择水果"
           style={{ width: 240 }}
-          title="选择水果"
           options={fruitOptions}
         />
       </Scene>
@@ -100,7 +96,7 @@ export const AdaptiveSelectDemo: FC = () => {
           <AdaptiveSelect
             value={controlled}
             style={{ width: 240 }}
-            title="选择水果"
+            mobileDrawer={{ title: '选择水果' }}
             options={fruitOptions}
             onChange={setControlled}
           />
@@ -113,7 +109,7 @@ export const AdaptiveSelectDemo: FC = () => {
           disabled
           defaultValue="grape"
           style={{ width: 240 }}
-          title="选择水果"
+          mobileDrawer={{ title: '选择水果' }}
           options={fruitOptions}
         />
       </Scene>
@@ -121,7 +117,6 @@ export const AdaptiveSelectDemo: FC = () => {
         <AdaptiveSelect
           placeholder="选择水果"
           style={{ width: 240 }}
-          title="选择水果"
           options={fruitOptions.map((option) =>
             option.value === 'grape' ? { ...option, disabled: true } : option,
           )}
@@ -131,7 +126,6 @@ export const AdaptiveSelectDemo: FC = () => {
         <AdaptiveSelect
           placeholder="选择食材"
           style={{ width: 240 }}
-          title="选择食材"
           options={groupedOptions}
         />
       </Scene>
@@ -142,7 +136,6 @@ export const AdaptiveSelectDemo: FC = () => {
           defaultValue="city-18"
           placeholder="选择城市"
           style={{ width: 240 }}
-          title="选择城市"
           options={cityOptions}
         />
       </Scene>
@@ -150,9 +143,11 @@ export const AdaptiveSelectDemo: FC = () => {
         <AdaptiveSelect
           placeholder="选择水果"
           style={{ width: 240 }}
-          title="挑一个水果"
-          okText="就这个"
-          cancelText="先不选"
+          mobileDrawer={{
+            title: '挑一个水果',
+            okText: '就这个',
+            cancelText: '先不选',
+          }}
           options={fruitOptions}
         />
       </Scene>
@@ -166,7 +161,6 @@ export const AdaptiveSelectDemo: FC = () => {
             <AdaptiveSelect
               placeholder="选择水果"
               style={{ width: 240 }}
-              title="选择水果"
               options={fruitOptions}
             />
           </Form.Item>
