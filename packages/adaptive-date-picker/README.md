@@ -1,52 +1,118 @@
 # @antd-ui/adaptive-date-picker
 
-响应式日期时间选择。PC 端保持 antd `DatePicker` / `TimePicker` 面板；H5 端改为底部抽屉，抽屉内使用铺满宽度的日历和时间列。选择过程先改草稿，点确定后提交。`RangePicker` 在窄屏下把双月改成上下排列。
+日期和时间选择。电脑上保持 antd 原来的面板，手机上改成底部选择面板。可以选日期、时间、日期时间、起止区间，以及周、月、季、年。支持 SSR。
 
-覆盖日期、时间、日期时间、区间，以及周 / 月 / 季 / 年。跟随 `@antd-ui/config-provider` 的 `isMobile`。支持 SSR：服务端按 PC 选择器输出，抽屉在客户端打开后挂载。
-
----
-
-## 1. 安装
+## 安装
 
 ```bash
-pnpm add @antd-ui/adaptive-date-picker @antd-ui/config-provider antd dayjs react react-dom
+pnpm add @antd-ui/adaptive-date-picker @antd-ui/config-provider dayjs
 ```
 
-对等依赖：`antd`、`dayjs`、`react`、`react-dom`。
+用 npm 的话，把 `pnpm add` 换成 `npm install`。
 
----
+## 放进项目
 
-## 2. 用法
+先按 [`@antd-ui/config-provider`](../config-provider) 包上 `ConfigProvider`。
+
+手机底部按钮要避开屏幕底边横条时，把 `index.html` 的 viewport 改成：
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+```
+
+## 最小示例
 
 ```tsx
-import { AdaptiveDatePicker, AdaptiveTimePicker } from '@antd-ui/adaptive-date-picker';
+import { AdaptiveDatePicker } from '@antd-ui/adaptive-date-picker';
 import { ConfigProvider } from '@antd-ui/config-provider';
+import zhCN from 'antd/locale/zh_CN';
 
 export function Demo() {
   return (
-    <ConfigProvider>
-      <AdaptiveDatePicker mobileDrawer={{ title: '选择日期' }} />
-      <AdaptiveDatePicker showTime mobileDrawer={{ title: '选择日期时间' }} />
-      <AdaptiveDatePicker.RangePicker mobileDrawer={{ title: '选择区间' }} />
-      <AdaptiveDatePicker.MonthPicker mobileDrawer={{ title: '选择月份' }} />
-      <AdaptiveTimePicker mobileDrawer={{ title: '选择时间' }} />
-      <AdaptiveTimePicker.RangePicker mobileDrawer={{ title: '选择时间区间' }} />
+    <ConfigProvider locale={zhCN}>
+      <AdaptiveDatePicker placeholder="请选择日期" />
     </ConfigProvider>
   );
 }
 ```
 
-`value`、`onChange`、`picker`、`showTime`、`disabledDate` 与 antd 一致。H5 抽屉配置放在 `mobileDrawer`：标题用 `title`，确定 / 取消文字默认读取 antd locale，也可通过 `okText`、`cancelText` 覆盖。抽屉最高高度包含标题栏，默认 `100dvh`，可通过 `maxHeight` 覆盖，并且不会超过 `100dvh - safe-area-inset-top`。抽屉底部会留出 `safe-area-inset-bottom`；有安全区时不再叠加底栏原来的底边距。页面需设置 `viewport-fit=cover` 才能读到这块区域。PC 端忽略 `mobileDrawer`。
+电脑上点击后出现日历，点一天即选中。手机上点击后从底部滑出日历，选好后点「确定」才会生效，点「取消」保持原来的值。
 
----
+## 常见用法
 
-## 3. 本地开发
+### 日期时间、区间、月份、时间
 
-在仓库根目录：
+```tsx
+import { AdaptiveDatePicker, AdaptiveTimePicker } from '@antd-ui/adaptive-date-picker';
 
-```bash
-pnpm install
-pnpm dev
-pnpm test
-pnpm build
+export function Demo() {
+  return (
+    <>
+      <AdaptiveDatePicker placeholder="请选择日期" />
+      <AdaptiveDatePicker showTime placeholder="请选择日期时间" />
+      <AdaptiveDatePicker.RangePicker />
+      <AdaptiveDatePicker.MonthPicker placeholder="请选择月份" />
+      <AdaptiveDatePicker.WeekPicker placeholder="请选择周" />
+      <AdaptiveDatePicker.QuarterPicker placeholder="请选择季度" />
+      <AdaptiveDatePicker.YearPicker placeholder="请选择年份" />
+      <AdaptiveTimePicker placeholder="请选择时间" />
+      <AdaptiveTimePicker.RangePicker />
+    </>
+  );
+}
 ```
+
+窄屏幕上，日期区间会改成上下排列的两个月。
+
+### 受控
+
+```tsx
+import { AdaptiveDatePicker } from '@antd-ui/adaptive-date-picker';
+import type { Dayjs } from 'dayjs';
+import { useState } from 'react';
+
+export function Demo() {
+  const [value, setValue] = useState<Dayjs | null>(null);
+
+  return (
+    <AdaptiveDatePicker value={value} placeholder="请选择日期" onChange={setValue} />
+  );
+}
+```
+
+### 禁用某些日期
+
+```tsx
+<AdaptiveDatePicker
+  placeholder="请选择日期"
+  disabledDate={(current) => current && current.day() === 0}
+/>
+```
+
+上面会让周日不可选。
+
+### 改手机面板的标题和按钮文字
+
+```tsx
+<AdaptiveDatePicker
+  placeholder="请选择日期"
+  mobileDrawer={{
+    title: '选择入住日期',
+    okText: '就这天',
+    cancelText: '先不选',
+  }}
+/>
+```
+
+`mobileDrawer` 在电脑上会忽略。
+
+## 常用参数
+
+`value`、`onChange`、`picker`、`showTime`、`disabledDate`、`placeholder`、`disabled` 与 antd 一致。
+
+| 参数                      | 说明             | 默认值   |
+| ------------------------- | ---------------- | -------- |
+| `mobileDrawer.title`      | 手机面板标题     | -        |
+| `mobileDrawer.okText`     | 手机「确定」文字 | 跟随语言 |
+| `mobileDrawer.cancelText` | 手机「取消」文字 | 跟随语言 |
+| `mobileDrawer.maxHeight`  | 手机面板最大高度 | `100dvh` |

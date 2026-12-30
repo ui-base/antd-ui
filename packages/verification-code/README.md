@@ -1,44 +1,45 @@
 # @antd-ui/verification-code
 
-验证码输入。输入框和发送按钮共用一套发送与倒计时状态，可直接放进 `Form.Item`。只需要按钮时用 `VerificationCodeButton`，完全自定义布局时用 `useVerificationCode`。支持 SSR。
+验证码输入。输入框和「获取验证码」按钮放在一起，自带倒计时，可以直接放进表单。支持 SSR。
 
----
+只需要发送按钮时用 `VerificationCodeButton`。要完全自己排版时用 `useVerificationCode`。
 
-## 1. 安装
+## 安装
 
 ```bash
-pnpm add @antd-ui/verification-code @antd-ui/config-provider @ant-design/icons antd react react-dom
+pnpm add @antd-ui/verification-code @antd-ui/config-provider
 ```
 
-对等依赖：`@antd-ui/config-provider`、`@ant-design/icons`、`antd`、`react`、`react-dom`。
+用 npm 的话，把 `pnpm add` 换成 `npm install`。
 
-建议放在 `@antd-ui/config-provider` 内使用。
+## 放进项目
 
----
+先按 [`@antd-ui/config-provider`](../config-provider) 包上 `ConfigProvider`。按钮文字会跟随当前语言。
 
-## 2. 用法
+发送验证码需要自己提供 `onSend`，在里面请求接口。
+
+## 最小示例
 
 ```tsx
 import { VerificationCodeInput } from '@antd-ui/verification-code';
 import { ConfigProvider } from '@antd-ui/config-provider';
-import { Form } from 'antd';
+import { Form, Input } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
+
+async function sendCode() {
+  // 换成你们的发送接口
+  await fetch('/api/send-code', { method: 'POST' });
+}
 
 export function Demo() {
   return (
-    <ConfigProvider>
+    <ConfigProvider locale={zhCN}>
       <Form>
+        <Form.Item name="phone" label="手机号" rules={[{ required: true }]}>
+          <Input placeholder="请输入手机号" />
+        </Form.Item>
         <Form.Item name="code" label="验证码" rules={[{ required: true }]}>
-          <VerificationCodeInput
-            length={6}
-            beforeSend={async () => {
-              // 返回 false 时不发送，例如手机号还没填
-              return true;
-            }}
-            onSend={async () => {
-              const { retryAfter } = await sendCode();
-              return retryAfter; // 本次倒计时秒数；不返回时默认 60 秒
-            }}
-          />
+          <VerificationCodeInput length={6} onSend={sendCode} />
         </Form.Item>
       </Form>
     </ConfigProvider>
@@ -46,71 +47,138 @@ export function Demo() {
 }
 ```
 
-### 倒计时
+页面上会出现验证码输入框，右侧有「获取验证码」。点按钮后开始倒计时，文字类似「60 秒后重新获取」；这一行比较窄时会缩短成「60s」。倒计时结束后按钮变成「重新获取」。
 
-剩余时间按截止时间计算，页面切到后台再回来仍然准确。`onSend` 抛错或返回被拒绝的 Promise 时不开始倒计时；返回 `false` 表示主动取消。
+发送成功后，输入框会自动获得焦点，手机上会弹出键盘。点发送按钮时不会提前弹出键盘。
 
-`persistKey` 把截止时间存进 `localStorage`。刷新、重新挂载或相同 key 的其他实例都会继续同一段倒计时。可以按场景和手机号区分，例如 `login:13800000000`。
+## 常见用法
 
-发送途中切换 `persistKey` 时，新的 key 可以立即发送。原来那次请求的倒计时记在原来的 key 上，不再触发 `onSent`。
-
-`autoSend` 对每个 `persistKey` 只自动发送一次。已经发送成功过，或恢复了尚未结束的倒计时，都不会再自动发送。组件被 `disabled` 或外层 `Form` 禁用期间不会发送，解除禁用后才会自动发送。
+### 发送前先检查手机号
 
 ```tsx
-<VerificationCodeInput persistKey={`login:${phone}`} onSend={sendCode} />
+import { VerificationCodeInput } from '@antd-ui/verification-code';
+import { Form, Input } from 'antd';
+
+export function Demo() {
+  const [form] = Form.useForm();
+
+  return (
+    <Form form={form}>
+      <Form.Item name="phone" label="手机号" rules={[{ required: true }]}>
+        <Input placeholder="请输入手机号" />
+      </Form.Item>
+      <Form.Item name="code" label="验证码" rules={[{ required: true }]}>
+        <VerificationCodeInput
+          length={6}
+          beforeSend={async () => {
+            const phone = form.getFieldValue('phone');
+            if (!phone) {
+              return false;
+            }
+            return true;
+          }}
+          onSend={sendCode}
+        />
+      </Form.Item>
+    </Form>
+  );
+}
 ```
 
-### 布局
+`beforeSend` 返回 `false` 时，不会发送，也不会开始倒计时。
 
-- `layout` 默认 `compact`，输入框和按钮紧贴。
-- `separate` 把两者分开。
-- `inline` 把按钮放进输入框内部，适合空间较窄的场景。
-- `otp` 是分格输入，发送按钮在格子下方。
+### 由接口决定倒计时秒数
 
 ```tsx
-<Form.Item name="code" label="验证码" rules={[{ required: true, len: 6 }]}>
-  <VerificationCodeInput layout="otp" onSend={sendCode} onComplete={verify} />
-</Form.Item>
+<VerificationCodeInput
+  length={6}
+  onSend={async () => {
+    const response = await fetch('/api/send-code', { method: 'POST' });
+    const data = (await response.json()) as { retryAfter: number };
+    return data.retryAfter;
+  }}
+/>
 ```
 
-`otp` 布局默认 6 位，可用 `length` 调整。全选后可以一次清空、替换或复制。格子的边长取 antd 的控件高度，跟随 `size` 和主题，容器不够宽时自动缩小。`classNames.input` 和 `styles.input` 作用于每个格子。这种布局不支持 `placeholder`、`prefix` 和 `allowClear`。
+`onSend` 返回数字时按这个秒数倒计时。不返回时默认 60 秒。发送失败后不会开始倒计时。
 
-### 输入
+### 刷新页面后继续倒计时
 
-- `charset` 默认 `numeric`，只保留数字；`alphanumeric` 保留字母和数字；`any` 不限制。全角字符和各语言的数字会转成半角。
-- `length` 限制位数，达到时触发 `onComplete`。
-- 发送成功后自动聚焦输入框并激活键盘，可用 `focusAfterSend={false}` 关闭。点击发送按钮时不会提前聚焦，也不会提前弹出键盘。
-- `autoComplete` 默认 `one-time-code`，支持填入短信验证码，并减少浏览器提示历史输入。
+```tsx
+<VerificationCodeInput persistKey="login" length={6} onSend={sendCode} />
+```
 
-### 独立使用
+同一个 `persistKey` 会记住这次倒计时。刷新页面，或同一页面里另一个相同 key 的输入框，都会接着倒数。不同手机号用不同 key，例如 `login:13800000000`。
 
-`VerificationCodeButton` 适合搭配任意输入组件，或单独触发发送：
+### 进入页面后自动发送一次
+
+```tsx
+<VerificationCodeInput autoSend persistKey="login" length={6} onSend={sendCode} />
+```
+
+已经发送过、或倒计时还没结束时，不会再自动发送。
+
+### 换成其它外观
+
+```tsx
+<VerificationCodeInput layout="separate" onSend={sendCode} />
+<VerificationCodeInput layout="inline" onSend={sendCode} />
+<VerificationCodeInput layout="otp" onSend={sendCode} />
+```
+
+- 默认：输入框和按钮紧挨着
+- `separate`：两者分开
+- `inline`：按钮放在输入框里面
+- `otp`：分成 6 个格子，按钮在格子下方
+
+```tsx
+<VerificationCodeInput
+  layout="otp"
+  onSend={sendCode}
+  onComplete={(value) => {
+    console.log('已输满', value);
+  }}
+/>
+```
+
+### 只要发送按钮
 
 ```tsx
 import { VerificationCodeButton } from '@antd-ui/verification-code';
+import { Input } from 'antd';
 
-<VerificationCodeButton persistKey="login" onSend={sendCode} />;
+export function Demo() {
+  return (
+    <>
+      <Input placeholder="请输入验证码" />
+      <VerificationCodeButton persistKey="login" onSend={sendCode} />
+    </>
+  );
+}
 ```
 
-`useVerificationCode` 返回 `sending`、`remaining`、`sent`、`canSend`，以及 `send`、`start`、`reset`。`actionRef` 也可以在组件外调用同样的操作。
+### 改按钮文字
 
-### 文案
-
-按钮文字跟随当前语言。`sendText`、`resendText` 和 `countdownText` 可以覆盖。
-
-输入框和按钮在同一行且空间不足时，内置倒计时文案只显示秒数，例如 `60s`，读屏仍会读出完整文案。自定义的 `countdownText` 始终原样显示。
-
-按钮默认带发送图标，可用 `buttonProps={{ icon }}` 替换，传 `icon: null` 隐藏。
-
----
-
-## 3. 本地开发
-
-在仓库根目录：
-
-```bash
-pnpm install
-pnpm dev
-pnpm test
-pnpm build
+```tsx
+<VerificationCodeInput
+  sendText="发送短信"
+  resendText="重新发送"
+  countdownText={(seconds) => `${seconds} 秒后重试`}
+  onSend={sendCode}
+/>
 ```
+
+## 常用参数
+
+| 参数             | 说明                              | 默认值    |
+| ---------------- | --------------------------------- | --------- |
+| `onSend`         | 点击发送时调用，必填              | -         |
+| `beforeSend`     | 发送前检查，返回 `false` 则不发送 | -         |
+| `countdown`      | 默认倒计时秒数                    | `60`      |
+| `persistKey`     | 刷新后继续倒计时用的名字          | -         |
+| `autoSend`       | 进入页面后是否自动发送一次        | `false`   |
+| `length`         | 验证码位数。`otp` 布局默认 `6`    | 不限制    |
+| `layout`         | 外观                              | 紧挨着    |
+| `charset`        | 允许输入的字符，默认只允许数字    | `numeric` |
+| `focusAfterSend` | 发送成功后是否自动聚焦输入框      | `true`    |
+| `disabled`       | 是否禁用输入和发送                | `false`   |

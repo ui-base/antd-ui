@@ -1,48 +1,34 @@
 # antd-ui
 
-基于 Ant Design 封装一系列可供 **PC 和 H5 共享** 的组件或钩子。
+基于 Ant Design 的组件，电脑和手机共用一套代码，支持 SSR。
 
-- 一组件一包，独立发包
-- npm 包使用 scope：`@antd-ui/*`
-- 版本与 changelog：Changesets
-- `develop` 推送后对有 changeset 的包发 npm `next` 预览版；正式版走 `main`
+antd 在电脑上够用，到手机上经常别扭：下拉和弹窗难点，提示要靠鼠标悬停，打开弹层后背景页跟着滑，按钮和字也偏小。这些组件在电脑上保持 antd 原来的用法；到手机上，选择、弹窗、日期会改成底部面板，点击区域更大，弹层打开时背景页不会跟着滑。语言和主题继续用现有的 antd 配置。
 
-## 开发
+每个组件单独安装，包名以 `@antd-ui/` 开头。
 
-```bash
-pnpm install
-pnpm dev        # playground
-pnpm test
-pnpm build
-pnpm changeset  # 记录变更
-pnpm version    # bump 版本并写 CHANGELOG
-pnpm release    # 发布到 npm
-# 预览：pnpm add @antd-ui/<pkg>@next
-```
+预览：[https://ui-base.github.io/antd-ui/](https://ui-base.github.io/antd-ui/)
 
-工具链对齐 [aomex-contrib](https://github.com/aomex/aomex-contrib)：Node >= 24、pnpm、Prettier、commitlint、husky、TypeScript、vitest、tsdown、Changesets。本仓是前端库，构建目标为 browser，测试环境为 happy-dom。组件和钩子支持 SSR。
+## 开始使用
 
-## 在线预览
+先看 [`@antd-ui/config-provider`](./packages/config-provider)，装好并包进项目。再打开下表里要用的包，按里面的安装、接入和示例做一遍。
 
-playground 部署在 [GitHub Pages](https://ui-base.github.io/antd-ui/)。推送到 `main` 后由 `.github/workflows/deploy-pages.yml` 自动构建并发布，也可以在 Actions 页面手动触发。首次使用前，需要在仓库 **Settings → Pages** 中把 Source 设为 **GitHub Actions**。
+| 包                                                              | 做什么                   |
+| --------------------------------------------------------------- | ------------------------ |
+| [`config-provider`](./packages/config-provider)                 | 全局配置，先装这个       |
+| [`use-notice`](./packages/use-notice)                           | 轻提示、确认框、通知     |
+| [`adaptive-select`](./packages/adaptive-select)                 | 选择器                   |
+| [`adaptive-date-picker`](./packages/adaptive-date-picker)       | 日期时间选择             |
+| [`adaptive-modal`](./packages/adaptive-modal)                   | 弹窗                     |
+| [`adaptive-tooltip`](./packages/adaptive-tooltip)               | 文字提示                 |
+| [`adaptive-tabs`](./packages/adaptive-tabs)                     | 标签页                   |
+| [`quantity-input`](./packages/quantity-input)                   | 数量输入                 |
+| [`amount-input`](./packages/amount-input)                       | 金额输入和展示           |
+| [`verification-code`](./packages/verification-code)             | 验证码                   |
+| [`crop-upload`](./packages/crop-upload)                         | 裁剪上传                 |
+| [`crop-upload-form-item`](./packages/crop-upload-form-item)     | 表单里的裁剪上传         |
+| [`copy`](./packages/copy)                                       | 复制                     |
+| [`tiptap`](./packages/tiptap)                                   | 富文本编辑器             |
+| [`adaptive-select-overlay`](./packages/adaptive-select-overlay) | 自定义手机确认面板       |
+| [`use-page-lock`](./packages/use-page-lock)                     | 自定义弹层时锁住背景滑动 |
 
-## 包
-
-| 包                                                              | 说明              |
-| --------------------------------------------------------------- | ----------------- |
-| [`config-provider`](./packages/config-provider)                 | 共享配置 Provider |
-| [`use-notice`](./packages/use-notice)                           | 响应式反馈 Hook   |
-| [`use-page-lock`](./packages/use-page-lock)                     | 弹层滚动锁定 Hook |
-| [`adaptive-select`](./packages/adaptive-select)                 | 响应式选择器      |
-| [`adaptive-select-overlay`](./packages/adaptive-select-overlay) | H5 选择确认层     |
-| [`adaptive-date-picker`](./packages/adaptive-date-picker)       | 响应式日期时间    |
-| [`adaptive-modal`](./packages/adaptive-modal)                   | 响应式弹窗        |
-| [`adaptive-tooltip`](./packages/adaptive-tooltip)               | 响应式 Tooltip    |
-| [`adaptive-tabs`](./packages/adaptive-tabs)                     | 响应式标签页      |
-| [`crop-upload`](./packages/crop-upload)                         | 裁剪上传          |
-| [`crop-upload-form-item`](./packages/crop-upload-form-item)     | 裁剪上传表单项    |
-| [`quantity-input`](./packages/quantity-input)                   | 电商数量输入      |
-| [`amount-input`](./packages/amount-input)                       | 金额输入与展示    |
-| [`verification-code`](./packages/verification-code)             | 验证码输入        |
-| [`copy`](./packages/copy)                                       | 复制控件          |
-| [`tiptap`](./packages/tiptap)                                   | 富文本编辑器      |
+后两个是自己做弹层时用的。已经在用本仓库的弹窗、选择器，就不用再装。

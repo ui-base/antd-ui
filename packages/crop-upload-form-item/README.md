@@ -1,110 +1,158 @@
 # @antd-ui/crop-upload-form-item
 
-将 `@antd-ui/crop-upload` 接入 `Form.Item`。`formItem` 交给表单项，`cropUpload` 交给 `CropUpload`。`cropUpload.minCount` 大于 `0`，或 `formItem.rules` 含 `required` 时，提交由表单项自己校验，失败后在底部显示红色文字「请上传 {label}」。`minCount` 也会限制删除：当前张数小于等于该值时不能删除。`maxCount` 仍会校验张数上限。
+把裁剪上传放进 antd 表单。提交时检查有没有上传、张数够不够，并在控件下方显示红色提示。支持 SSR。
 
-跟随 `@antd-ui/config-provider` 的 `isMobile`。支持 SSR。
+上传、裁剪、预览见 [`@antd-ui/crop-upload`](../crop-upload)。
 
----
-
-## 1. 安装
+## 安装
 
 ```bash
-pnpm add @antd-ui/crop-upload-form-item @antd-ui/crop-upload @antd-ui/config-provider @ant-design/icons antd react react-dom
+pnpm add @antd-ui/crop-upload-form-item @antd-ui/crop-upload @antd-ui/config-provider
 ```
 
-对等依赖：`@antd-ui/config-provider`、`@ant-design/icons`、`antd`、`react`、`react-dom`。
+用 npm 的话，把 `pnpm add` 换成 `npm install`。
 
----
+## 放进项目
 
-## 2. 用法
+先按 [`@antd-ui/config-provider`](../config-provider) 包上 `ConfigProvider` 和 antd 的 `App`，再把页面放进 antd 的 `Form`。
+
+这个组件要放在 `Form` 里面，不要再外包一层 `Form.Item`。表单配置写在 `formItem`，上传配置写在 `cropUpload`。
+
+## 最小示例
 
 ```tsx
-import { CropUpload } from '@antd-ui/crop-upload';
 import { CropUploadFormItem } from '@antd-ui/crop-upload-form-item';
 import { ConfigProvider } from '@antd-ui/config-provider';
-import { Button, Form } from 'antd';
+import { App as AntdApp, Button, Form } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
+
+async function upload(file: File) {
+  const body = new FormData();
+  body.set('file', file);
+  const response = await fetch('/api/upload', { method: 'POST', body });
+  const data = (await response.json()) as { url: string };
+  return data.url;
+}
 
 export function Demo() {
   return (
-    <ConfigProvider>
-      <Form>
-        <CropUploadFormItem
-          formItem={{ name: 'cover', label: '封面' }}
-          cropUpload={{
-            minCount: 1,
-            aspect: 1,
-            maxSize: 500,
-            upload: async (file) => {
-              const body = new FormData();
-              body.set('file', file);
-              const response = await fetch('/api/upload', { method: 'POST', body });
-              const data = (await response.json()) as { url: string };
-              return data.url;
-            },
+    <ConfigProvider locale={zhCN}>
+      <AntdApp>
+        <Form
+          onFinish={(values) => {
+            console.log(values.cover);
           }}
-        />
-        <CropUploadFormItem
-          formItem={{ name: 'avatar', label: '头像' }}
-          cropUpload={{ preset: 'circle', cropShape: 'round' }}
-        />
-        <CropUploadFormItem
-          formItem={{ name: 'banner', label: '横幅' }}
-          cropUpload={{ preset: 'dragger', aspect: 16 / 9 }}
-        />
-        <CropUploadFormItem
-          formItem={{ name: 'logo', label: 'Logo' }}
-          cropUpload={{ preset: 'button' }}
-        />
-        <CropUploadFormItem
-          formItem={{ name: 'gallery', label: '图集' }}
-          cropUpload={{ minCount: 2, maxCount: 6 }}
-        />
-        <CropUploadFormItem
-          formItem={{ name: 'covers', label: '逐张添加' }}
-          cropUpload={{ minCount: 1, maxCount: 4, multiple: false }}
-        />
-        <CropUploadFormItem
-          formItem={{ name: 'plainCover', label: '无标签封面', hideLabel: true }}
-          cropUpload={{ minCount: 1 }}
-        />
-        <CropUploadFormItem
-          formItem={{ name: 'slot', label: '自定义' }}
-          cropUpload={{
-            maxSize: 400,
-            children: (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <CropUpload.Preview size={56} shape="round" />
-                <CropUpload.Trigger>
-                  <Button>上传头像</Button>
-                </CropUpload.Trigger>
-                <CropUpload.Remove>删除</CropUpload.Remove>
-              </div>
-            ),
-          }}
-        />
-      </Form>
+        >
+          <CropUploadFormItem
+            formItem={{ name: 'cover', label: '封面' }}
+            cropUpload={{ minCount: 1, upload }}
+          />
+          <Button type="primary" htmlType="submit">
+            提交
+          </Button>
+        </Form>
+      </AntdApp>
     </ConfigProvider>
   );
 }
 ```
 
-常见场景：默认卡片、圆形头像、拖拽横幅、按钮 Logo、图集 `minCount` / `maxCount`、逐张添加、仅展示、自定义 slot、`hideLabel` 隐藏 label 行、`hidden` 后仍校验。
+页面上会出现「封面」和上传卡片。不上传直接点「提交」，卡片下方出现「请上传封面」。上传一张后再提交，红字消失。把 `/api/upload` 换成真实上传地址。
 
-`hideLabel` 时不渲染 label 行，上传控件仍展示。请同时传 `label`，校验失败仍由 `Form.Item` 在控件底部显示「请上传封面」这种文案。
+## 常见用法
 
-`hidden` 时表单项不展示，但仍会收集和校验。请同时传 `label`，失败信息为「请上传头像」这种文案。未传 `label` 时回退到 `name`。可见字段的错误由 `Form.Item` 显示在控件底部。
+### 头像、横幅、按钮
 
-`cropUpload` 的配置与 `CropUpload` 相同，例如 `minCount`、`maxCount`、`aspect`、`showPreview`、`showRemove`、`previewWidth`、`previewHeight`、`formats`、`maxFileSize`。`aspect` 设置裁剪宽高比，默认 `1`。预览使用 antd `Image`；两者都关时已上传图片不显示遮罩。H5 点击图片即可预览，删除在右上角垃圾桶按钮，按钮可超出图片边缘。未传 `formats` 时默认允许 `jpg` / `jpeg` / `png` / `gif` / `webp`。`maxFileSize` 在裁剪完成后校验体积。自定义 slot 时把节点放到 `cropUpload.children`。禁用上传请设置 `cropUpload.disabled`。
-
----
-
-## 3. 本地开发
-
-在仓库根目录：
-
-```bash
-pnpm install
-pnpm dev
-pnpm test
-pnpm build
+```tsx
+<CropUploadFormItem
+  formItem={{ name: 'avatar', label: '头像' }}
+  cropUpload={{ preset: 'circle', cropShape: 'round', minCount: 1, upload }}
+/>
+<CropUploadFormItem
+  formItem={{ name: 'banner', label: '横幅' }}
+  cropUpload={{ preset: 'dragger', aspect: 16 / 9, upload }}
+/>
+<CropUploadFormItem
+  formItem={{ name: 'logo', label: 'Logo' }}
+  cropUpload={{ preset: 'button', upload }}
+/>
 ```
+
+### 图集：至少 2 张，最多 6 张
+
+```tsx
+<CropUploadFormItem
+  formItem={{ name: 'gallery', label: '图集' }}
+  cropUpload={{ minCount: 2, maxCount: 6, upload }}
+/>
+```
+
+少于 2 张时不能提交。只剩 2 张时不能再删。
+
+### 一次只选一张，再继续添加
+
+```tsx
+<CropUploadFormItem
+  formItem={{ name: 'covers', label: '封面图' }}
+  cropUpload={{ minCount: 1, maxCount: 4, multiple: false, upload }}
+/>
+```
+
+### 不显示标签，但仍要校验
+
+```tsx
+<CropUploadFormItem
+  formItem={{ name: 'cover', label: '封面', hideLabel: true }}
+  cropUpload={{ minCount: 1, upload }}
+/>
+```
+
+页面上不显示「封面」两个字，提交失败时仍会提示「请上传封面」。需要同时传入 `label`。
+
+### 自己排上传区域
+
+```tsx
+import { CropUpload } from '@antd-ui/crop-upload';
+import { CropUploadFormItem } from '@antd-ui/crop-upload-form-item';
+import { Button } from 'antd';
+
+<CropUploadFormItem
+  formItem={{ name: 'avatar', label: '头像' }}
+  cropUpload={{
+    minCount: 1,
+    upload,
+    children: (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <CropUpload.Preview size={56} shape="round" />
+        <CropUpload.Trigger>
+          <Button>上传头像</Button>
+        </CropUpload.Trigger>
+        <CropUpload.Remove>删除</CropUpload.Remove>
+      </div>
+    ),
+  }}
+/>;
+```
+
+## 常用参数
+
+`formItem`：
+
+| 参数        | 说明                       |
+| ----------- | -------------------------- |
+| `name`      | 提交后的字段名             |
+| `label`     | 表单标签，也用于错误提示   |
+| `rules`     | 额外校验规则               |
+| `hideLabel` | 隐藏标签行，默认 `false`   |
+| `hidden`    | 隐藏整个表单项，但仍会校验 |
+
+`cropUpload` 与 `CropUpload` 相同，常用这些：
+
+| 参数       | 说明                          | 默认值  |
+| ---------- | ----------------------------- | ------- |
+| `upload`   | 上传文件并返回地址            | -       |
+| `minCount` | 最少张数。大于 0 时按必填检查 | `0`     |
+| `maxCount` | 最多张数                      | `1`     |
+| `aspect`   | 裁剪宽高比                    | `1`     |
+| `preset`   | 内置外观                      | 卡片    |
+| `disabled` | 是否禁用上传                  | `false` |

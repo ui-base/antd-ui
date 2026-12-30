@@ -1,56 +1,123 @@
 # @antd-ui/copy
 
-基于 antd `Typography` 的复制控件。默认显示复制图标；也可以传入自定义 `children`，例如把 `Button` 当作触发器。
+复制按钮。默认显示复制图标，也可以换成「复制链接」这样的按钮。点一下就把文字放进剪贴板。支持 SSR。
 
-跟随 `@antd-ui/config-provider` 的 `isMobile`。内部会用 `span` 包住触发节点，再套 `@antd-ui/adaptive-tooltip`。H5 默认长按出 tooltip，复制成功后仍 toast，需要放在 antd `App` 内。提示文案由内置 i18n 提供。支持 SSR。
-
----
-
-## 1. 安装
+## 安装
 
 ```bash
-pnpm add @antd-ui/copy @antd-ui/config-provider @ant-design/icons antd react react-dom
+pnpm add @antd-ui/copy @antd-ui/config-provider
 ```
 
-对等依赖：`@antd-ui/config-provider`、`@ant-design/icons`、`antd`、`react`、`react-dom`。
+用 npm 的话，把 `pnpm add` 换成 `npm install`。
 
-建议放在 `@antd-ui/config-provider` 与 antd `App` 内使用。
+## 放进项目
 
----
-
-## 2. 用法
+先按 [`@antd-ui/config-provider`](../config-provider) 包上 `ConfigProvider` 和 antd 的 `App`：
 
 ```tsx
-import { Copy } from '@antd-ui/copy';
 import { ConfigProvider } from '@antd-ui/config-provider';
-import { Button, Space, Typography } from 'antd';
+import { App as AntdApp } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
+import type { ReactNode } from 'react';
 
-export function Demo() {
+export function AppRoot(props: { children: ReactNode }) {
   return (
-    <ConfigProvider>
-      <Space>
-        <Typography.Text>订单号 20261228</Typography.Text>
-        <Copy text="20261228" />
-      </Space>
-      <Copy text="https://example.com">
-        <Button>复制链接</Button>
-      </Copy>
+    <ConfigProvider locale={zhCN}>
+      <AntdApp>{props.children}</AntdApp>
     </ConfigProvider>
   );
 }
 ```
 
-`text` 可以是字符串，或返回字符串的函数（支持异步）。未传 `text` 时点击不会复制。未传 `children` 时渲染复制图标，默认浅灰色，悬停或按下时变为正文色。传入 `children` 后，点击该节点即复制，适合 `Button` 这类自定义触发器。组件内部会用 `span` 包住触发节点，再套 `@antd-ui/adaptive-tooltip`。复制成功后打勾、tooltip 与 H5 toast 的展示时长由 `duration` 统一控制，单位毫秒，默认 `800`。H5 未传 `mobile` 时，长按约 500ms 出提示，松开后按 `duration` 关闭，并拦截这次长按带来的点击；短按仍会复制，复制成功后 toast「复制成功」。`mobile="toast"` 只在复制成功后 toast。`mobile="longpress"` 只长按出提示。`press` 按下后出提示，随后按 `duration` 关闭。`hidden` 在 H5 不展示提示。`tooltip` 默认打开；设为 `false` 时关闭 tooltip，H5 长按提示和 toast 也一并关闭。`tooltips` 为 `false` 时隐藏提示。可用 `className` / `classNames` / `styles` 覆盖根节点、图标和触发器。
+手机上复制成功后会弹出「复制成功」，所以需要 `App`。
 
----
+## 最小示例
 
-## 3. 本地开发
+```tsx
+import { Copy } from '@antd-ui/copy';
+import { ConfigProvider } from '@antd-ui/config-provider';
+import { App as AntdApp, Space, Typography } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
 
-在仓库根目录：
-
-```bash
-pnpm install
-pnpm dev
-pnpm test
-pnpm build
+export function Demo() {
+  return (
+    <ConfigProvider locale={zhCN}>
+      <AntdApp>
+        <Space>
+          <Typography.Text>订单号 20261228</Typography.Text>
+          <Copy text="20261228" />
+        </Space>
+      </AntdApp>
+    </ConfigProvider>
+  );
+}
 ```
+
+订单号旁边会出现复制图标。电脑上鼠标移上去会看到「复制」。点一下后图标变成打勾。打开备忘录粘贴，应能看到 `20261228`。手机上点一下也会复制，并提示「复制成功」。
+
+## 常见用法
+
+### 用按钮来复制
+
+```tsx
+import { Copy } from '@antd-ui/copy';
+import { Button } from 'antd';
+
+export function Demo() {
+  return (
+    <Copy text="https://example.com">
+      <Button>复制链接</Button>
+    </Copy>
+  );
+}
+```
+
+### 复制的内容需要临时计算
+
+```tsx
+<Copy text={() => `订单号 ${orderId}`} />
+```
+
+也可以返回 Promise：
+
+```tsx
+<Copy
+  text={async () => {
+    const response = await fetch('/api/share-link');
+    const data = (await response.json()) as { url: string };
+    return data.url;
+  }}
+/>
+```
+
+### 复制成功后做点别的事
+
+```tsx
+<Copy text="20261228" onCopy={() => console.log('已复制')} />
+```
+
+### 不显示提示
+
+```tsx
+<Copy text="20261228" tooltip={false} />
+```
+
+仍然可以复制。
+
+### 禁用
+
+```tsx
+<Copy text="20261228" disabled />
+```
+
+## 常用参数
+
+| 参数       | 说明                              | 默认值   |
+| ---------- | --------------------------------- | -------- |
+| `text`     | 要复制的文字。不传时点击不会复制  | -        |
+| `children` | 自定义按钮。不传时显示复制图标    | -        |
+| `tooltip`  | 是否显示提示                      | `true`   |
+| `tooltips` | 自定义提示文字；传 `false` 时隐藏 | 跟随语言 |
+| `duration` | 打勾和提示停留时间，单位毫秒      | `800`    |
+| `onCopy`   | 复制成功后调用                    | -        |
+| `disabled` | 是否禁用                          | `false`  |

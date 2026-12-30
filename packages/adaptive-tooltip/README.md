@@ -1,63 +1,114 @@
 # @antd-ui/adaptive-tooltip
 
-响应式 Tooltip。PC 悬停展示。H5 通过 `mobile` 选择提示方式：长按出 Tooltip、点击后变成 toast、按下后出 Tooltip，或隐藏提示。提示出现后会按 `duration` 自动关闭。
+文字提示。电脑上鼠标悬停就会出现。手机上没有悬停，需要指定一种提示方式。支持 SSR。
 
-跟随 `@antd-ui/config-provider` 的 `isMobile`。`mobile="toast"` 需要放在 antd `App` 内，toast 由 `@antd-ui/use-notice` 展示。支持 SSR。
-
----
-
-## 1. 安装
+## 安装
 
 ```bash
-pnpm add @antd-ui/adaptive-tooltip @antd-ui/config-provider @antd-ui/use-notice antd react react-dom
+pnpm add @antd-ui/adaptive-tooltip @antd-ui/config-provider @antd-ui/use-notice
 ```
 
-对等依赖：`@antd-ui/config-provider`、`antd`、`react`、`react-dom`。
+用 npm 的话，把 `pnpm add` 换成 `npm install`。
 
-建议放在 `@antd-ui/config-provider` 与 antd `App` 内使用。
+## 放进项目
 
----
-
-## 2. 用法
+先按 [`@antd-ui/config-provider`](../config-provider) 包上 `ConfigProvider`。手机会用到 `mobile="toast"` 时，再包一层 antd 的 `App`：
 
 ```tsx
-import { AdaptiveTooltip } from '@antd-ui/adaptive-tooltip';
 import { ConfigProvider } from '@antd-ui/config-provider';
-import { App, Button } from 'antd';
+import { App as AntdApp } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
+import type { ReactNode } from 'react';
 
-export function Demo() {
+export function AppRoot(props: { children: ReactNode }) {
   return (
-    <ConfigProvider>
-      <App>
-        <AdaptiveTooltip title="复制订单号" mobile="longpress">
-          <Button>复制</Button>
-        </AdaptiveTooltip>
-        <AdaptiveTooltip title="复制订单号" mobile="toast">
-          <Button>toast</Button>
-        </AdaptiveTooltip>
-        <AdaptiveTooltip title="复制订单号" mobile="press" duration={800}>
-          <Button>按下</Button>
-        </AdaptiveTooltip>
-        <AdaptiveTooltip title="复制订单号" mobile="hidden">
-          <Button>隐藏</Button>
-        </AdaptiveTooltip>
-      </App>
+    <ConfigProvider locale={zhCN}>
+      <AntdApp>{props.children}</AntdApp>
     </ConfigProvider>
   );
 }
 ```
 
-`mobile` 必填。`longpress`：H5 长按约 500ms 后出现 Tooltip，松开后按 `duration` 关闭，并拦截这次长按带来的点击。`toast` 在点击时用 toast 展示 `title`，原有点击仍会触发。`press` 在按下后出现 Tooltip，随后按 `duration` 关闭，原有点击仍会触发。`hidden` 在 H5 不展示提示，点击仍会触发。`duration` 单位毫秒，默认 `1500`，同时作用于长按松开后的 Tooltip、按下后的 Tooltip 和 toast。`title` 为空时只渲染 `children`。
+被提示包住的内容需要能接收点击，例如按钮、图标。不要直接包一段纯文字。
 
----
+## 最小示例
 
-## 3. 本地开发
+```tsx
+import { AdaptiveTooltip } from '@antd-ui/adaptive-tooltip';
+import { ConfigProvider } from '@antd-ui/config-provider';
+import { App as AntdApp, Button } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
 
-在仓库根目录：
-
-```bash
-pnpm install
-pnpm dev
-pnpm test
-pnpm build
+export function Demo() {
+  return (
+    <ConfigProvider locale={zhCN}>
+      <AntdApp>
+        <AdaptiveTooltip title="复制订单号" mobile="longpress">
+          <Button>复制</Button>
+        </AdaptiveTooltip>
+      </AntdApp>
+    </ConfigProvider>
+  );
+}
 ```
+
+电脑上鼠标移到「复制」上，出现「复制订单号」。手机上按住「复制」大约半秒，出现同样的提示，松开后大约 1.5 秒消失。
+
+## 常见用法
+
+`mobile` 必须填写。
+
+### 长按出提示
+
+```tsx
+<AdaptiveTooltip title="复制订单号" mobile="longpress">
+  <Button onClick={copy}>复制</Button>
+</AdaptiveTooltip>
+```
+
+长按出提示时，这次长按不会触发按钮原来的点击。短按仍然会执行复制。
+
+### 点击后用轻提示显示
+
+```tsx
+<AdaptiveTooltip title="已复制" mobile="toast">
+  <Button onClick={copy}>复制</Button>
+</AdaptiveTooltip>
+```
+
+点「复制」后，屏幕中间出现「已复制」。原来的点击仍会执行。
+
+### 按下就出提示
+
+```tsx
+<AdaptiveTooltip title="复制订单号" mobile="press" duration={800}>
+  <Button onClick={copy}>复制</Button>
+</AdaptiveTooltip>
+```
+
+### 手机上不显示提示
+
+```tsx
+<AdaptiveTooltip title="复制订单号" mobile="hidden">
+  <Button onClick={copy}>复制</Button>
+</AdaptiveTooltip>
+```
+
+电脑上仍会在悬停时显示。
+
+## 常用参数
+
+| 参数        | 说明                       | 默认值 |
+| ----------- | -------------------------- | ------ |
+| `title`     | 提示内容。为空时不显示提示 | -      |
+| `mobile`    | 手机提示方式，必填         | -      |
+| `duration`  | 提示停留时间，单位毫秒     | `1500` |
+| `placement` | 提示出现的位置             | `top`  |
+| `children`  | 被提示的按钮或图标         | -      |
+
+| `mobile`    | 手机上的效果             |
+| ----------- | ------------------------ |
+| `longpress` | 长按出现提示             |
+| `toast`     | 点击后在屏幕中间显示提示 |
+| `press`     | 按下后出现提示           |
+| `hidden`    | 不显示提示               |

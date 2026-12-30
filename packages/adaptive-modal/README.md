@@ -1,36 +1,39 @@
 # @antd-ui/adaptive-modal
 
-响应式弹窗。PC 端使用 antd `Modal`，H5 端改为底部 `Drawer`。标题在左，关闭在右。默认底栏在 PC 保留确定 / 取消，H5 改为铺满宽度的确定按钮，关闭走右上角。传入 `footer={null}` 可隐藏底栏；也可以传入自定义 `footer`。
+弹窗。电脑上是居中对话框，手机上是底部面板。标题在左，关闭按钮在右。支持 SSR。
 
-跟随 `@antd-ui/config-provider` 的 `isMobile`。确定 / 取消文字默认读取 antd locale，也可通过 `okText`、`cancelText` 覆盖。H5 抽屉最高高度默认 `85dvh`，可通过 `maxHeight` 覆盖。打开时锁住页面滚动。支持 SSR：服务端按 PC 弹窗输出，抽屉在客户端打开后挂载。
-
----
-
-## 1. 安装
+## 安装
 
 ```bash
-pnpm add @antd-ui/adaptive-modal @antd-ui/config-provider antd react react-dom
+pnpm add @antd-ui/adaptive-modal @antd-ui/config-provider
 ```
 
-对等依赖：`antd`、`react`、`react-dom`。
+用 npm 的话，把 `pnpm add` 换成 `npm install`。
 
-建议放在 `@antd-ui/config-provider` 内使用。
+## 放进项目
 
----
+先按 [`@antd-ui/config-provider`](../config-provider) 包上 `ConfigProvider`。
 
-## 2. 用法
+手机底部按钮要避开屏幕底边横条时，把 `index.html` 的 viewport 改成：
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+```
+
+## 最小示例
 
 ```tsx
 import { AdaptiveModal } from '@antd-ui/adaptive-modal';
 import { ConfigProvider } from '@antd-ui/config-provider';
 import { Button } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
 import { useState } from 'react';
 
 export function Demo() {
   const [open, setOpen] = useState(false);
 
   return (
-    <ConfigProvider>
+    <ConfigProvider locale={zhCN}>
       <Button onClick={() => setOpen(true)}>打开</Button>
       <AdaptiveModal
         open={open}
@@ -38,32 +41,100 @@ export function Demo() {
         onCancel={() => setOpen(false)}
         onOk={() => setOpen(false)}
       >
-        弹窗内容
+        在这里填写内容
       </AdaptiveModal>
     </ConfigProvider>
   );
 }
 ```
 
-`width` 仅 PC 生效，默认 `400`。`centered` 仅 PC 生效。`destroyOnHidden` 默认 `true`。`maskClosable` 未传时跟随 antd 默认。`confirmLoading`、`okButtonProps` 会作用到确定按钮。H5 抽屉最高高度不会超过 `100dvh - safe-area-inset-top`。底部会留出 `safe-area-inset-bottom`；有安全区时不再叠加内容或底栏原来的底边距，没有安全区时仍保留原来的内边距。页面需设置 `viewport-fit=cover` 才能读到这块区域。内容超出高度时，标题和底栏保持不动，中间区域滚动；PC 端滚动条贴着弹窗边缘。
+点「打开」后出现弹窗。电脑上底部有「取消」和「确定」。手机上从底部滑出，底部是铺满宽度的「确定」，关闭用右上角。打开期间，背后的页面不会跟着滑动。
 
-没有确认操作时，可以不传 `onOk`，此时默认不渲染底栏：
+## 常见用法
+
+### 只展示内容
+
+不传 `onOk` 时，默认不显示底部按钮：
 
 ```tsx
-<AdaptiveModal open={open} title="详情" width={720} footer={null} onCancel={close}>
+<AdaptiveModal open={open} title="详情" onCancel={() => setOpen(false)}>
   只读内容
 </AdaptiveModal>
 ```
 
----
+也可以显式隐藏：
 
-## 3. 本地开发
-
-在仓库根目录：
-
-```bash
-pnpm install
-pnpm dev
-pnpm test
-pnpm build
+```tsx
+<AdaptiveModal open={open} title="详情" footer={null} onCancel={() => setOpen(false)}>
+  只读内容
+</AdaptiveModal>
 ```
+
+### 提交时显示加载中
+
+```tsx
+<AdaptiveModal
+  open={open}
+  title="保存"
+  confirmLoading={saving}
+  onCancel={() => setOpen(false)}
+  onOk={async () => {
+    setSaving(true);
+    await save();
+    setSaving(false);
+    setOpen(false);
+  }}
+>
+  确认保存这些修改？
+</AdaptiveModal>
+```
+
+`onOk` 返回 Promise 时，确定按钮会进入加载状态。
+
+### 改宽度和高度
+
+```tsx
+<AdaptiveModal
+  open={open}
+  title="编辑资料"
+  width={720}
+  maxHeight="70dvh"
+  onCancel={() => setOpen(false)}
+  onOk={() => setOpen(false)}
+>
+  内容
+</AdaptiveModal>
+```
+
+`width` 只在电脑上生效，默认 `400`。`maxHeight` 只影响手机底部面板，默认 `85dvh`。内容太长时，标题和底部按钮不动，中间可以滚动。
+
+### 点空白处不关闭
+
+```tsx
+<AdaptiveModal
+  open={open}
+  title="请先完成填写"
+  maskClosable={false}
+  onCancel={() => setOpen(false)}
+  onOk={() => setOpen(false)}
+>
+  内容
+</AdaptiveModal>
+```
+
+## 常用参数
+
+| 参数             | 说明                           | 默认值    |
+| ---------------- | ------------------------------ | --------- |
+| `open`           | 是否打开                       | `false`   |
+| `title`          | 标题                           | -         |
+| `onCancel`       | 点关闭、取消或空白处时调用     | -         |
+| `onOk`           | 点确定时调用                   | -         |
+| `okText`         | 确定按钮文字                   | 跟随语言  |
+| `cancelText`     | 取消按钮文字，电脑底部使用     | 跟随语言  |
+| `confirmLoading` | 确定按钮是否显示加载中         | `false`   |
+| `footer`         | 自定义底部；传 `null` 时不显示 | 见上文    |
+| `width`          | 电脑弹窗宽度                   | `400`     |
+| `centered`       | 电脑弹窗是否垂直居中           | `false`   |
+| `maskClosable`   | 点空白处是否关闭               | 跟随 antd |
+| `maxHeight`      | 手机面板最大高度               | `85dvh`   |

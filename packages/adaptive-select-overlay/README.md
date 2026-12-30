@@ -1,53 +1,119 @@
 # @antd-ui/adaptive-select-overlay
 
-H5 选择确认层。提供取消 / 标题 / 确定工具栏、底部安全区，以及打开时的页面滚动锁定。背景和文字颜色跟随 antd token。最高高度包含标题栏，未指定时默认 `70dvh`，可通过 `maxHeight` 覆盖。
+手机上从底部滑出的确认面板，顶部有「取消」、标题和「确定」。支持 SSR。
 
-给 `@antd-ui/adaptive-select`、`@antd-ui/adaptive-date-picker` 这类需要底部确认层的组件复用。
+本仓库的选择器、日期选择已经带了这个面板。自己做「先挑选、再确认」的手机交互时再用它。
 
-支持 SSR：模块顶层不访问 `window` / `document`，样式和滚动锁定在客户端打开后生效。
-
----
-
-## 1. 安装
+## 安装
 
 ```bash
-pnpm add @antd-ui/adaptive-select-overlay antd react react-dom
+pnpm add @antd-ui/adaptive-select-overlay
 ```
 
-对等依赖：`antd`、`react`、`react-dom`。
+用 npm 的话，把 `pnpm add` 换成 `npm install`。
 
----
+## 放进项目
 
-## 2. 用法
+打开和关闭由你自己控制。不强制要求 `ConfigProvider`。
+
+底部按钮要避开屏幕底边横条时，把 `index.html` 的 viewport 改成：
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+```
+
+## 最小示例
 
 ```tsx
 import { AdaptiveSelectOverlay } from '@antd-ui/adaptive-select-overlay';
+import { Button } from 'antd';
+import { useState } from 'react';
 
-export function Demo(props: { open: boolean; onClose: () => void; onOk: () => void }) {
+export function Demo() {
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState('苹果');
+
   return (
-    <AdaptiveSelectOverlay
-      open={props.open}
-      title="选择"
-      onClose={props.onClose}
-      onOk={props.onOk}
-    >
-      确认层内容
-    </AdaptiveSelectOverlay>
+    <>
+      <Button onClick={() => setOpen(true)}>当前：{picked}</Button>
+      <AdaptiveSelectOverlay
+        open={open}
+        title="选择水果"
+        onClose={() => setOpen(false)}
+        onOk={() => {
+          setPicked('香蕉');
+          setOpen(false);
+        }}
+      >
+        <p>这里放你的选项列表。</p>
+        <p>点确定后，按钮文字会变成「当前：香蕉」。</p>
+      </AdaptiveSelectOverlay>
+    </>
   );
 }
 ```
 
-确定 / 取消文字默认读取 antd locale，也可通过 `okText`、`cancelText` 覆盖。标题相对整栏居中，左右文字长短不同时仍保持居中。`maxHeight` 默认 `70dvh`，高度包含标题栏，并且不会超过 `100dvh - safe-area-inset-top`。`maskClosable` 默认 `true`，可设为 `false` 禁止点击蒙层关闭。页面需设置 `viewport-fit=cover` 才能读到安全区。
+点按钮后底部滑出面板。点「取消」或空白处关闭，按钮文字不变。再打开并点「确定」，按钮文字变成「当前：香蕉」。打开期间，背后的页面不会跟着滑动。
 
----
+## 常见用法
 
-## 3. 本地开发
+### 改按钮文字和高度
 
-在仓库根目录：
-
-```bash
-pnpm install
-pnpm dev
-pnpm test
-pnpm build
+```tsx
+<AdaptiveSelectOverlay
+  open={open}
+  title="选择城市"
+  okText="就这个"
+  cancelText="先不选"
+  maxHeight="50dvh"
+  onClose={() => setOpen(false)}
+  onOk={() => setOpen(false)}
+>
+  选项列表
+</AdaptiveSelectOverlay>
 ```
+
+### 点空白处不关闭
+
+```tsx
+<AdaptiveSelectOverlay
+  open={open}
+  title="请完成选择"
+  maskClosable={false}
+  onClose={() => setOpen(false)}
+  onOk={() => setOpen(false)}
+>
+  选项列表
+</AdaptiveSelectOverlay>
+```
+
+这时只能点「取消」或「确定」关闭。
+
+### 未选完时禁用确定
+
+```tsx
+<AdaptiveSelectOverlay
+  open={open}
+  title="选择水果"
+  okDisabled={!selected}
+  onClose={() => setOpen(false)}
+  onOk={() => setOpen(false)}
+>
+  选项列表
+</AdaptiveSelectOverlay>
+```
+
+## 常用参数
+
+| 参数           | 说明                   | 默认值   |
+| -------------- | ---------------------- | -------- |
+| `open`         | 是否打开               | -        |
+| `title`        | 顶部标题               | -        |
+| `okText`       | 确定按钮文字           | 跟随语言 |
+| `cancelText`   | 取消按钮文字           | 跟随语言 |
+| `maxHeight`    | 面板最大高度，含标题栏 | `70dvh`  |
+| `maskClosable` | 点空白处是否关闭       | `true`   |
+| `okDisabled`   | 是否禁用确定按钮       | `false`  |
+| `onClose`      | 点取消或关闭时调用     | -        |
+| `onOk`         | 点确定时调用           | -        |
+| `children`     | 面板中间的内容         | -        |

@@ -1,107 +1,141 @@
 # @antd-ui/crop-upload
 
-裁剪上传。内部包含 `Upload`、裁剪弹层、预览与删除。默认字段值是图片地址；`maxCount` 大于 `1` 时为地址列表。可以一张一张追加，也可以一次多选后逐张裁剪。PC 使用居中弹窗，H5 使用底部抽屉。裁剪器支持拖动，H5 支持手势缩放。
+先选图片，再裁剪，最后上传。默认一次一张，显示成卡片。电脑上用居中弹窗裁剪，手机上用底部面板裁剪。支持 SSR。
 
-默认使用内置展示；也可以传入 `children`，用 `Trigger` / `Preview` / `Remove` 自己排版。
+要放进表单并做必填校验时，用 [`@antd-ui/crop-upload-form-item`](../crop-upload-form-item)。
 
-跟随 `@antd-ui/config-provider` 的 `isMobile`。文案由内置 i18n 提供。支持 SSR。
-
----
-
-## 1. 安装
+## 安装
 
 ```bash
-pnpm add @antd-ui/crop-upload @antd-ui/config-provider @ant-design/icons antd react react-dom
+pnpm add @antd-ui/crop-upload @antd-ui/config-provider
 ```
 
-对等依赖：`@antd-ui/config-provider`、`@ant-design/icons`、`antd`、`react`、`react-dom`。
+用 npm 的话，把 `pnpm add` 换成 `npm install`。
 
-建议放在 antd `App` 与 `@antd-ui/config-provider` 内使用。
+## 放进项目
 
----
-
-## 2. 用法
-
-### 内置展示
-
-`preset` 可选 `card`、`circle`、`dragger`、`button`。未传时：`cropShape="round"` 用 `circle`，否则用 `card`。内置布局都用 `Preview`、`Trigger`、删除按钮组合，和 slot 同一套展示。卡片显示加号与「上传」，圆形显示相机，点击整块虚线区域即可选文件；拖拽区带收件箱说明，按钮布局用「选择图片」。已上传图片会铺满缩略图，PC 悬停可预览或删除，遮罩只显示眼睛图标。
-
-常见场景：
-
-- 单张卡片 / 圆形头像 / 拖拽 / 按钮，再次上传覆盖原图
-- `maxCount > 1` 时一次多选，或 `multiple={false}` 逐张添加
-- `minCount` 限制最少保留张数，当前张数小于等于该值时不能删除
-- `showPreview` / `showRemove` 分别开关；两者都关时只展示图片
-- `previewWidth` / `previewHeight`、`formats`、`maxFileSize`、`disabled`
-- 传入 `children` 后用 `Trigger` / `Preview` / `Remove` 自定义排版
+先按 [`@antd-ui/config-provider`](../config-provider) 包上 `ConfigProvider` 和 antd 的 `App`：
 
 ```tsx
-import { CropUpload } from '@antd-ui/crop-upload';
 import { ConfigProvider } from '@antd-ui/config-provider';
+import { App as AntdApp } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
+import type { ReactNode } from 'react';
 
-export function Demo(props: { value?: string; onChange?: (value?: string) => void }) {
+export function AppRoot(props: { children: ReactNode }) {
   return (
-    <ConfigProvider>
-      <CropUpload
-        aspect={1}
-        maxSize={400}
-        value={props.value}
-        onChange={props.onChange}
-        upload={async (file) => {
-          const body = new FormData();
-          body.set('file', file);
-          const response = await fetch('/api/upload', { method: 'POST', body });
-          const data = (await response.json()) as { url: string };
-          return data.url;
-        }}
-      />
-      <CropUpload maxCount={6} />
-      <CropUpload maxCount={4} multiple={false} />
-      <CropUpload minCount={2} maxCount={6} />
+    <ConfigProvider locale={zhCN}>
+      <AntdApp>{props.children}</AntdApp>
     </ConfigProvider>
   );
 }
 ```
 
-未传 `upload` 时使用本地 object URL，仅适合预览。`multiple` 默认在 `maxCount > 1` 时开启；设为 `false` 时每次只选一张，未满 `maxCount` 仍可继续添加。只允许一张时，再次上传会覆盖原图。`minCount` 设置最少保留张数，默认 `0`。当前张数小于等于 `minCount` 时隐藏删除入口，也不能再删。`beforeCrop` 可在打开裁剪前校验类型和大小。`onCropped` 返回 `false` 时保持弹窗打开，且不上传。取消当前张会跳过该文件并继续队列中的下一张。`quality` 默认 `0.9`，`cropShape` 默认 `rect`，`zoomSlider` 默认开启。
+正式环境请传入 `upload`，把裁剪后的文件发到服务器并返回图片地址。不传时只能在本地预览，刷新后图片会丢失。
+
+## 最小示例
 
 ```tsx
-<CropUpload minCount={2} maxCount={6} />
+import { CropUpload } from '@antd-ui/crop-upload';
+import { ConfigProvider } from '@antd-ui/config-provider';
+import { App as AntdApp } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
+import { useState } from 'react';
+
+async function upload(file: File) {
+  const body = new FormData();
+  body.set('file', file);
+  const response = await fetch('/api/upload', { method: 'POST', body });
+  const data = (await response.json()) as { url: string };
+  return data.url;
+}
+
+export function Demo() {
+  const [url, setUrl] = useState<string>();
+
+  return (
+    <ConfigProvider locale={zhCN}>
+      <AntdApp>
+        <CropUpload value={url} onChange={setUrl} upload={upload} />
+      </AntdApp>
+    </ConfigProvider>
+  );
+}
 ```
 
-`aspect` 设置裁剪宽高比，默认 `1`。横幅可用 `16 / 9`，竖图可用 `3 / 4`。裁剪框和导出图都按该比例。卡片预览默认仍是正方形，可用 `previewWidth` / `previewHeight` 让展示比例跟上裁剪。
+页面上会出现一张带加号的上传卡片。点卡片选图后弹出裁剪窗口，可以拖动、缩放。点确定后卡片显示裁剪后的图片。再上传一次会换成新图。把 `/api/upload` 换成真实上传地址。
+
+## 常见用法
+
+### 头像
 
 ```tsx
-<CropUpload aspect={16 / 9} previewWidth={240} previewHeight={135} />
+<CropUpload cropShape="round" upload={upload} />
 ```
 
-`formats` 设置允许选择的图片格式，默认 `['jpg', 'jpeg', 'png', 'gif', 'webp']`。可选 `bmp`、`svg`。传入 `accept` 时覆盖 `formats`。不符合格式的文件不会进入裁剪。
+会显示成圆形上传入口。
+
+### 一次上传多张
 
 ```tsx
-<CropUpload formats={['png', 'webp']} />
+<CropUpload maxCount={6} upload={upload} />
 ```
 
-`maxFileSize` 限制裁剪后的图片体积，单位字节。超出时提示并保留裁剪弹窗，不会上传。原图体积不在选择时拦截。`maxSize` 仍表示最长边像素，超过时等比缩小。
+最多 6 张。可以一次选多张，然后一张一张裁剪。每次只选一张、再继续添加：
 
 ```tsx
-<CropUpload maxFileSize={2 * 1024 * 1024} />
+<CropUpload maxCount={6} multiple={false} upload={upload} />
 ```
 
-`showPreview` 与 `showRemove` 默认都开启。预览走 antd `Image`。两者都关时，已上传图片不显示遮罩。PC 端悬停显示预览和删除，遮罩铺满整张图；H5 点击图片即可预览，删除在图片右上角垃圾桶按钮，按钮可超出图片边缘。
+### 至少保留 2 张
 
-`previewWidth` / `previewHeight` 设置展示图宽高，单位 px。只传一边时另一边取相同值。未传时默认 `102`。`CropUpload.Preview` 也可用 `size` 或 `width` / `height` 覆盖。
+```tsx
+<CropUpload minCount={2} maxCount={6} upload={upload} />
+```
 
-### Slot 自定义排版
+当前只剩 2 张时不能再删。
 
-把 `CropUpload.Trigger`、`Preview`、`Remove` 放进自定义结构。也可用同名导出，或 `useCropUploadField` 读取 `values` / `uploading` / `remove`。多张时给 `Preview` / `Remove` 传入 `index`，或不传 `index` 让 `Preview` 渲染全部预览。
+### 横幅按 16:9 裁剪
+
+```tsx
+<CropUpload aspect={16 / 9} previewWidth={240} previewHeight={135} upload={upload} />
+```
+
+`aspect` 默认是 `1`。预览图默认是正方形，横幅请同时改预览宽高。
+
+### 限制格式和大小
+
+```tsx
+<CropUpload
+  formats={['png', 'webp']}
+  maxFileSize={2 * 1024 * 1024}
+  maxSize={1200}
+  upload={upload}
+/>
+```
+
+- `formats`：只允许这些格式，默认 `jpg`、`png`、`gif`、`webp`
+- `maxFileSize`：裁剪后的文件最大体积，单位字节。超出时会提示，并留在裁剪窗口
+- `maxSize`：图片最长边超过这个像素时，会先缩小再上传
+
+### 换成按钮或拖拽区
+
+```tsx
+<CropUpload preset="button" upload={upload} />
+<CropUpload preset="dragger" upload={upload} />
+```
+
+`preset` 还可以是 `card`、`circle`。不传时，圆形裁剪用圆形入口，其它用卡片。
+
+### 自己排版
 
 ```tsx
 import { CropUpload } from '@antd-ui/crop-upload';
 import { Button } from 'antd';
 
-export function SlotDemo() {
+export function Demo() {
   return (
-    <CropUpload upload={async (file) => URL.createObjectURL(file)}>
+    <CropUpload upload={upload}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <CropUpload.Preview size={56} shape="round" />
         <CropUpload.Trigger>
@@ -114,19 +148,20 @@ export function SlotDemo() {
 }
 ```
 
-`Trigger` 的 `variant` 可选 `button`、`card`、`circle`、`dragger`，默认 `button`。
+传入自定义内容后，内置卡片布局不再显示。
 
-表单场景可使用 `@antd-ui/crop-upload-form-item`，由它接入 `Form.Item` 并校验张数。
+## 常用参数
 
----
-
-## 3. 本地开发
-
-在仓库根目录：
-
-```bash
-pnpm install
-pnpm dev
-pnpm test
-pnpm build
-```
+| 参数            | 说明                           | 默认值     |
+| --------------- | ------------------------------ | ---------- |
+| `value`         | 当前图片地址。多张时是地址列表 | -          |
+| `onChange`      | 图片变化时调用                 | -          |
+| `upload`        | 上传文件并返回图片地址         | 仅本地预览 |
+| `aspect`        | 裁剪宽高比                     | `1`        |
+| `cropShape`     | `rect` 矩形，`round` 圆形      | `rect`     |
+| `maxCount`      | 最多几张                       | `1`        |
+| `minCount`      | 最少保留几张                   | `0`        |
+| `preset`        | 内置外观                       | 卡片或圆形 |
+| `previewWidth`  | 预览图宽度                     | `102`      |
+| `previewHeight` | 预览图高度                     | `102`      |
+| `disabled`      | 是否禁用                       | `false`    |

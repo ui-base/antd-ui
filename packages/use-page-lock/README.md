@@ -1,55 +1,93 @@
 # @antd-ui/use-page-lock
 
-弹层滚动锁定 Hook。打开时拦截会带动背景页面的单指滑动，弹层内还能继续滚动的区域照常滚动。
+打开弹层时锁住背后页面的滑动。弹层里面还能滚动的内容，仍然可以滑。支持 SSR。
 
-给 `@antd-ui/adaptive-modal`、`@antd-ui/adaptive-select-overlay`、`@antd-ui/use-notice` 这类弹层组件复用。
+本仓库的弹窗、选择器、提示框已经带了这个能力，不用再单独接。只有自己做弹层、并且打开后背景页还会跟着滑时，才需要用这个 Hook。
 
-支持 SSR：模块顶层和渲染阶段不访问 `window` / `document`，锁定在客户端挂载后生效。
-
----
-
-## 1. 安装
+## 安装
 
 ```bash
-pnpm add @antd-ui/use-page-lock react
+pnpm add @antd-ui/use-page-lock
 ```
 
-对等依赖：`react`。
+用 npm 的话，把 `pnpm add` 换成 `npm install`。
 
----
+## 放进项目
 
-## 2. 用法
+用在控制弹层开关的组件里。打开时传入 `true`，关闭时传入 `false`。不需要包 `ConfigProvider`。
+
+## 最小示例
 
 ```tsx
 import { usePageLock } from '@antd-ui/use-page-lock';
-import { Drawer } from 'antd';
+import { Button, Drawer } from 'antd';
+import { useState } from 'react';
 
-export function Demo(props: { open: boolean; onClose: () => void }) {
-  usePageLock(props.open);
+export function Demo() {
+  const [open, setOpen] = useState(false);
+  usePageLock(open);
 
   return (
-    <Drawer open={props.open} placement="bottom" onClose={props.onClose}>
-      弹层内容
-    </Drawer>
+    <>
+      <Button onClick={() => setOpen(true)}>打开抽屉</Button>
+      <Drawer open={open} placement="bottom" onClose={() => setOpen(false)}>
+        <p>抽屉内容</p>
+        <p>这里可以放很长的内容。</p>
+      </Drawer>
+    </>
   );
 }
 ```
 
-`usePageLock(open)` 在 `open` 为 `true` 时锁定，变为 `false` 或组件卸载时恢复。多层弹层叠加时，等最后一层关闭再恢复。
+打开抽屉后，在抽屉外面滑动，背后的页面不应跟着动。关掉后恢复正常滑动。
 
-iOS 在浏览器工具栏收起后，只给 `body` 设置 `overflow: hidden` 拦不住触摸滚动，所以这里直接拦截触摸事件。它不修改 `body` 的定位和样式，避免 iOS 上遮罩盖不满、Safari 重新展开已收起的工具栏。
+## 常见用法
 
-弹层内需要滚动的区域，设置 `overflow: auto` 或 `scroll` 即可。查找范围到最外层的 `position: fixed` 元素为止，弹层挂在页面的滚动容器里时也不会带动背景。双指缩放、页面放大后的平移、原生滑块和文字选择手柄的拖动不受影响。这个 Hook 只处理触摸滚动，鼠标滚轮仍由 antd 自带的滚动锁处理。
+### 弹层里有很长的列表
 
----
+给要滚动的区域加上滚动：
 
-## 3. 本地开发
-
-在仓库根目录：
-
-```bash
-pnpm install
-pnpm dev
-pnpm test
-pnpm build
+```tsx
+<div style={{ maxHeight: 240, overflow: 'auto' }}>
+  {list.map((item) => (
+    <p key={item.id}>{item.name}</p>
+  ))}
+</div>
 ```
+
+手指在这块区域里滑动时，列表会滚动。
+
+### 一层上面再开一层
+
+每一层都调用一次 `usePageLock(open)`。最后一层关掉后，背景页才会恢复滑动。
+
+```tsx
+function Demo() {
+  const [firstOpen, setFirstOpen] = useState(false);
+  const [secondOpen, setSecondOpen] = useState(false);
+
+  usePageLock(firstOpen);
+  usePageLock(secondOpen);
+
+  return (
+    <>
+      <Button onClick={() => setFirstOpen(true)}>打开第一层</Button>
+      <Drawer open={firstOpen} onClose={() => setFirstOpen(false)}>
+        <Button onClick={() => setSecondOpen(true)}>打开第二层</Button>
+        <Drawer open={secondOpen} onClose={() => setSecondOpen(false)}>
+          第二层内容
+        </Drawer>
+      </Drawer>
+    </>
+  );
+}
+```
+
+## 用法说明
+
+| 传入值  | 效果                   |
+| ------- | ---------------------- |
+| `true`  | 锁住背景页面的触摸滑动 |
+| `false` | 恢复背景页面滑动       |
+
+组件卸载时也会恢复。这个 Hook 处理手指滑动；电脑上的鼠标滚轮仍由弹层组件自己处理。

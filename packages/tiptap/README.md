@@ -1,70 +1,158 @@
 # @antd-ui/tiptap
 
-基于 Tiptap 与 Ant Design 的可配置富文本编辑器。跟随 `@antd-ui/config-provider` 的 `isMobile`：PC 使用顶部完整工具栏；H5 使用顶部主栏，工具栏留在编辑器内，其余能力进入「更多」底部抽屉。支持 SSR。
+富文本编辑器。可以写标题、加粗、列表、链接、图片、表格。电脑上显示完整工具栏，手机上只保留常用按钮，其余放进「更多」。支持 SSR。
 
----
+只需要把已经写好的内容展示出来时，用 `TiptapReview`。
 
-## 1. 安装
+## 安装
 
 ```bash
-pnpm add @antd-ui/tiptap @antd-ui/config-provider @ant-design/icons antd react react-dom
+pnpm add @antd-ui/tiptap @antd-ui/config-provider
 ```
 
-对等依赖：`@antd-ui/config-provider`、`@ant-design/icons`、`antd`、`react`、`react-dom`。
+用 npm 的话，把 `pnpm add` 换成 `npm install`。
 
-建议放在 `@antd-ui/config-provider` 与 antd `App` 内使用。可直接放进 `Form.Item`。
+## 放进项目
 
----
-
-## 2. 用法
+先按 [`@antd-ui/config-provider`](../config-provider) 包上 `ConfigProvider` 和 antd 的 `App`：
 
 ```tsx
-import { TiptapEditor, TiptapReview } from '@antd-ui/tiptap';
 import { ConfigProvider } from '@antd-ui/config-provider';
-import { useState } from 'react';
+import { App as AntdApp } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
+import type { ReactNode } from 'react';
 
-export function Demo() {
-  const [html, setHtml] = useState('<p>你好</p>');
-
+export function AppRoot(props: { children: ReactNode }) {
   return (
-    <ConfigProvider>
-      <TiptapEditor
-        value={html}
-        onChange={setHtml}
-        uploadImage={async (file) => {
-          const body = new FormData();
-          body.append('file', file);
-          const response = await fetch('/api/upload', { method: 'POST', body });
-          const data = (await response.json()) as { url: string };
-          return data.url;
-        }}
-      />
-      <TiptapReview html={html} />
+    <ConfigProvider locale={zhCN}>
+      <AntdApp>{props.children}</AntdApp>
     </ConfigProvider>
   );
 }
 ```
 
-`toolbar` 是允许的按钮列表，顺序即 PC 工具栏顺序，可用 `'divider'` 分组。未传时使用默认完整列表。列表里没有的能力不会加载。`mobileToolbar` 设置 H5 主栏快捷按钮，只保留允许列表中的项目；未传时从允许列表里挑选加粗、斜体、下划线、无序列表、链接、图片，其余进入「更多」。`toolbar={false}` 时隐藏工具栏，编辑能力仍按默认列表开启。`disabled` / `readOnly` 时仍展示工具栏，按钮不可用。`toolbarPosition` 默认 `auto`，工具栏在顶部。未传 `uploadImage` 时，本地图片会写成 data URL，便于预览。可用 `className` / `classNames` / `styles` 覆盖根节点、工具栏和编辑区。
+编辑器里要插入图片时，正式环境请传入 `uploadImage`，把图片发到服务器并返回地址。不传时只能在当前页面预览。
+
+手机全屏编辑时要避开屏幕边缘横条，把 `index.html` 的 viewport 改成：
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+```
+
+## 最小示例
+
+```tsx
+import { TiptapEditor, TiptapReview } from '@antd-ui/tiptap';
+import { ConfigProvider } from '@antd-ui/config-provider';
+import { App as AntdApp } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
+import { useState } from 'react';
+
+async function uploadImage(file: File) {
+  const body = new FormData();
+  body.append('file', file);
+  const response = await fetch('/api/upload', { method: 'POST', body });
+  const data = (await response.json()) as { url: string };
+  return data.url;
+}
+
+export function Demo() {
+  const [html, setHtml] = useState('<p>你好</p>');
+
+  return (
+    <ConfigProvider locale={zhCN}>
+      <AntdApp>
+        <TiptapEditor value={html} onChange={setHtml} uploadImage={uploadImage} />
+        <TiptapReview html={html} />
+      </AntdApp>
+    </ConfigProvider>
+  );
+}
+```
+
+上方是带工具栏的编辑器，内容是「你好」。选中文字后点加粗，文字会变粗。下方同步显示同样的内容，但不能编辑。把 `/api/upload` 换成真实上传地址。
+
+## 常见用法
+
+### 放进表单
+
+```tsx
+import { TiptapEditor } from '@antd-ui/tiptap';
+import { Form } from 'antd';
+
+export function Demo() {
+  return (
+    <Form>
+      <Form.Item name="content" label="正文">
+        <TiptapEditor uploadImage={uploadImage} />
+      </Form.Item>
+    </Form>
+  );
+}
+```
+
+提交时，`content` 是一段 HTML。
+
+### 只保留部分按钮
+
+`toolbar` 里写哪些按钮，工具栏就显示哪些，顺序也按你写的来。`'divider'` 表示分组线。
 
 ```tsx
 <TiptapEditor
   toolbar={['bold', 'italic', 'divider', 'bulletList', 'orderedList', 'link', 'image']}
-  mobileToolbar={['bold', 'italic', 'bulletList', 'orderedList', 'link', 'image']}
+  uploadImage={uploadImage}
 />
 ```
 
-H5 撤销默认不在主栏，避免误触丢内容。「更多」固定在主栏右侧，没有剩余项目时不展示。工具栏按钮和正文跟随 `@antd-ui/config-provider` 的 H5 全局尺寸，H5 长按按钮会出 tooltip；工具栏留在编辑器顶部，不随键盘跳出；插入链接、图片、表格等改为底部抽屉。H5 链接抽屉的确定和移除链接纵向铺满，关闭走右上角。编辑器全屏时，底部会留出 `safe-area-inset-bottom`，顶部会留出 `safe-area-inset-top`。页面需设置 `viewport-fit=cover` 才能读到这块区域。
+手机主栏按钮用 `mobileToolbar` 指定：
 
----
-
-## 3. 本地开发
-
-在仓库根目录：
-
-```bash
-pnpm install
-pnpm dev
-pnpm test
-pnpm build
+```tsx
+<TiptapEditor
+  toolbar={['bold', 'italic', 'underline', 'bulletList', 'link', 'image', 'table']}
+  mobileToolbar={['bold', 'italic', 'bulletList', 'link', 'image']}
+  uploadImage={uploadImage}
+/>
 ```
+
+没写进 `mobileToolbar` 的按钮，在手机上会出现在「更多」里。
+
+### 隐藏工具栏
+
+```tsx
+<TiptapEditor toolbar={false} />
+```
+
+工具栏不显示，但仍可编辑。
+
+### 只读或禁用
+
+```tsx
+<TiptapEditor value={html} readOnly />
+<TiptapEditor value={html} disabled />
+```
+
+两种情况都会保留工具栏，但按钮不能用。只是展示时用 `TiptapReview`。
+
+### 调整编辑区高度
+
+```tsx
+<TiptapEditor minHeight={240} maxHeight={480} />
+```
+
+内容超出最大高度后，编辑器内部滚动。
+
+## 常用参数
+
+| 参数            | 说明                             | 默认值             |
+| --------------- | -------------------------------- | ------------------ |
+| `value`         | 当前 HTML                        | -                  |
+| `defaultValue`  | 非受控时的初始 HTML              | -                  |
+| `onChange`      | 内容变化时调用，参数是 HTML      | -                  |
+| `placeholder`   | 空白时的提示文字                 | 跟随语言           |
+| `toolbar`       | 允许的按钮；`false` 时隐藏工具栏 | 完整工具栏         |
+| `mobileToolbar` | 手机主栏按钮                     | 常用按钮           |
+| `uploadImage`   | 上传本地图片并返回地址           | 仅当前页预览       |
+| `minHeight`     | 编辑区最小高度                   | 电脑 200，手机 160 |
+| `maxHeight`     | 编辑区最大高度                   | `500`              |
+| `disabled`      | 是否禁用                         | `false`            |
+| `readOnly`      | 是否只读                         | `false`            |
