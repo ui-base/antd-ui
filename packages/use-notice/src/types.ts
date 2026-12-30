@@ -61,7 +61,7 @@ export type ToastOptions = NoticeStyleConfig & {
   type?: NoticeType;
   /**
    * 持续时间，单位毫秒。
-   * 默认值：`2000`
+   * 默认值：`1500`
    */
   duration?: number;
 };
@@ -73,7 +73,7 @@ export type NotificationOptions = NoticeStyleConfig & {
   type?: NoticeType;
   /**
    * 持续时间，单位毫秒。
-   * 默认值：`4500`
+   * 默认值：`3000`
    */
   duration?: number;
 };

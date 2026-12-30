@@ -176,6 +176,8 @@ const css = `
 .ant-notification.ant-notification-top:has(.antd-ui-notice-mobile) {
   width: 100vw !important;
   max-width: 100vw !important;
+  /* H5 通知贴近视口顶部；有刘海时避开安全区。 */
+  padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
 }
 
 .ant-notification .ant-notification-notice.antd-ui-notice-mobile {

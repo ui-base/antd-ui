@@ -375,7 +375,7 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
     const toast = (input: ReactNode | ToastOptions) => {
       assertAppReady(modal);
       const toastOptions = normalizeToast(input);
-      const { content, type = 'info', duration = 2000 } = toastOptions;
+      const { content, type = 'info', duration = 1500 } = toastOptions;
       const styleConfig = resolveStyle(toastOptions);
 
       if (isMobile) {
@@ -412,7 +412,7 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
       assertAppReady(modal);
       ensureNoticeStyles();
       const notificationOptions = normalizeNotification(input);
-      const { title, content, type = 'info', duration = 4500 } = notificationOptions;
+      const { title, content, type = 'info', duration = 3000 } = notificationOptions;
       const styleConfig = resolveStyle(notificationOptions);
 
       notification.open({

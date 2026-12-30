@@ -81,7 +81,7 @@ let mobileToastRoot: Root | null = null;
 export function showMobileToast(
   content: ReactNode,
   type: NoticeType,
-  duration = 2000,
+  duration = 1500,
   options?: ShowMobileToastOptions,
 ): void {
   if (typeof document === 'undefined') {

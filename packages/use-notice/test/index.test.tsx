@@ -510,6 +510,8 @@ describe('useNotice', () => {
     expect(await screen.findByText('新消息')).toBeInTheDocument();
     expect(document.querySelector('.antd-ui-notice-mobile')).toBeTruthy();
     expect(document.querySelector('.ant-notification-top')).toBeTruthy();
+    const css = document.getElementById('antd-ui-use-notice-style')?.textContent ?? '';
+    expect(css).toContain('padding-top: max(8px, env(safe-area-inset-top, 0px))');
   });
 
   test('移动端 toast 渲染居中轻提示', async () => {
