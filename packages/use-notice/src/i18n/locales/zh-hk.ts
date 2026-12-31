@@ -1,5 +1,5 @@
 import { I18n } from '@i18nx/react';
-import { zh } from './zh-cn';
+import zh from './zh-cn';
 
 /** 繁體中文（香港） */
 export default I18n.satisfies(zh).define({

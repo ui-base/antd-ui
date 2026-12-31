@@ -1,9 +1,8 @@
 import { useConfig } from '@antd-ui/config-provider';
 import type { NoticeStyleConfig } from '@antd-ui/config-provider';
 import { App, theme } from 'antd';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { i18n } from './i18n/index';
 import { resolveLocaleCode, resolveNoticeTexts } from './locale';
 import { mergeNoticeStyleConfig } from './merge-style';
 import { MobileDialogActions } from './mobile-dialog-actions';
@@ -103,9 +102,12 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
   const { token } = theme.useToken();
   const { modal, message, notification } = App.useApp();
   const locale = resolveLocaleCode(options?.locale ?? language, fallbackLanguage);
-  const [packVersion, setPackVersion] = useState(0);
   // 始终按 `locale` 取词，未包裹 Provider 时首帧也不会读到实例上残留的语言。
-  const texts = resolveNoticeTexts({ locale, texts: options?.texts });
+  const texts = resolveNoticeTexts({
+    locale,
+    fallbackLanguage,
+    texts: options?.texts,
+  });
   const tokenStyle = useMemo(() => createNoticeTokenStyle(token), [token]);
   const hookStyle = useMemo(
     () => mergeNoticeStyleConfig(components?.notice, pickStyleConfig(options)),
@@ -115,22 +117,6 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
   useEffect(() => {
     ensureNoticeStyles();
   }, []);
-
-  const readBuiltinTexts = () => Object.values(resolveNoticeTexts({ locale })).join('\n');
-  const renderedTexts = readBuiltinTexts();
-
-  useEffect(() => {
-    let cancelled = false;
-    void i18n.changeLanguage(locale).then(() => {
-      // 只有文案确实变化时才刷新，同步语言和已加载的语言无需再渲染。
-      if (!cancelled && readBuiltinTexts() !== renderedTexts) {
-        setPackVersion((value) => value + 1);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [locale]);
 
   return useMemo(() => {
     const resolveStyle = (call?: NoticeStyleConfig) => {
@@ -450,5 +436,5 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
     };
 
     return { alert, confirm, toast, notification: notify, isMobile };
-  }, [hookStyle, isMobile, message, modal, notification, packVersion, texts, tokenStyle]);
+  }, [hookStyle, isMobile, message, modal, notification, texts, tokenStyle]);
 }

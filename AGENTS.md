@@ -31,7 +31,7 @@ export const Xxxx: FC<OwnProps> = (props) => {};
 - `OwnProps` 表示该组件自身 props；需要对外暴露时再导出
 - 参数统一写成 `(props) =>`，在函数体内读取 `props.xxx`
 - Hook 仍用函数声明，例如 `export function useNotice()`
-- 静态 `import` / `export ... from` 不写 `.ts` / `.tsx` 后缀。动态 `import()` 和 `import.meta.glob` 需要带后缀：源码是 `.ts`，发布产物里的语言包是 `.js`。根目录 `tsdown.config.ts`、`tsdown.shared.ts` 由 Node 直接加载，其中的本地导入也要带 `.ts` 后缀
+- 静态 `import` / `export ... from` 不写 `.ts` / `.tsx` 后缀。动态 `import()` 和 `import.meta.glob` 需要带后缀：源码是 `.ts`。根目录 `tsdown.config.ts` 由 Node 直接加载
 
 ## 文档与文案
 
@@ -60,11 +60,12 @@ export const Xxxx: FC<OwnProps> = (props) => {};
 
 - 语言码使用 BCP 47 闭集（`I18N_LANGUAGES`），与 antd locale 对齐，母本为 `zh-CN`；解析走 `resolveI18nLanguage`
 - 横线 / 下划线 / 大小写，以及 antd 的 `by_BY`、`tk_TK`、`zh_CN`、`uz-latn` 等写法走别名，归一到规范码
-- i18n 运行时使用 `@i18nx/react`：`createI18n` 返回 `I18n` 实例；`ConfigProvider` 加载语言后写入 `I18n.Context`；组件用 `useTranslate` / `i18n.Translate` 读文案
-- 有文案的包把语言包放在 `src/i18n/locales/`：`zh-cn.ts` 为母本并用 `I18n.define`，`en-us.ts` 用 `I18n.satisfies(zh).define` 同步打进主包，其余语言 `export default I18n.satisfies(zh).define(...)`
+- i18n 运行时使用 `@i18nx/react`：`createI18n` 返回 `I18n` 实例；`ConfigProvider` 把当前语言写入 `I18n.Context`；组件用 `useTranslate` / `i18n.Translate` 读文案
+- 有文案的包把语言包放在 `src/i18n/locales/`：全部文件都用 `export default`。`zh-cn.ts` 为母本并用 `I18n.define`，其余语言 `import zh from './zh-cn'` 后用 `I18n.satisfies(zh).define`
+- 全部语言同步打进主包，保证 SSR 首屏就是当前语言。`src/i18n/index.ts` 用 `import.meta.glob('./locales/*.ts', { eager: true, import: 'default' })` 收集全部语言，交给 `createI18n({ locales })`
 - `en-GB`、`fr-BE`、`fr-CA`、`nl-BE`、`es-US` 走文件别名，不单独建文件
-- 根目录 `tsdown.config.ts` 必须从 `tsdown.shared.ts` 导入 `defineConfig`，由构建钩子把语言包编到 `dist/locales`
-- 语言包加载写 `load: (file) => loadI18nLocale(import.meta.url, file)`，从 `@antd-ui/config-provider` 导入。按闭集文件名和固定路径加载，不要靠动态 import 报错判断文件是否存在。构建时 `i18n-locales.ts` 会把这处调用展开成逐个语言的 `import()`，让打包工具能识别语言包；保持原样写法，不要给 `loadI18nLocale` 起别名
+- 缺语言包时回退 `fallbackLanguage` 对应文案。`ConfigProvider` 的 `fallbackLanguage` 同样作用于缺包；回退语言包缺失时抛错，不改用其它语言
+- 新增语言时补 `locales/` 文件即可，`index.ts` 会按文件名自动收入
 
 ## 发包
 

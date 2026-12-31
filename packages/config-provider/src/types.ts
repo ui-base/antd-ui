@@ -21,7 +21,7 @@ export type OwnProps = ConfigProviderProps & {
    */
   language?: string;
   /**
-   * 无法识别当前语言时使用的回退语言。未传时继承外层。
+   * 无法识别当前语言，或当前语言没有对应文案时使用的回退语言。未传时继承外层。
    * 默认值：`zh-CN`
    */
   fallbackLanguage?: string;
@@ -52,7 +52,7 @@ export type ConfigContextValue = {
   isMobile: boolean;
   /** 当前语言，已规范为闭集中的 BCP 47 语言码，如 `zh-CN`、`en-US`。 */
   language: I18nLanguage;
-  /** 无法识别当前语言时使用的回退语言。 */
+  /** 无法识别当前语言，或当前语言没有对应文案时使用的回退语言。 */
   fallbackLanguage: I18nLanguage;
   /** 组件局部样式配置。 */
   components?: ComponentConfig;

@@ -31,4 +31,19 @@ describe('SSR', () => {
     expect(html).toContain('增加数量');
     expect(() => ensureQuantityInputStyles()).not.toThrow();
   });
+
+  test('指定 language 时首屏输出对应文案', () => {
+    const html = renderToString(
+      <AntdConfigProvider locale={zhCN}>
+        <ConfigProvider language="ja-JP">
+          <App>
+            <QuantityInput max={9} />
+          </App>
+        </ConfigProvider>
+      </AntdConfigProvider>,
+    );
+
+    expect(html).toContain('数量を減らす');
+    expect(html).toContain('数量を増やす');
+  });
 });

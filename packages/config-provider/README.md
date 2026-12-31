@@ -99,7 +99,7 @@ import enUS from 'antd/locale/en_US';
 </ConfigProvider>;
 ```
 
-`zh-CN`、`zh_CN`、`zh-cn` 会识别成同一种语言。识别不了时用 `fallbackLanguage`，默认 `zh-CN`。
+`zh-CN`、`zh_CN`、`zh-cn` 会识别成同一种语言。识别不了，或当前语言没有对应文案时，用 `fallbackLanguage`，默认 `zh-CN`。
 
 ### 改主题
 
@@ -186,6 +186,8 @@ html.antd-ui-mobile .page-title {
 </ConfigProvider>
 ```
 
+传入 `language` 后，本仓库组件的内置文案在服务端就会按该语言输出。antd 组件的文案仍跟随传入的 `locale`。
+
 ## 常用参数
 
 其余参数与 antd `ConfigProvider` 相同，例如 `locale`、`theme`、`componentSize`。
@@ -194,7 +196,7 @@ html.antd-ui-mobile .page-title {
 | ------------------ | ---------------------------- | --------------------------- |
 | `isMobile`         | 是否按手机显示               | 窗口宽度小于断点时为手机    |
 | `language`         | 语言，如 `zh-CN`、`en-US`    | 跟随 `locale`，再跟随浏览器 |
-| `fallbackLanguage` | 语言识别失败时使用           | `zh-CN`                     |
+| `fallbackLanguage` | 语言识别失败或缺少文案时使用 | `zh-CN`                     |
 | `mobileBreakpoint` | 当作手机的宽度，单位像素     | `768`                       |
 | `touchFeedback`    | 是否启用手机触屏反馈         | `true`                      |
 | `amount`           | 金额单位、汇率、小数位、币种 | -                           |

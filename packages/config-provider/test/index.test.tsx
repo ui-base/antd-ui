@@ -1,19 +1,15 @@
-import { pathToFileURL } from 'node:url';
 import { Button, ConfigProvider as AntdConfigProvider, theme } from 'antd';
 import byBY from 'antd/locale/by_BY';
 import enUS from 'antd/locale/en_US';
 import sqAL from 'antd/locale/sq_AL';
 import zhCN from 'antd/locale/zh_CN';
-import { act, render, renderHook, screen } from '@testing-library/react';
-import { memo } from 'react';
+import { render, renderHook, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
 import {
   ConfigProvider,
   createI18n,
-  ensureI18nLanguage,
   I18N_LANGUAGES,
-  loadI18nLocale,
   useConfig,
   useIsMobile,
   useLanguage,
@@ -479,18 +475,13 @@ describe('useConfig fallback', () => {
 });
 
 describe('createI18n', () => {
-  test('中英同步，其余语言按文件加载', async () => {
+  test('全部语言同步可读，别名写法也能命中', () => {
     const i18n = createI18n({
-      zh: { hello: '你好' },
-      en: { hello: 'Hello' },
-      load: async (file) => {
-        if (file === 'ja-jp') {
-          return { default: { hello: 'こんにちは' } };
-        }
-        if (file === 'de-de') {
-          return { default: { hello: 'Hallo' } };
-        }
-        throw new Error(`unexpected ${file}`);
+      locales: {
+        'zh-cn': { hello: '你好' },
+        'en-us': { hello: 'Hello' },
+        'ja-jp': { hello: 'こんにちは' },
+        'de-de': { hello: 'Hallo' },
       },
     });
 
@@ -499,24 +490,17 @@ describe('createI18n', () => {
     expect(i18n.t('hello', {}, 'ZH_CN')).toBe('你好');
     expect(i18n.t('hello', {}, 'en-GB')).toBe('Hello');
     expect(i18n.t('hello', {}, 'EN_us')).toBe('Hello');
-    expect(i18n.t('hello', {}, 'ja-JP')).toBe('你好');
-    await i18n.changeLanguage('ja-JP');
     expect(i18n.t('hello', {}, 'ja-JP')).toBe('こんにちは');
-    await i18n.changeLanguage('JA_jp');
     expect(i18n.t('hello', {}, 'JA_jp')).toBe('こんにちは');
-    await i18n.changeLanguage('de-DE');
     expect(i18n.t('hello', {}, 'de-DE')).toBe('Hallo');
   });
 
-  test('ConfigProvider 加载语言后 useTranslate 可读到对应文案', async () => {
+  test('ConfigProvider 切换语言后 useTranslate 立即读到对应文案', () => {
     const i18n = createI18n({
-      zh: { hello: '你好' },
-      en: { hello: 'Hello' },
-      load: async (file) => {
-        if (file === 'ja-jp') {
-          return { default: { hello: 'こんにちは' } };
-        }
-        throw new Error(`unexpected ${file}`);
+      locales: {
+        'zh-cn': { hello: '你好' },
+        'en-us': { hello: 'Hello' },
+        'ja-jp': { hello: 'こんにちは' },
       },
     });
 
@@ -531,67 +515,101 @@ describe('createI18n', () => {
       </ConfigProvider>,
     );
 
-    expect(await screen.findByText('こんにちは')).toBeInTheDocument();
+    expect(screen.getByText('こんにちは')).toBeInTheDocument();
   });
 
-  test('只有异步加载语言包后才刷新，已就绪的语言不重复渲染', async () => {
+  test('缺语言包时回退 fallbackLanguage', () => {
     const i18n = createI18n({
-      zh: { hello: '你好' },
-      en: { hello: 'Hello' },
-      load: async () => ({ default: { hello: '안녕하세요' } }),
+      locales: {
+        'zh-cn': { hello: '你好' },
+        'en-us': { hello: 'Hello' },
+      },
+      fallbackLanguage: 'en-US',
     });
-    let renders = 0;
-    const Demo = memo(() => {
-      renders += 1;
+
+    expect(i18n.t('hello', {}, 'ja-JP')).toBe('Hello');
+    expect(i18n.t('hello', {}, 'fr-CA')).toBe('Hello');
+  });
+
+  test('缺语言包且未指定 fallbackLanguage 时回退 zh-CN', () => {
+    const i18n = createI18n({
+      locales: {
+        'zh-cn': { hello: '你好' },
+        'en-us': { hello: 'Hello' },
+      },
+    });
+
+    expect(i18n.t('hello', {}, 'ja-JP')).toBe('你好');
+  });
+
+  test('指定 fallbackLanguage 后，未传语言也读回退文案', () => {
+    const i18n = createI18n({
+      locales: {
+        'zh-cn': { hello: '你好' },
+        'en-us': { hello: 'Hello' },
+      },
+      fallbackLanguage: 'en-US',
+    });
+
+    expect(i18n.t('hello')).toBe('Hello');
+  });
+
+  test('回退语言包缺失时抛错，不改用其它语言', () => {
+    expect(() =>
+      createI18n({
+        locales: {
+          'zh-cn': { hello: '你好' },
+        },
+        fallbackLanguage: 'en-US',
+      }),
+    ).toThrow('缺少回退语言包：en-us');
+  });
+
+  test('ConfigProvider 的 fallbackLanguage 作用于缺语言包', () => {
+    const i18n = createI18n({
+      locales: {
+        'zh-cn': { hello: '你好' },
+        'en-us': { hello: 'Hello' },
+      },
+    });
+
+    function Demo() {
       const t = useTranslate(i18n);
       return <span>{t('hello')}</span>;
+    }
+
+    render(
+      <ConfigProvider language="ja-JP" fallbackLanguage="en-US">
+        <Demo />
+      </ConfigProvider>,
+    );
+
+    expect(screen.getByText('Hello')).toBeInTheDocument();
+  });
+
+  test('嵌套 ConfigProvider 时缺语言包跟随本层 fallbackLanguage', () => {
+    const i18n = createI18n({
+      locales: {
+        'zh-cn': { hello: '你好' },
+        'en-us': { hello: 'Hello' },
+      },
     });
-    const mount = async (language: string) => {
-      renders = 0;
-      const view = render(
-        <ConfigProvider isMobile={false} language={language}>
+
+    function Demo() {
+      const t = useTranslate(i18n);
+      return <span>{t('hello')}</span>;
+    }
+
+    render(
+      <ConfigProvider language="ja-JP" fallbackLanguage="en-US">
+        <Demo />
+        <ConfigProvider fallbackLanguage="zh-CN">
           <Demo />
-        </ConfigProvider>,
-      );
-      await act(async () => {
-        await ensureI18nLanguage(language);
-      });
-      const text = view.container.textContent;
-      view.unmount();
-      return { renders, text };
-    };
-
-    expect(await mount('zh-CN')).toEqual({ renders: 1, text: '你好' });
-    expect(await mount('en-US')).toEqual({ renders: 1, text: 'Hello' });
-    expect(await mount('ja-JP')).toEqual({ renders: 2, text: '안녕하세요' });
-    expect(await mount('ja-JP')).toEqual({ renders: 1, text: '안녕하세요' });
-  });
-
-  test('loadI18nLocale 拒绝非法文件名', async () => {
-    await expect(loadI18nLocale(import.meta.url, '../zh-cn')).rejects.toThrow(
-      '非法的语言包文件名',
+        </ConfigProvider>
+      </ConfigProvider>,
     );
-  });
 
-  test('loadI18nLocale 拒绝未知语言包', async () => {
-    await expect(loadI18nLocale(import.meta.url, 'xx-yy')).rejects.toThrow(
-      '未知的语言包',
-    );
-  });
-
-  test('loadI18nLocale 按源码位置加载已知语言包', async () => {
-    const from = pathToFileURL(`${process.cwd()}/packages/use-notice/src/i18n/index.ts`);
-    await expect(loadI18nLocale(from, 'ja-jp')).resolves.toMatchObject({
-      default: { iSee: '了解' },
-    });
-  });
-
-  test('loadI18nLocale 从加载表读取对应语言包', async () => {
-    const loaders = { 'ja-jp': async () => ({ default: { iSee: '了解' } }) };
-    await expect(loadI18nLocale(loaders, 'ja-jp')).resolves.toEqual({
-      default: { iSee: '了解' },
-    });
-    await expect(loadI18nLocale(loaders, 'ko-kr')).rejects.toThrow('缺少语言包');
-    await expect(loadI18nLocale(loaders, 'xx-yy')).rejects.toThrow('未知的语言包');
+    expect(screen.getByText('Hello')).toBeInTheDocument();
+    expect(screen.getByText('你好')).toBeInTheDocument();
   });
 });

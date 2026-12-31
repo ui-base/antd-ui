@@ -38,6 +38,20 @@ describe('SSR', () => {
     expect(extractStyle(cache, true)).not.toContain(':where(.antd-ui');
   });
 
+  test('指定 language 时首屏输出对应文案', () => {
+    const html = renderToString(
+      <AntdConfigProvider locale={zhCN}>
+        <ConfigProvider language="ja-JP">
+          <App>
+            <VerificationCodeInput onSend={() => {}} />
+          </App>
+        </ConfigProvider>
+      </AntdConfigProvider>,
+    );
+
+    expect(html).toContain('コードを送信');
+  });
+
   test('开启 layer 时样式进入 antd 层', () => {
     const cache = createCache();
     renderToString(

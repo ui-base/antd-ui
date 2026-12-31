@@ -1,4 +1,4 @@
-import { resolveI18nLanguage } from '@antd-ui/config-provider';
+import { resolveI18nLanguage, translateWithFallback } from '@antd-ui/config-provider';
 import { i18n } from './i18n/index';
 import type { NoticeTexts, ResolvedNoticeTexts } from './types';
 
@@ -27,27 +27,30 @@ function mergeNoticeTexts(
   };
 }
 
-/** 解析最终按钮文案：自定义文字优先，其余走内置 i18n。异步语言未加载完时回退母本。 */
+function readNoticeText(
+  key: 'ok' | 'cancel' | 'iSee',
+  locale: string | undefined,
+  fallbackLanguage: string,
+): string {
+  return translateWithFallback(i18n, key, undefined, locale, fallbackLanguage);
+}
+
+/** 解析最终按钮文案：自定义文字优先，其余走内置 i18n。 */
 export function resolveNoticeTexts(params: {
   locale?: string;
+  fallbackLanguage?: string;
   texts?: NoticeTexts;
 }): ResolvedNoticeTexts {
-  const locale = params.locale ? resolveLocaleCode(params.locale) : undefined;
+  const fallbackLanguage = params.fallbackLanguage ?? fallbackLocale;
+  const locale = params.locale
+    ? resolveLocaleCode(params.locale, fallbackLanguage)
+    : undefined;
   return mergeNoticeTexts(
     {
-      ok: i18n.t('ok', {}, locale),
-      cancel: i18n.t('cancel', {}, locale),
-      iSee: i18n.t('iSee', {}, locale),
+      ok: readNoticeText('ok', locale, fallbackLanguage),
+      cancel: readNoticeText('cancel', locale, fallbackLanguage),
+      iSee: readNoticeText('iSee', locale, fallbackLanguage),
     },
     params.texts,
   );
-}
-
-/** 确保对应语言包已加载后再解析按钮文案。 */
-export async function loadNoticeTexts(params: {
-  locale?: string;
-  texts?: NoticeTexts;
-}): Promise<ResolvedNoticeTexts> {
-  await i18n.changeLanguage(resolveLocaleCode(params.locale ?? fallbackLocale));
-  return resolveNoticeTexts(params);
 }

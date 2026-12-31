@@ -1,24 +1,29 @@
-import { useTranslate as useI18nTranslate } from '@i18nx/react';
-import type { I18n } from '@i18nx/react';
+import { I18n, useTranslate as useI18nTranslate } from '@i18nx/react';
 import { useCallback, useContext } from 'react';
-import { PackVersionContext } from './context';
+import { translateWithFallback } from './i18n/create-i18n';
+import { useConfig } from './use-config';
 
-/**
- * 读取文案。语言包异步就绪后会随 `ConfigProvider` 刷新，
- * `React.memo` 子组件也能拿到新语言。
- */
+/** 按当前 `ConfigProvider` 语言读取文案。缺文案时回退 `fallbackLanguage`。 */
 export function useTranslate<
   Resources extends Record<string, object>,
   Languages extends string & keyof Resources,
   DefaultLanguage extends Languages,
 >(i18n: I18n<Resources, Languages, DefaultLanguage>) {
-  const packVersion = useContext(PackVersionContext);
+  const language = useContext(I18n.Context);
+  const { fallbackLanguage } = useConfig();
   const translate = useI18nTranslate(i18n);
+
   return useCallback(
     ((key, ...rest) => {
-      void packVersion;
-      return translate(key, ...rest);
+      const [params] = rest;
+      return translateWithFallback(
+        i18n,
+        key,
+        params as Record<string, unknown> | undefined,
+        language,
+        fallbackLanguage,
+      );
     }) as typeof translate,
-    [packVersion, translate],
+    [fallbackLanguage, i18n, language, translate],
   );
 }

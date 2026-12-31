@@ -6,8 +6,8 @@ import { act, render, renderHook, screen, waitFor } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { loadNoticeTexts, resolveLocaleCode, resolveNoticeTexts } from '../src/locale';
-import { zh } from '../src/i18n/locales/zh-cn';
+import { resolveLocaleCode, resolveNoticeTexts } from '../src/locale';
+import zh from '../src/i18n/locales/zh-cn';
 import { useNotice } from '../src/index';
 
 function createWrapper(locale = zhCN, motion = true) {
@@ -106,23 +106,23 @@ describe('locale', () => {
     });
   });
 
-  test('en-GB 复用英文包，ja-JP 懒加载日文包', async () => {
+  test('en-GB 复用英文包，其它语言直接读对应文案', () => {
     expect(resolveNoticeTexts({ locale: 'en-GB' })).toEqual({
       ok: 'OK',
       cancel: 'Cancel',
       iSee: 'Got it',
     });
-    await expect(loadNoticeTexts({ locale: 'ja-JP' })).resolves.toEqual({
+    expect(resolveNoticeTexts({ locale: 'ja-JP' })).toEqual({
       ok: 'OK',
       cancel: 'キャンセル',
       iSee: '了解',
     });
-    await expect(loadNoticeTexts({ locale: 'fr-CA' })).resolves.toEqual({
+    expect(resolveNoticeTexts({ locale: 'fr-CA' })).toEqual({
       ok: 'OK',
       cancel: 'Annuler',
       iSee: 'Compris',
     });
-    await expect(loadNoticeTexts({ locale: 'sq_AL' })).resolves.toEqual({
+    expect(resolveNoticeTexts({ locale: 'sq_AL' })).toEqual({
       ok: 'OK',
       cancel: 'Anulo',
       iSee: 'E kuptova',
@@ -134,11 +134,7 @@ describe('locale', () => {
     const expectedKeys = Object.keys(zh).sort();
 
     for (const [path, mod] of Object.entries(modules)) {
-      const pack = path.endsWith('zh-cn.ts')
-        ? (mod as { zh: typeof zh }).zh
-        : path.endsWith('en-us.ts')
-          ? (mod as { en: typeof zh }).en
-          : (mod as { default: typeof zh }).default;
+      const pack = (mod as { default: typeof zh }).default;
       expect(Object.keys(pack).sort(), path).toEqual(expectedKeys);
     }
   });
@@ -315,28 +311,22 @@ describe('useNotice', () => {
     await user.click(screen.getByRole('button', { name: '知道了' }));
 
     rerender(<Demo language="ja-JP" />);
-    await loadNoticeTexts({ locale: 'ja-JP' });
     await user.click(screen.getByRole('button', { name: 'alert' }));
     expect(
       await screen.findByRole('button', { name: buttonName('了解') }),
     ).toBeInTheDocument();
   });
 
-  test('自定义 locale 的语言包加载完成后刷新按钮文案', async () => {
+  test('自定义 locale 立即使用对应按钮文案', async () => {
     const { result } = renderHook(() => useNotice({ locale: 'ko-KR' }), {
       wrapper: createWrapper(),
-    });
-    const initial = result.current;
-    await waitFor(() => {
-      expect(result.current).not.toBe(initial);
     });
     void inAct(() => result.current.alert('저장됨'));
 
     expect(await screen.findByRole('button', { name: '확인' })).toBeInTheDocument();
   });
 
-  test('日文 locale 会加载对应按钮文案', async () => {
-    await loadNoticeTexts({ locale: 'ja-JP' });
+  test('日文 locale 使用对应按钮文案', async () => {
     const { result } = renderHook(() => useNotice({ locale: 'ja-JP' }), {
       wrapper: createWrapper(),
     });

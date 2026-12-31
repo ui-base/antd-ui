@@ -6,8 +6,11 @@ import { describe, expect, test } from 'vitest';
 import { ConfigProvider, createI18n, useConfig, useTranslate } from '../src/index';
 
 const i18n = createI18n({
-  zh: { hello: '你好' },
-  en: { hello: 'Hello' },
+  locales: {
+    'zh-cn': { hello: '你好' },
+    'en-us': { hello: 'Hello' },
+    'ja-jp': { hello: 'こんにちは' },
+  },
 });
 
 function Probe() {
@@ -48,6 +51,17 @@ describe('SSR', () => {
     expect(html).toContain('Hello');
   });
 
+  test('非中英文也会在首屏输出对应文案', () => {
+    const html = renderToString(
+      <ConfigProvider language="ja-JP">
+        <Probe />
+      </ConfigProvider>,
+    );
+
+    expect(html).toContain('ja-JP');
+    expect(html).toContain('こんにちは');
+  });
+
   test('无法识别语言时回退到 fallbackLanguage', () => {
     const html = renderToString(
       <ConfigProvider language="xx-YY" fallbackLanguage="en-US">
@@ -57,6 +71,29 @@ describe('SSR', () => {
 
     expect(html).toContain('en-US');
     expect(html).toContain('Hello');
+  });
+
+  test('当前语言缺包时首屏回退 fallbackLanguage', () => {
+    const missingJa = createI18n({
+      locales: {
+        'zh-cn': { hello: '你好' },
+        'en-us': { hello: 'Hello' },
+      },
+    });
+
+    function MissingProbe() {
+      const t = useTranslate(missingJa);
+      return <span>{t('hello')}</span>;
+    }
+
+    const html = renderToString(
+      <ConfigProvider language="ja-JP" fallbackLanguage="en-US">
+        <MissingProbe />
+      </ConfigProvider>,
+    );
+
+    expect(html).toContain('Hello');
+    expect(html).not.toContain('你好');
   });
 
   test('无 DOM 时可渲染 antd 按钮', () => {

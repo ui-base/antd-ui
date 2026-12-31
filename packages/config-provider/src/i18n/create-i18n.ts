@@ -1,8 +1,8 @@
 import { I18n } from '@i18nx/react';
+import { normalizeLanguage } from '../language';
 import {
   I18N_LANGUAGES,
   i18nLanguageAlias,
-  resolveI18nLanguage,
   resolveI18nLocaleFile,
   type I18nLanguage,
 } from './languages';
@@ -14,22 +14,27 @@ export type I18nMessageTree<T> = T extends string
     ? { [K in keyof T]: I18nMessageTree<T[K]> }
     : T;
 
-type CreateI18nOptions<T extends object> = {
-  zh: T;
-  en: I18nMessageTree<T>;
+type CreateI18nOptions = {
   /**
-   * 按小写文件名加载语言包（如 `ja-jp`）。
-   * 文件名来自闭集；加载失败向上抛出。
+   * 语言包，键为小写文件名（如 `zh-cn`、`ja-jp`）。
+   * `en-GB`、`fr-BE` 等走文件别名，共用对应文件。
    */
-  load?: (file: string) => Promise<{ default: I18nMessageTree<T> }>;
+  locales: Record<string, object>;
+  /**
+   * 语言包缺失时使用的回退语言。
+   * 默认值：`zh-CN`
+   */
+  fallbackLanguage?: string;
 };
 
+type MotherCopy<Locales extends Record<string, object>> = Locales extends {
+  'zh-cn': infer T extends object;
+}
+  ? T
+  : Locales[string];
+
 type I18nResourcesFromOptions<T extends object> = {
-  [K in I18nLanguage]: K extends 'zh-CN'
-    ? T
-    : K extends 'en-US' | 'en-GB'
-      ? I18nMessageTree<T>
-      : I18nMessageTree<T> | (() => Promise<I18nMessageTree<T>>);
+  [K in I18nLanguage]: K extends 'zh-CN' ? T : I18nMessageTree<T>;
 };
 
 /** 包级 i18n 实例，即 `@i18nx/react` 的 `I18n`。 */
@@ -39,86 +44,74 @@ export type PackageI18n<T extends object> = I18n<
   'zh-CN'
 >;
 
-const instances = new Set<I18n<any, any, any>>();
-/** 各实例的语言资源。`@i18nx/core` 加载完成后会把其中的加载函数替换成文案对象。 */
-const resourceTables: Array<Record<string, unknown>> = [];
+type FallbackWritable = {
+  _fallbackLanguage: string;
+};
 
 /**
- * 创建并注册包级 i18n 实例。
- * - `zh-CN` / `en-US` / `en-GB` 同步；其余按 `load` 按需加载
- * - `defaultLanguage` 固定为 `zh-CN`
- * - 统一挂上 {@link i18nLanguageAlias}；异步语言需先 `changeLanguage` / {@link ensureI18nLanguage} 再翻译
+ * 按指定语言取文案。当前语言没有对应文案时，回退 `fallbackLanguage`。
+ * `ConfigProvider` 的回退语言通过这里生效，不改实例上的默认语言。
+ */
+export function translateWithFallback(
+  i18n: { t: (...args: never[]) => string },
+  key: string,
+  params: Record<string, unknown> | undefined,
+  language: string | undefined,
+  fallbackLanguage: string,
+): string {
+  const fallback = normalizeLanguage(fallbackLanguage);
+  const state = i18n as unknown as FallbackWritable;
+  const previous = state._fallbackLanguage;
+  const translate = i18n.t as (
+    key: string,
+    params?: Record<string, unknown>,
+    language?: string,
+  ) => string;
+  state._fallbackLanguage = fallback;
+  try {
+    return translate(key, params, language);
+  } finally {
+    state._fallbackLanguage = previous;
+  }
+}
+
+/**
+ * 创建包级 i18n 实例。全部语言同步可用，SSR 首屏即可读到对应文案。
+ * - 按语言码解析文件别名后读取 `locales`
+ * - 缺文件时回退 `fallbackLanguage` 对应语言包
+ * - 回退语言包缺失时抛错，不改用其它语言
+ * - 统一挂上 {@link i18nLanguageAlias}
  *
  * ```ts
- * createI18n({
- *   zh,
- *   en,
- *   load: (file) => loadI18nLocale(import.meta.url, file),
- * });
+ * createI18n({ locales });
  * ```
- *
- * 构建时 `import.meta.url` 会被展开成逐个语言的 `import()` 表，供打包工具识别。
  */
-export function createI18n<const T extends object>(
-  opts: CreateI18nOptions<T>,
-): PackageI18n<T> {
-  const resources = {} as I18nResourcesFromOptions<T>;
-
-  for (const lang of I18N_LANGUAGES) {
-    if (lang === 'zh-CN') {
-      resources[lang] = opts.zh;
-      continue;
-    }
-    if (lang === 'en-US' || lang === 'en-GB' || !opts.load) {
-      resources[lang] = opts.en;
-      continue;
-    }
-
-    const file = resolveI18nLocaleFile(lang);
-    const load = opts.load;
-    resources[lang] = async () => {
-      const dict = (await load(file)).default;
-      if (dict == null) {
-        throw new TypeError(`语言包缺少 default 导出：${file}`);
-      }
-      return dict;
-    };
+export function createI18n<const Locales extends Record<string, object>>(
+  opts: CreateI18nOptions & { locales: Locales },
+): PackageI18n<MotherCopy<Locales>> {
+  const fallbackLanguage = normalizeLanguage(opts.fallbackLanguage);
+  const fallbackFile = resolveI18nLocaleFile(fallbackLanguage);
+  const fallbackPack = opts.locales[fallbackFile] as
+    I18nMessageTree<MotherCopy<Locales>> | undefined;
+  if (fallbackPack == null) {
+    throw new TypeError(`缺少回退语言包：${fallbackFile}`);
   }
 
-  const i18n = new I18n({
+  const entries: Array<[I18nLanguage, object]> = [];
+  for (const lang of I18N_LANGUAGES) {
+    const pack = opts.locales[resolveI18nLocaleFile(lang)];
+    if (pack != null) {
+      entries.push([lang, pack]);
+    }
+  }
+  const resources = Object.fromEntries(entries) as I18nResourcesFromOptions<
+    MotherCopy<Locales>
+  >;
+
+  // 插值参数类型跟母本 `zh-CN` 走；运行时默认语言用回退语言。
+  return new I18n({
     resources,
-    defaultLanguage: 'zh-CN',
+    defaultLanguage: fallbackLanguage as 'zh-CN',
     languageAlias: i18nLanguageAlias,
   });
-  instances.add(i18n);
-  resourceTables.push(resources);
-  return i18n;
-}
-
-function resolveTargetLanguage(language: string, fallbackLanguage: string) {
-  return (
-    resolveI18nLanguage(language) ?? resolveI18nLanguage(fallbackLanguage) ?? 'zh-CN'
-  );
-}
-
-/** 是否还有实例需要异步加载该语言。同步语言和已加载的语言返回 `false`。 */
-export function hasPendingI18nLanguage(
-  language: string,
-  fallbackLanguage = 'zh-CN',
-): boolean {
-  const resolved = resolveTargetLanguage(language, fallbackLanguage);
-  return resourceTables.some((table) => typeof table[resolved] === 'function');
-}
-
-/**
- * 确保所有已注册包的对应语言资源已加载。
- * `I18n.Provider` 只注入当前语言码，不会加载异步 `resources`；
- * 在更新 React 语言上下文之前调用本函数。
- */
-export async function ensureI18nLanguage(
-  language: string,
-  fallbackLanguage = 'zh-CN',
-): Promise<void> {
-  const resolved = resolveTargetLanguage(language, fallbackLanguage);
-  await Promise.all([...instances].map((i18n) => i18n.changeLanguage(resolved)));
 }

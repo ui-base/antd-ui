@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { QuantityInput } from '../src/index';
-import { zh } from '../src/i18n/locales/zh-cn';
+import zh from '../src/i18n/locales/zh-cn';
 
 function Wrapper(props: { children: ReactNode; isMobile?: boolean }) {
   return (
@@ -189,11 +189,7 @@ describe('i18n', () => {
     const expectedKeys = Object.keys(zh).sort();
 
     for (const [path, mod] of Object.entries(modules)) {
-      const pack = path.endsWith('zh-cn.ts')
-        ? (mod as { zh: typeof zh }).zh
-        : path.endsWith('en-us.ts')
-          ? (mod as { en: typeof zh }).en
-          : (mod as { default: typeof zh }).default;
+      const pack = (mod as { default: typeof zh }).default;
       expect(Object.keys(pack).sort(), path).toEqual(expectedKeys);
     }
   });

@@ -1,61 +1,25 @@
 import { ConfigProvider as AntdConfigProvider } from 'antd';
 import { I18n } from '@i18nx/react';
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo } from 'react';
 import type { FC, ReactNode } from 'react';
 import { mergeAmountConfig } from './amount';
-import { ConfigContext, PackVersionContext } from './context';
-import { ensureI18nLanguage, hasPendingI18nLanguage } from './i18n/create-i18n';
+import { ConfigContext } from './context';
 import { normalizeLanguage } from './language';
 import { mergeComponentConfig } from './style';
 import { MobileAntdHost } from './touch-feedback';
 import type { OwnProps } from './types';
 import { useDetectLanguage } from './use-detect-language';
 import { useDetectMobile } from './use-detect-mobile';
-import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 
 type I18nBridgeProps = {
   language: string;
-  fallbackLanguage: string;
   children?: ReactNode;
 };
 
-/**
- * 先加载各包语言资源，再写入 `@i18nx/react` 的语言上下文，
- * 供 `useTranslate` / `I18n.Translate` 订阅。
- * 同步语言在 SSR 阶段即可读到对应文案；异步语言加载完成后再刷新一次。
- * 语言包已就绪时不再刷新，避免每次挂载都多渲染一轮。
- */
+/** 把当前语言写入 `@i18nx/react` 上下文，供 `useTranslate` / `I18n.Translate` 订阅。 */
 const I18nBridge: FC<I18nBridgeProps> = (props) => {
-  const parentVersion = useContext(PackVersionContext);
-  const [packVersion, setPackVersion] = useState(0);
-  // 在渲染时记录，渲染后、effect 前刚好加载完的语言包也能触发刷新。
-  const pending = hasPendingI18nLanguage(props.language, props.fallbackLanguage);
-
-  useIsomorphicLayoutEffect(() => {
-    let cancelled = false;
-    const shouldRefresh =
-      pending || hasPendingI18nLanguage(props.language, props.fallbackLanguage);
-    const refresh = () => {
-      if (!cancelled && shouldRefresh) {
-        setPackVersion((value) => value + 1);
-      }
-    };
-    // 部分语言包加载失败时，其余已加载的仍要刷新。
-    void ensureI18nLanguage(props.language, props.fallbackLanguage).then(
-      refresh,
-      refresh,
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [props.language, props.fallbackLanguage]);
-
   return (
-    <PackVersionContext.Provider value={parentVersion + packVersion}>
-      <I18n.Context.Provider value={props.language}>
-        {props.children}
-      </I18n.Context.Provider>
-    </PackVersionContext.Provider>
+    <I18n.Context.Provider value={props.language}>{props.children}</I18n.Context.Provider>
   );
 };
 
@@ -126,11 +90,7 @@ const ConfigProviderRoot: FC<OwnProps> = (props) => {
     [isMobile, language, fallbackLanguage, components, amount],
   );
 
-  const content = (
-    <I18nBridge language={language} fallbackLanguage={fallbackLanguage}>
-      {children}
-    </I18nBridge>
-  );
+  const content = <I18nBridge language={language}>{children}</I18nBridge>;
 
   return (
     <ConfigContext.Provider value={value}>

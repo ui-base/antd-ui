@@ -33,4 +33,20 @@ describe('SSR', () => {
     expect(html).not.toContain('<script>');
     expect(() => ensureTiptapStyles()).not.toThrow();
   });
+
+  test('指定 language 时首屏输出对应文案', () => {
+    const html = renderToString(
+      <AntdConfigProvider locale={zhCN}>
+        <ConfigProvider language="ja-JP">
+          <App>
+            <TiptapEditor defaultValue="<p>你好</p>" />
+          </App>
+        </ConfigProvider>
+      </AntdConfigProvider>,
+    );
+
+    expect(html).toContain('本文を入力');
+    expect(html).not.toContain('<script>');
+    expect(() => ensureTiptapStyles()).not.toThrow();
+  });
 });

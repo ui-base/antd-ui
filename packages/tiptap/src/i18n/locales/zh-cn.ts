@@ -1,7 +1,7 @@
 import { I18n } from '@i18nx/react';
 
 /** 简体中文（母本） */
-export const zh = I18n.define({
+export default I18n.define({
   placeholder: '请输入正文…',
   more: '更多',
   undo: '撤销',

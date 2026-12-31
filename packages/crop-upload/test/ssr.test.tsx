@@ -23,4 +23,18 @@ describe('SSR', () => {
 
     expect(html).toContain('上传');
   });
+
+  test('指定 language 时首屏输出对应文案', () => {
+    const html = renderToString(
+      <AntdConfigProvider locale={zhCN}>
+        <ConfigProvider language="ja-JP">
+          <App>
+            <CropUpload />
+          </App>
+        </ConfigProvider>
+      </AntdConfigProvider>,
+    );
+
+    expect(html).toContain('アップロード');
+  });
 });
