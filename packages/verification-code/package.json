@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/verification-code",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "验证码输入：发送验证码与倒计时，支持刷新恢复、独立 Hook 与 PC / H5",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/config-provider",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "共享配置 Provider，供其它组件读取端类型与主题等，H5 时启用全局尺寸与触屏反馈",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",
