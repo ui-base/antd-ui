@@ -1,4 +1,5 @@
 import type { NoticeStyleConfig } from '@antd-ui/config-provider';
+import type { ModalProps } from 'antd';
 import type { ReactNode } from 'react';
 
 /** 反馈类型。 */
@@ -34,10 +35,10 @@ type DialogBaseOptions = NoticeStyleConfig & {
   onOk?: () => void | Promise<void>;
   type?: NoticeType;
   /**
-   * 点击蒙层是否关闭。
-   * 默认值：`true`
+   * 蒙层。传 `false` 隐藏蒙层；点空白处是否关闭写 `mask.closable`。
+   * 默认值：点空白处关闭
    */
-  maskClosable?: boolean;
+  mask?: ModalProps['mask'];
 };
 
 /** `alert` 参数。也可直接传入内容节点。 */

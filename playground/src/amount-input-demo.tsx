@@ -6,7 +6,7 @@ import type { FC, ReactNode } from 'react';
 
 const Scene: FC<{ title: string; desc: string; children: ReactNode }> = (props) => {
   return (
-    <Space direction="vertical" size="small" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="small" style={{ width: '100%' }}>
       <Typography.Text strong>{props.title}</Typography.Text>
       <Typography.Text type="secondary">{props.desc}</Typography.Text>
       {props.children}
@@ -33,7 +33,7 @@ export const AmountInputDemo: FC = () => {
   const displayMin = format(100);
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="medium" style={{ width: '100%' }}>
       <Typography.Text type="secondary">
         输入框按展示币种编辑，表单拿到的是记账金额。scale 固定默认为 100，即按「分」记账。
       </Typography.Text>

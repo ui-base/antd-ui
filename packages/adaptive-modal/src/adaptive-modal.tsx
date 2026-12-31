@@ -95,8 +95,6 @@ export const AdaptiveModal: FC<OwnProps> = (props) => {
   const [pending, setPending] = useState(false);
   const open = props.open ?? false;
   const destroyOnHidden = props.destroyOnHidden ?? true;
-  const mask =
-    props.maskClosable === undefined ? undefined : { closable: props.maskClosable };
   const loading = props.confirmLoading ?? pending;
   const defaultOkText = readLocaleText(locale?.Modal?.okText, '确定');
   const okText = props.okText ?? defaultOkText;
@@ -166,7 +164,7 @@ export const AdaptiveModal: FC<OwnProps> = (props) => {
           }}
           closable={{ placement: 'end' }}
           destroyOnHidden={destroyOnHidden}
-          mask={mask}
+          mask={props.mask}
           push={false}
           footer={drawerFooter}
           classNames={{
@@ -216,7 +214,7 @@ export const AdaptiveModal: FC<OwnProps> = (props) => {
         width={props.width ?? 400}
         centered={props.centered ?? false}
         destroyOnHidden={destroyOnHidden}
-        mask={mask}
+        mask={props.mask}
         className={mergeClassName('antd-ui-adaptive-modal', props.className)}
         classNames={pickClassNames(props.classNames, MODAL_SEMANTIC)}
         styles={{

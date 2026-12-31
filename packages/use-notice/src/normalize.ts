@@ -20,15 +20,7 @@ function hasAnyKey(value: Record<string, unknown>, keys: string[]): boolean {
 }
 
 const styleKeys = ['className', 'classNames', 'styles'];
-const alertKeys = [
-  'title',
-  'content',
-  'okText',
-  'onOk',
-  'type',
-  'maskClosable',
-  ...styleKeys,
-];
+const alertKeys = ['title', 'content', 'okText', 'onOk', 'type', 'mask', ...styleKeys];
 const confirmKeys = [...alertKeys, 'cancelText', 'onCancel', 'danger'];
 const toastKeys = ['content', 'type', 'duration', ...styleKeys];
 const notificationKeys = ['title', 'content', 'type', 'duration', ...styleKeys];

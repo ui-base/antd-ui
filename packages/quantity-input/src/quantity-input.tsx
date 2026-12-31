@@ -53,7 +53,7 @@ export const QuantityInput: FC<OwnProps> = (props) => {
   const disabled = props.disabled ?? false;
   const readOnly = props.readOnly ?? false;
   const allowEmpty = props.allowEmpty ?? false;
-  const size = props.size ?? 'middle';
+  const size = props.size ?? 'medium';
   const tokenStyle = useMemo(() => createQuantityInputTokenStyle(token), [token]);
 
   const [innerValue, setInnerValue] = useState<QuantityInputValue>(() => {

@@ -5,7 +5,7 @@ import type { FC, ReactNode } from 'react';
 
 const Scene: FC<{ title: string; desc: string; children: ReactNode }> = (props) => {
   return (
-    <Space direction="vertical" size="small">
+    <Space orientation="vertical" size="small">
       <Typography.Text strong>{props.title}</Typography.Text>
       <Typography.Text type="secondary">{props.desc}</Typography.Text>
       {props.children}
@@ -27,7 +27,7 @@ export const AdaptiveModalDemo: FC = () => {
   const [saving, setSaving] = useState(false);
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="medium" style={{ width: '100%' }}>
       <Typography.Text type="secondary">
         PC 使用居中偏上的 Modal，H5 使用底部 Drawer。可用上方「端」切换查看。
       </Typography.Text>
@@ -79,7 +79,7 @@ export const AdaptiveModalDemo: FC = () => {
           onCancel={() => setLongOpen(false)}
           onOk={() => setLongOpen(false)}
         >
-          <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          <Space orientation="vertical" size="medium" style={{ width: '100%' }}>
             {LONG_PARAGRAPHS.map((text) => (
               <Typography.Paragraph key={text} style={{ marginBottom: 0 }}>
                 {text}
@@ -101,7 +101,7 @@ export const AdaptiveModalDemo: FC = () => {
           onCancel={() => setCenteredOpen(false)}
           onOk={() => setCenteredOpen(false)}
         >
-          <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          <Space orientation="vertical" size="medium" style={{ width: '100%' }}>
             {LONG_PARAGRAPHS.map((text) => (
               <Typography.Paragraph key={text} style={{ marginBottom: 0 }}>
                 {text}
@@ -115,7 +115,7 @@ export const AdaptiveModalDemo: FC = () => {
         <AdaptiveModal
           open={customOpen}
           title="确认删除"
-          maskClosable={false}
+          mask={{ closable: false }}
           footer={
             <Space>
               <Button onClick={() => setCustomOpen(false)}>再想想</Button>

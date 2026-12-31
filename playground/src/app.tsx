@@ -47,7 +47,7 @@ function NoticeDemo() {
   const [confirmResult, setConfirmResult] = useState('尚未确认');
 
   return (
-    <Space direction="vertical" size="middle">
+    <Space orientation="vertical" size="medium">
       <Typography.Text type="secondary">
         当前端：{config.isMobile ? 'H5' : 'PC'}，语言：{config.language}
         。按钮文字默认走内置 i18n，也可在调用时传入。
@@ -153,7 +153,7 @@ export function App() {
           <Typography.Paragraph type="secondary">
             基于 Ant Design 封装、可供 PC 和 H5 共享的组件与钩子。
           </Typography.Paragraph>
-          <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          <Space orientation="vertical" size="medium" style={{ width: '100%' }}>
             <Space wrap>
               <Typography.Text>端</Typography.Text>
               <Segmented
@@ -189,7 +189,7 @@ export function App() {
                   key: 'adaptive-date-picker',
                   label: '日期选择 · adaptive-date-picker',
                   children: (
-                    <Space direction="vertical" size="middle">
+                    <Space orientation="vertical" size="medium">
                       <AdaptiveDatePicker mobileDrawer={{ title: '选择日期' }} />
                       <AdaptiveDatePicker
                         showTime

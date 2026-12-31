@@ -114,7 +114,7 @@ export function Demo() {
 <AdaptiveModal
   open={open}
   title="请先完成填写"
-  maskClosable={false}
+  mask={{ closable: false }}
   onCancel={() => setOpen(false)}
   onOk={() => setOpen(false)}
 >
@@ -124,17 +124,17 @@ export function Demo() {
 
 ## 常用参数
 
-| 参数             | 说明                           | 默认值    |
-| ---------------- | ------------------------------ | --------- |
-| `open`           | 是否打开                       | `false`   |
-| `title`          | 标题                           | -         |
-| `onCancel`       | 点关闭、取消或空白处时调用     | -         |
-| `onOk`           | 点确定时调用                   | -         |
-| `okText`         | 确定按钮文字                   | 跟随语言  |
-| `cancelText`     | 取消按钮文字，电脑底部使用     | 跟随语言  |
-| `confirmLoading` | 确定按钮是否显示加载中         | `false`   |
-| `footer`         | 自定义底部；传 `null` 时不显示 | 见上文    |
-| `width`          | 电脑弹窗宽度                   | `400`     |
-| `centered`       | 电脑弹窗是否垂直居中           | `false`   |
-| `maskClosable`   | 点空白处是否关闭               | 跟随 antd |
-| `maxHeight`      | 手机面板最大高度               | `85dvh`   |
+| 参数             | 说明                                     | 默认值    |
+| ---------------- | ---------------------------------------- | --------- |
+| `open`           | 是否打开                                 | `false`   |
+| `title`          | 标题                                     | -         |
+| `onCancel`       | 点关闭、取消或空白处时调用               | -         |
+| `onOk`           | 点确定时调用                             | -         |
+| `okText`         | 确定按钮文字                             | 跟随语言  |
+| `cancelText`     | 取消按钮文字，电脑底部使用               | 跟随语言  |
+| `confirmLoading` | 确定按钮是否显示加载中                   | `false`   |
+| `footer`         | 自定义底部；传 `null` 时不显示           | 见上文    |
+| `width`          | 电脑弹窗宽度                             | `400`     |
+| `centered`       | 电脑弹窗是否垂直居中                     | `false`   |
+| `mask`           | 蒙层。点空白处是否关闭写 `mask.closable` | 跟随 antd |
+| `maxHeight`      | 手机面板最大高度                         | `85dvh`   |

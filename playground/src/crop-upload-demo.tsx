@@ -10,7 +10,7 @@ const SAMPLE =
 
 const Scene: FC<{ title: string; desc: string; children: ReactNode }> = (props) => {
   return (
-    <Space direction="vertical" size="small" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="small" style={{ width: '100%' }}>
       <Typography.Text strong>{props.title}</Typography.Text>
       <Typography.Text type="secondary">{props.desc}</Typography.Text>
       {props.children}
@@ -44,7 +44,7 @@ export const CropUploadDemo: FC = () => {
   const [form] = Form.useForm();
 
   return (
-    <Space direction="vertical" size="large" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="large" style={{ width: '100%' }}>
       <Typography.Text type="secondary">
         未接上传接口时使用本地预览地址。默认卡片当前值：{cover ?? '空'}
       </Typography.Text>

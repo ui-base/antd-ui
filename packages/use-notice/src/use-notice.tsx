@@ -129,7 +129,7 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
       settle: (confirmed: boolean) => void,
       fail: (error: unknown) => void,
     ) => {
-      const { maskClosable, type, danger, onOk, onCancel, ...dialogRest } = dialogOptions;
+      const { mask, type, danger, onOk, onCancel, ...dialogRest } = dialogOptions;
       const rest = omitStyleConfig(dialogRest);
       const styleConfig = resolveStyle(dialogOptions);
       const actionText =
@@ -140,7 +140,7 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
         centered: true,
         icon: null,
         width: resolveMobileDialogWidth(styleConfig.styles),
-        mask: { closable: maskClosable ?? true },
+        mask: mask ?? { closable: true },
         className: mergeClassName(
           'antd-ui-notice-modal',
           styleConfig.className,
@@ -227,14 +227,14 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
           return;
         }
 
-        const { type = 'info', maskClosable, onOk, ...dialogRest } = dialogOptions;
+        const { type = 'info', mask, onOk, ...dialogRest } = dialogOptions;
         const rest = omitStyleConfig(dialogRest);
         const styleConfig = resolveStyle(dialogOptions);
         const open = resolveAlertOpen(modal, type);
         open({
           ...rest,
           centered: true,
-          mask: { closable: maskClosable ?? true },
+          mask: mask ?? { closable: true },
           className: mergeClassName(
             styleConfig.className,
             pickSemanticClass(styleConfig.classNames, 'root', 'modal'),
@@ -299,13 +299,13 @@ export function useNotice(options?: UseNoticeOptions): UseNoticeResult {
           return;
         }
 
-        const { maskClosable, onOk, onCancel, danger, ...dialogRest } = dialogOptions;
+        const { mask, onOk, onCancel, danger, ...dialogRest } = dialogOptions;
         const rest = omitStyleConfig(dialogRest);
         const styleConfig = resolveStyle(dialogOptions);
         modal.confirm({
           ...rest,
           centered: true,
-          mask: { closable: maskClosable ?? true },
+          mask: mask ?? { closable: true },
           className: mergeClassName(
             styleConfig.className,
             pickSemanticClass(styleConfig.classNames, 'root', 'modal'),

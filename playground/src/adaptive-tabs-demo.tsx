@@ -17,7 +17,7 @@ const overflowItems = Array.from({ length: 12 }, (_, index) => ({
 
 const Scene: FC<{ title: string; desc: string; children: ReactNode }> = (props) => {
   return (
-    <Space direction="vertical" size="small" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="small" style={{ width: '100%' }}>
       <Typography.Text strong>{props.title}</Typography.Text>
       <Typography.Text type="secondary">{props.desc}</Typography.Text>
       {props.children}
@@ -28,7 +28,7 @@ const Scene: FC<{ title: string; desc: string; children: ReactNode }> = (props) 
 /** 演示 AdaptiveTabs 的点击、滑动、禁用、溢出和左侧标签栏。 */
 export const AdaptiveTabsDemo: FC = () => {
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="medium" style={{ width: '100%' }}>
       <Typography.Text type="secondary">
         PC 普通模式标签之间不留间隙、改由 padding 拉开。H5
         标签栏铺满宽度，同样去掉间隙，并加大触控区域。溢出菜单改为点击展开，内容区可左右滑动切换。可用上方「端」切换查看。

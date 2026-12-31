@@ -5,7 +5,7 @@ import type { FC, ReactNode } from 'react';
 
 const Scene: FC<{ title: string; desc: string; children: ReactNode }> = (props) => {
   return (
-    <Space direction="vertical" size="small">
+    <Space orientation="vertical" size="small">
       <Typography.Text strong>{props.title}</Typography.Text>
       <Typography.Text type="secondary">{props.desc}</Typography.Text>
       {props.children}
@@ -19,7 +19,7 @@ export const CopyDemo: FC = () => {
   const [tooltip, setTooltip] = useState(true);
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="medium" style={{ width: '100%' }}>
       <Typography.Text type="secondary">
         基于 Typography 的复制控件。可传入 Button 等自定义 children。内部会用 span
         包住触发节点，再套 adaptive-tooltip。tooltip 默认打开，可用 tooltip 关闭。H5

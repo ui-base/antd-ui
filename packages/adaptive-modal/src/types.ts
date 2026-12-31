@@ -1,4 +1,4 @@
-import type { ButtonProps } from 'antd';
+import type { ButtonProps, ModalProps } from 'antd';
 import type { CSSProperties, ReactNode } from 'react';
 
 /** 弹窗与抽屉共用的语义化节点。 */
@@ -46,8 +46,11 @@ export type OwnProps = {
    * 默认值：`true`
    */
   destroyOnHidden?: boolean;
-  /** 点击蒙层是否关闭。未传时跟随 antd 默认。 */
-  maskClosable?: boolean;
+  /**
+   * 蒙层。传 `false` 隐藏蒙层；点空白处是否关闭写 `mask.closable`。
+   * 未传时跟随 antd 默认。
+   */
+  mask?: ModalProps['mask'];
   /**
    * Modal 是否垂直居中，仅 PC 生效。
    * 默认值：`false`

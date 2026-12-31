@@ -5,7 +5,7 @@ import type { FC, ReactNode } from 'react';
 
 const Scene: FC<{ title: string; desc: string; children: ReactNode }> = (props) => {
   return (
-    <Space direction="vertical" size="small">
+    <Space orientation="vertical" size="small">
       <Typography.Text strong>{props.title}</Typography.Text>
       <Typography.Text type="secondary">{props.desc}</Typography.Text>
       {props.children}
@@ -19,7 +19,7 @@ export const QuantityInputDemo: FC = () => {
   const [formValue, setFormValue] = useState('尚未提交');
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="medium" style={{ width: '100%' }}>
       <Typography.Text type="secondary">
         电商数量输入。左侧减少、中间可输入、右侧增加。
       </Typography.Text>

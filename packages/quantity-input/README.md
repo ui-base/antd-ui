@@ -102,4 +102,4 @@ export function Demo() {
 | `allowEmpty`   | 是否允许清空                    | `false`  |
 | `disabled`     | 是否禁用                        | `false`  |
 | `readOnly`     | 是否只读                        | `false`  |
-| `size`         | 尺寸                            | `middle` |
+| `size`         | 尺寸                            | `medium` |

@@ -56,7 +56,7 @@ export const AdaptiveSelectOverlay: FC<OwnProps> = (props) => {
         onClose={props.onClose}
         closeIcon={null}
         destroyOnHidden
-        mask={{ closable: props.maskClosable ?? true }}
+        mask={props.mask ?? { closable: true }}
         styles={{
           wrapper: {
             '--antd-ui-adaptive-select-overlay-max-height-fallback': maxHeight.fallback,
@@ -68,7 +68,7 @@ export const AdaptiveSelectOverlay: FC<OwnProps> = (props) => {
             paddingBottom: 'env(safe-area-inset-bottom, 0px)',
             paddingLeft: 0,
             ...tokenStyle,
-            ...props.bodyStyle,
+            ...props.styles?.body,
           },
           header: { display: 'none' },
         }}

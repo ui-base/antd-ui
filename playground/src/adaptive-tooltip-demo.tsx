@@ -5,7 +5,7 @@ import type { FC, ReactNode } from 'react';
 
 const Scene: FC<{ title: string; desc: string; children: ReactNode }> = (props) => {
   return (
-    <Space direction="vertical" size="small">
+    <Space orientation="vertical" size="small">
       <Typography.Text strong>{props.title}</Typography.Text>
       <Typography.Text type="secondary">{props.desc}</Typography.Text>
       {props.children}
@@ -18,7 +18,7 @@ export const AdaptiveTooltipDemo: FC = () => {
   const [clicks, setClicks] = useState(0);
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="medium" style={{ width: '100%' }}>
       <Typography.Text type="secondary">
         PC 悬停展示。H5 可用 mobile 选择长按出 Tooltip、点击后 toast、按下后出
         Tooltip，或隐藏提示。duration 默认 1500 毫秒，同时控制长按、按下和 toast

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { FC, ReactNode } from 'react';
 
 const Scene: FC<{ title: string; desc: string; children: ReactNode }> = (props) => (
-  <Space direction="vertical" size="small" style={{ width: '100%' }}>
+  <Space orientation="vertical" size="small" style={{ width: '100%' }}>
     <Typography.Text strong>{props.title}</Typography.Text>
     <Typography.Text type="secondary">{props.desc}</Typography.Text>
     {props.children}
@@ -24,7 +24,7 @@ export const VerificationCodeDemo: FC = () => {
   const state = useVerificationCode({ onSend: sendCode });
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="medium" style={{ width: '100%' }}>
       <Scene title="表单" desc="默认只接受数字，发送成功后倒计时。">
         <Form
           onFinish={(values: { phone: string; code: string }) => {

@@ -20,7 +20,7 @@ export const TiptapDemo: FC = () => {
   const [html, setHtml] = useState('<p>在这里编辑正文，可切换工具栏查看按钮变化。</p>');
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="medium" style={{ width: '100%' }}>
       <Typography.Text type="secondary">
         `toolbar` 决定允许的按钮、顺序和分隔线。未传 `mobileToolbar` 时，H5
         从这份列表里挑选常用按钮，其余进入「更多」。未传 `uploadImage` 时，本地图片会写成

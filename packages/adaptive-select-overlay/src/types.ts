@@ -1,3 +1,4 @@
+import type { DrawerProps } from 'antd';
 import type { CSSProperties, ReactNode } from 'react';
 
 export type OwnProps = {
@@ -11,18 +12,20 @@ export type OwnProps = {
   cancelText?: ReactNode;
   /** 确认层根节点额外 class。 */
   className?: string;
-  /** 合并到确认层 body 的样式，可用于写入业务 CSS 变量。 */
-  bodyStyle?: CSSProperties;
+  /** 语义化节点 style。目前会合并到确认层 `body`。 */
+  styles?: {
+    body?: CSSProperties;
+  };
   /**
    * 确认层最大高度，含标题栏。传入 `dvh` 时会先写对应的 `vh` 作为回退。
    * 默认值：`70dvh`
    */
   maxHeight?: string;
   /**
-   * 点击蒙层是否关闭。
-   * 默认值：`true`
+   * 蒙层。传 `false` 隐藏蒙层；点空白处是否关闭写 `mask.closable`。
+   * 默认值：点空白处关闭
    */
-  maskClosable?: boolean;
+  mask?: DrawerProps['mask'];
   /** 关闭确认层。 */
   onClose: () => void;
   /** 点击确定。 */

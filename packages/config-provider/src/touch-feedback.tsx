@@ -229,7 +229,7 @@ export const MobileAntdHost: FC<OwnProps> = (props) => {
   const host = (
     <AntdConfigProvider
       {...antdProps}
-      componentSize={isMobile ? 'middle' : componentSize}
+      componentSize={isMobile ? 'medium' : componentSize}
       theme={hostTheme}
       wave={touch && isMobile ? { disabled: true } : wave}
     >

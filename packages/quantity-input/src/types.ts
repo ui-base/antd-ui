@@ -42,7 +42,7 @@ export type OwnProps = {
   readOnly?: boolean;
   /**
    * 尺寸。
-   * 默认值：`middle`
+   * 默认值：`medium`
    */
   size?: InputNumberProps['size'];
   /** 校验状态。 */

@@ -161,7 +161,7 @@ export const MobilePicker: FC<OwnProps> = (props) => {
         title={props.title}
         okText={props.okText}
         cancelText={props.cancelText}
-        bodyStyle={tokenStyle}
+        styles={{ body: tokenStyle }}
         maxHeight={props.maxHeight ?? '100dvh'}
         okDisabled={props.range && !isRangeComplete(draft)}
         onClose={close}

@@ -244,7 +244,7 @@ export const VerificationCodeInput: FC<OwnProps> = (props) => {
       block
       className={rootClass}
       style={rootStyle}
-      size={props.size ?? (isMobile ? 'middle' : undefined)}
+      size={props.size ?? (isMobile ? 'medium' : undefined)}
     >
       {input}
       {button}

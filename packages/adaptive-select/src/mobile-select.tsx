@@ -188,7 +188,7 @@ export const MobileSelect: FC<OwnProps> = (props) => {
         title={title}
         okText={okText}
         cancelText={cancelText}
-        bodyStyle={tokenStyle}
+        styles={{ body: tokenStyle }}
         maxHeight={maxHeight}
         onClose={close}
         onOk={() => {

@@ -79,7 +79,7 @@ export function Demo() {
 <AdaptiveSelectOverlay
   open={open}
   title="请完成选择"
-  maskClosable={false}
+  mask={{ closable: false }}
   onClose={() => setOpen(false)}
   onOk={() => setOpen(false)}
 >
@@ -105,15 +105,15 @@ export function Demo() {
 
 ## 常用参数
 
-| 参数           | 说明                   | 默认值   |
-| -------------- | ---------------------- | -------- |
-| `open`         | 是否打开               | -        |
-| `title`        | 顶部标题               | -        |
-| `okText`       | 确定按钮文字           | 跟随语言 |
-| `cancelText`   | 取消按钮文字           | 跟随语言 |
-| `maxHeight`    | 面板最大高度，含标题栏 | `70dvh`  |
-| `maskClosable` | 点空白处是否关闭       | `true`   |
-| `okDisabled`   | 是否禁用确定按钮       | `false`  |
-| `onClose`      | 点取消或关闭时调用     | -        |
-| `onOk`         | 点确定时调用           | -        |
-| `children`     | 面板中间的内容         | -        |
+| 参数         | 说明                                     | 默认值       |
+| ------------ | ---------------------------------------- | ------------ |
+| `open`       | 是否打开                                 | -            |
+| `title`      | 顶部标题                                 | -            |
+| `okText`     | 确定按钮文字                             | 跟随语言     |
+| `cancelText` | 取消按钮文字                             | 跟随语言     |
+| `maxHeight`  | 面板最大高度，含标题栏                   | `70dvh`      |
+| `mask`       | 蒙层。点空白处是否关闭写 `mask.closable` | 点空白处关闭 |
+| `okDisabled` | 是否禁用确定按钮                         | `false`      |
+| `onClose`    | 点取消或关闭时调用                       | -            |
+| `onOk`       | 点确定时调用                             | -            |
+| `children`   | 面板中间的内容                           | -            |

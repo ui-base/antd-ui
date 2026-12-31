@@ -148,7 +148,7 @@ export const CropDialog: FC<CropDialogProps> = (props) => {
         okText={props.okText}
         cancelText={props.cancelText}
         maxHeight="90dvh"
-        maskClosable={false}
+        mask={{ closable: false }}
         okDisabled={!props.areaReady || props.confirming}
         onClose={() => {
           if (!props.confirming) props.onCancel();

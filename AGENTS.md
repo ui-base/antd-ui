@@ -13,6 +13,7 @@
 - **SSR 进入页面不能闪。** 首屏 HTML 就要带上当前语言文案、当前端该有的结构和样式。语言包同步打进主包。组件样式在渲染时写进 HTML，不要等挂载后再往 `document` 里插 `<style>`。会改排版的页面状态，比如 `html` 根字号和 `antd-ui-mobile`，首屏也要生效。服务端看不到视口宽度，调用方传入 `isMobile`；语言传入 `language`。没传时服务端按电脑、回退语言输出，水合后再切换，页面会跳。SSR 用例要断言首屏 HTML 含关键文案和样式，不能只验证不抛错
 - 样式优先消费 antd token；允许用户通过 ConfigProvider、组件 props 或单次调用覆盖 `className` / `classNames` / `styles`
 - 不要再做一个聚合全部组件的 `@antd-ui/antd-ui` 总包
+- **不允许使用 deprecated 的属性或方法。** 依赖库、本仓组件、playground 和文档都用当前 API。发现旧写法就改成替代写法，不要继续调用、透传，也不要再包一层旧名字
 
 ## 样式
 

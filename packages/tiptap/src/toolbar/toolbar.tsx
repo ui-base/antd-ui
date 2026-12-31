@@ -750,7 +750,7 @@ export const TiptapToolbar: FC<TiptapToolbarProps> = (props) => {
         footer={null}
         onCancel={() => setTableOpen(false)}
       >
-        <Space direction="vertical" style={{ width: '100%' }}>
+        <Space orientation="vertical" style={{ width: '100%' }}>
           {(
             [
               ['table3x3Header', 3, 3, true],
@@ -782,7 +782,7 @@ export const TiptapToolbar: FC<TiptapToolbarProps> = (props) => {
         footer={null}
         onCancel={() => setImageOpen(false)}
       >
-        <Space direction="vertical" style={{ width: '100%' }}>
+        <Space orientation="vertical" style={{ width: '100%' }}>
           <Button
             block
             icon={<UploadOutlined />}

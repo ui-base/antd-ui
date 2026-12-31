@@ -35,7 +35,7 @@ const cityOptions = Array.from({ length: 24 }, (_, index) => ({
 
 const Scene: FC<{ title: string; desc: string; children: ReactNode }> = (props) => {
   return (
-    <Space direction="vertical" size="small" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="small" style={{ width: '100%' }}>
       <Typography.Text strong>{props.title}</Typography.Text>
       <Typography.Text type="secondary">{props.desc}</Typography.Text>
       {props.children}
@@ -50,7 +50,7 @@ export const AdaptiveSelectDemo: FC = () => {
   const [formValue, setFormValue] = useState('尚未提交');
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="medium" style={{ width: '100%' }}>
       <Typography.Text type="secondary">
         PC 使用下拉，H5 使用底部抽屉。选中项右侧显示打勾。可用上方「端」切换查看。
       </Typography.Text>

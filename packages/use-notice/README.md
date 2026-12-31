@@ -105,6 +105,16 @@ if (ok) {
 
 确认时 `ok` 为 `true`，取消或关闭时为 `false`。
 
+点空白处不关闭时：
+
+```tsx
+notice.confirm({
+  title: '删除确认',
+  content: '删除后不可恢复',
+  mask: { closable: false },
+});
+```
+
 ### 改按钮文字
 
 ```tsx
