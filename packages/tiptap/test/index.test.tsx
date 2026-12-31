@@ -341,6 +341,114 @@ describe('TiptapEditor', () => {
       expect(screen.getByText('初始')).toBeInTheDocument();
     });
   });
+
+  test('父组件晚回写时撤销结果不能被旧值盖掉', async () => {
+    const handle = createRef<TiptapEditorHandle>();
+    const onChange = vi.fn();
+
+    function Demo() {
+      const [html, setHtml] = useState('<p>初始</p>');
+      return (
+        <TiptapEditor
+          ref={handle}
+          value={html}
+          onChange={(next) => {
+            onChange(next);
+            window.setTimeout(() => setHtml(next), 50);
+          }}
+        />
+      );
+    }
+
+    render(
+      <Wrapper>
+        <Demo />
+      </Wrapper>,
+    );
+
+    await waitFor(() => {
+      expect(handle.current?.editor).toBeTruthy();
+    });
+
+    await act(async () => {
+      handle.current?.editor?.commands.insertContent('x');
+    });
+    await waitFor(() => {
+      expect(onChange).toHaveBeenCalled();
+    });
+    await act(async () => {
+      handle.current?.editor?.commands.undo();
+    });
+    await waitFor(() => {
+      expect(handle.current?.editor?.getText()).toBe('初始');
+    });
+
+    await act(async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 80));
+    });
+    expect(handle.current?.editor?.getText()).toBe('初始');
+  });
+
+  test('更早的受控回写不能盖掉之后的撤销结果', async () => {
+    const handle = createRef<TiptapEditorHandle>();
+    const onChange = vi.fn();
+    let changes = 0;
+    const timers: number[] = [];
+
+    function Demo() {
+      const [html, setHtml] = useState('<p>初始</p>');
+      return (
+        <TiptapEditor
+          ref={handle}
+          value={html}
+          onChange={(next) => {
+            changes += 1;
+            onChange(next);
+            setHtml(next);
+            if (changes === 1) {
+              timers.push(window.setTimeout(() => setHtml(next), 300));
+            }
+          }}
+        />
+      );
+    }
+
+    render(
+      <Wrapper>
+        <Demo />
+      </Wrapper>,
+    );
+
+    try {
+      await waitFor(() => {
+        expect(handle.current?.editor).toBeTruthy();
+      });
+
+      await act(async () => {
+        handle.current?.editor?.commands.insertContent('x');
+      });
+      await waitFor(() => {
+        expect(onChange).toHaveBeenCalledTimes(1);
+      });
+      await act(async () => {
+        handle.current?.editor?.commands.undo();
+      });
+      await waitFor(() => {
+        expect(handle.current?.editor?.getText()).toBe('初始');
+      });
+      await waitFor(() => {
+        expect(onChange).toHaveBeenCalledTimes(2);
+        expect(onChange.mock.calls.at(-1)?.[0]).toContain('初始');
+      });
+
+      await act(async () => {
+        await new Promise((resolve) => window.setTimeout(resolve, 360));
+      });
+      expect(handle.current?.editor?.getText()).toBe('初始');
+    } finally {
+      timers.forEach((timer) => window.clearTimeout(timer));
+    }
+  });
 });
 
 describe('TiptapReview', () => {

@@ -109,6 +109,8 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
   const editorInstanceKeyRef = useRef(0);
   const editorInstanceRef = useRef<Editor | null>(null);
   const valueRef = useRef(value);
+  /** 编辑器已经提交过的 HTML。父组件晚到或乱序写回这些旧值时，不能盖掉本地更新后的内容。 */
+  const emittedHtmlRef = useRef(new Set<string>());
   const onChangeRef = useRef(props.onChange);
   const onFocusRef = useRef(props.onFocus);
   const onBlurRef = useRef(props.onBlur);
@@ -215,6 +217,10 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
   });
 
   useEffect(() => {
+    emittedHtmlRef.current.clear();
+  }, [editor]);
+
+  useEffect(() => {
     if (!editor || readyEditorRef.current === editor) return;
     readyEditorRef.current = editor;
     onReadyRef.current?.(editor);
@@ -226,6 +232,7 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
     if (editorHasPendingImageUpload(currentEditor.view)) return;
     const html = normalizeEditorHtml(currentEditor.getHTML());
     if (html === normalizeEditorHtml(valueRef.current)) return;
+    emittedHtmlRef.current.add(html);
     if (!controlledRef.current) {
       setInnerValue(html);
     }
@@ -271,10 +278,14 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
     const normalizedValue = normalizeEditorHtml(value ?? '');
     const editorHtml = normalizeEditorHtml(editorRef.current.getHTML());
     if (editorHtml === normalizedValue) return;
+    // 受控 value 晚到或乱序到达时，可能仍是编辑器已经提交过的内容；本地若已撤销或继续输入，不能用这份旧值盖回去。
+    if (emittedHtmlRef.current.has(normalizedValue)) return;
     editorRef.current.commands.setContent(normalizedValue, {
       emitUpdate: false,
       parseOptions: RICH_TEXT_EDITOR_PARSE_OPTIONS,
     });
+    emittedHtmlRef.current.clear();
+    emittedHtmlRef.current.add(normalizedValue);
   }, [value]);
 
   const openLinkModal = useCallback(() => {
