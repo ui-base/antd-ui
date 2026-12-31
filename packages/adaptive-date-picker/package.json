@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/adaptive-date-picker",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "响应式日期时间选择：PC 端保持 antd 面板，H5 端底部抽屉",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

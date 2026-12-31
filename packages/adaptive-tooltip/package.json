@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/adaptive-tooltip",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "响应式 Tooltip：PC 悬停展示，H5 可选长按、toast、按下或隐藏",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",
