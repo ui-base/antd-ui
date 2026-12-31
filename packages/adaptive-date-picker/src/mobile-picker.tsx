@@ -1,3 +1,4 @@
+import { InlineStyle } from '@antd-ui/config-provider';
 import { AdaptiveSelectOverlay } from '@antd-ui/adaptive-select-overlay';
 import { theme } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
@@ -7,8 +8,10 @@ import { MobilePanel } from './mobile-panel';
 import { asDayjs } from './panel-utils';
 import type { DisabledDate, DisabledTime } from './panel-utils';
 import {
+  adaptiveDatePickerCss,
   createAdaptiveDatePickerTokenStyle,
   ensureAdaptiveDatePickerStyles,
+  STYLE_ID,
 } from './styles';
 
 type PickerLikeProps = {
@@ -118,6 +121,7 @@ export const MobilePicker: FC<OwnProps> = (props) => {
 
   return (
     <>
+      <InlineStyle id={STYLE_ID} css={adaptiveDatePickerCss} />
       <Picker
         {...panelProps}
         value={props.mergedValue}

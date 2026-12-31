@@ -1,5 +1,6 @@
 /** @vitest-environment node */
 
+import { StyleProvider } from '@ant-design/cssinjs';
 import { Button } from 'antd';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
@@ -96,6 +97,57 @@ describe('SSR', () => {
     expect(html).not.toContain('你好');
   });
 
+  test('首屏 HTML 直接带上整页基础样式', () => {
+    const html = renderToString(
+      <ConfigProvider>
+        <p>说明</p>
+        <Probe />
+      </ConfigProvider>,
+    );
+
+    expect(html).toContain('data-antd-ui-page');
+    expect(html).toContain('-webkit-font-smoothing: antialiased');
+    expect(html).toContain('-moz-osx-font-smoothing: grayscale');
+    expect(html).toContain('margin: 0');
+    expect(html).toContain('font-size: 14px');
+    expect(html).toContain('说明');
+  });
+
+  test('手机模式首屏带上根字号和移动端 class 脚本', () => {
+    const html = renderToString(
+      <ConfigProvider isMobile>
+        <p>说明</p>
+      </ConfigProvider>,
+    );
+
+    expect(html).toContain('font-size: 16px');
+    expect(html).toContain("classList.add('antd-ui-mobile')");
+    expect(html).toContain('antd-ui-touch-feedback-style');
+  });
+
+  test('开启 layer 时首屏样式进入 antd 层', () => {
+    const html = renderToString(
+      <StyleProvider layer>
+        <ConfigProvider>
+          <p>说明</p>
+        </ConfigProvider>
+      </StyleProvider>,
+    );
+
+    expect(html).toContain('@layer antd');
+    expect(html).toContain('margin: 0');
+  });
+
+  test('传入 csp.nonce 时写到页面样式上', () => {
+    const html = renderToString(
+      <ConfigProvider csp={{ nonce: 'page-style-nonce' }}>
+        <p>说明</p>
+      </ConfigProvider>,
+    );
+
+    expect(html).toContain('nonce="page-style-nonce"');
+  });
+
   test('无 DOM 时可渲染 antd 按钮', () => {
     const html = renderToString(
       <ConfigProvider isMobile>
@@ -104,6 +156,7 @@ describe('SSR', () => {
     );
 
     expect(html).toContain('ant-btn');
+    expect(html).toContain('.ant-btn');
     expect(html).toContain('保');
     expect(html).toContain('存');
   });

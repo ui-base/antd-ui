@@ -1,11 +1,13 @@
-import { useTranslate } from '@antd-ui/config-provider';
+import { InlineStyle, useTranslate } from '@antd-ui/config-provider';
 import { EyeOutlined, PlusOutlined } from '@ant-design/icons';
 import { theme } from 'antd';
 import { useEffect, useMemo } from 'react';
 import type { CSSProperties, FC, KeyboardEvent } from 'react';
 import {
   createCropUploadFieldTokenStyle,
+  cropUploadFieldCss,
   ensureCropUploadFieldStyles,
+  STYLE_ID,
 } from './field-styles';
 import { CropUploadMobileRemove } from './crop-upload-mobile-remove';
 import { i18n } from './i18n/index';
@@ -100,6 +102,7 @@ export const CropUploadPreview: FC<CropUploadPreviewProps> = (props) => {
           .join(' ')}
         style={{ ...tokenStyle, ...props.style }}
       >
+        <InlineStyle id={STYLE_ID} css={cropUploadFieldCss} />
         {items.map((item) => (
           <span
             key={`${item.index}-${item.url}`}
@@ -147,11 +150,17 @@ export const CropUploadPreview: FC<CropUploadPreviewProps> = (props) => {
   );
 
   if (!field.isMobile || !item?.url) {
-    return preview;
+    return (
+      <>
+        <InlineStyle id={STYLE_ID} css={cropUploadFieldCss} />
+        {preview}
+      </>
+    );
   }
 
   return (
     <span className="antd-ui-crop-upload-preview-wrap">
+      <InlineStyle id={STYLE_ID} css={cropUploadFieldCss} />
       {preview}
       <CropUploadMobileRemove index={item.index} />
     </span>

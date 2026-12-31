@@ -1,5 +1,5 @@
 import { AdaptiveTooltip } from '@antd-ui/adaptive-tooltip';
-import { useIsMobile, useTranslate } from '@antd-ui/config-provider';
+import { InlineStyle, useIsMobile, useTranslate } from '@antd-ui/config-provider';
 import { useNotice } from '@antd-ui/use-notice';
 import { CheckOutlined, CopyOutlined } from '@ant-design/icons';
 import { Typography, theme } from 'antd';
@@ -13,7 +13,7 @@ import {
 } from 'react';
 import type { CSSProperties, FC, MouseEvent, ReactElement, ReactNode } from 'react';
 import { i18n } from './i18n/index';
-import { createCopyTokenStyle, ensureCopyStyles } from './styles';
+import { copyCss, createCopyTokenStyle, ensureCopyStyles, STYLE_ID } from './styles';
 import type { OwnProps } from './types';
 
 function mergeClassName(...parts: Array<string | undefined>): string | undefined {
@@ -232,6 +232,7 @@ export const Copy: FC<OwnProps> = (props) => {
       )}
       style={mergeStyle(tokenStyle, props.style, props.styles?.root)}
     >
+      <InlineStyle id={STYLE_ID} css={copyCss} />
       {triggerNode}
       <span ref={hostRef} className="antd-ui-copy-host" aria-hidden inert>
         {typography}

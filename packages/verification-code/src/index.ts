@@ -1,3 +1,5 @@
+'use client';
+
 export { useVerificationCode } from './use-verification-code';
 export { VerificationCodeButton } from './verification-code-button';
 export { VerificationCodeInput } from './verification-code-input';

@@ -1,4 +1,4 @@
-import { useTranslate } from '@antd-ui/config-provider';
+import { InlineStyle, useTranslate } from '@antd-ui/config-provider';
 import { App, Upload } from 'antd';
 import type { UploadProps } from 'antd';
 import { Children, cloneElement, useEffect, useRef, useState } from 'react';
@@ -8,7 +8,7 @@ import { CropDialog } from './crop-dialog';
 import { cropImageFile } from './crop-image';
 import { isAcceptedFile, resolveAccept } from './formats';
 import { i18n } from './i18n/index';
-import { ensureCropUploadStyles } from './styles';
+import { cropUploadCss, ensureCropUploadStyles, STYLE_ID } from './styles';
 import type { CropShape, CropUploadSemanticName } from './types';
 import type { CSSProperties } from 'react';
 
@@ -214,6 +214,7 @@ export const CropUploadInterceptor: FC<CropUploadInterceptorProps> = (props) => 
 
   return (
     <>
+      <InlineStyle id={STYLE_ID} css={cropUploadCss} />
       {cloneElement(upload, {
         accept: upload.props.accept || accept,
         beforeUpload: async (file, fileList) => {

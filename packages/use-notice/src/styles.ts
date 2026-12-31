@@ -1,6 +1,6 @@
-const STYLE_ID = 'antd-ui-use-notice-style';
+export const STYLE_ID = 'antd-ui-use-notice-style';
 
-const css = `
+export const noticeCss = `
 .ant-modal.antd-ui-notice-modal {
   border-radius: var(--antd-ui-notice-border-radius, 8px);
   overflow: hidden;
@@ -199,6 +199,6 @@ export function ensureNoticeStyles(): void {
   }
   const style = document.createElement('style');
   style.id = STYLE_ID;
-  style.textContent = css;
+  style.textContent = noticeCss;
   document.head.appendChild(style);
 }

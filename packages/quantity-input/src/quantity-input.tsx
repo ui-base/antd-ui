@@ -1,4 +1,4 @@
-import { useTranslate } from '@antd-ui/config-provider';
+import { InlineStyle, useTranslate } from '@antd-ui/config-provider';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, InputNumber, Space, theme } from 'antd';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -12,7 +12,12 @@ import {
   resolveStep,
   snapQuantity,
 } from './normalize';
-import { createQuantityInputTokenStyle, ensureQuantityInputStyles } from './styles';
+import {
+  createQuantityInputTokenStyle,
+  ensureQuantityInputStyles,
+  quantityInputCss,
+  STYLE_ID,
+} from './styles';
 import type { OwnProps, QuantityInputValue } from './types';
 
 function mergeClassName(...parts: Array<string | undefined>): string | undefined {
@@ -135,92 +140,95 @@ export const QuantityInput: FC<OwnProps> = (props) => {
     disabled || readOnly || !canIncrease(mergedValue, min, max, step);
 
   return (
-    <Space.Compact
-      className={mergeClassName(
-        'antd-ui-quantity-input',
-        props.className,
-        props.classNames?.root,
-      )}
-      style={mergeStyle(tokenStyle, props.style, props.styles?.root)}
-      onClick={(event) => {
-        event.stopPropagation();
-      }}
-      onBlur={(event) => {
-        const next = event.relatedTarget;
-        if (next instanceof Node && event.currentTarget.contains(next)) {
-          return;
-        }
-        restoreIfEmpty();
-      }}
-    >
-      <Button
-        className={props.classNames?.decrease}
-        style={props.styles?.decrease}
-        size={size}
-        disabled={decreaseDisabled}
-        icon={<MinusOutlined aria-hidden />}
-        aria-label={translate('decrease')}
-        onClick={() => {
-          stepBy(-1);
-        }}
-      />
-      <InputNumber
-        key={inputKey}
-        id={props.id}
-        className={props.classNames?.input}
-        style={props.styles?.input}
-        classNames={{ input: 'antd-ui-quantity-input-field' }}
-        value={mergedValue}
-        min={min}
-        max={max}
-        step={step}
-        precision={precision}
-        disabled={disabled}
-        readOnly={readOnly}
-        size={size}
-        status={props.status}
-        variant={props.variant}
-        placeholder={props.placeholder}
-        changeOnBlur={props.changeOnBlur ?? false}
-        keyboard={props.keyboard ?? true}
-        autoFocus={props.autoFocus}
-        controls={false}
-        inputMode={precision > 0 ? 'decimal' : 'numeric'}
-        onChange={(next) => {
-          if (next == null) {
-            if (allowEmpty) {
-              commit(null);
-            }
-            return;
-          }
-          if (typeof next === 'number') {
-            commit(next);
-          }
+    <>
+      <InlineStyle id={STYLE_ID} css={quantityInputCss} />
+      <Space.Compact
+        className={mergeClassName(
+          'antd-ui-quantity-input',
+          props.className,
+          props.classNames?.root,
+        )}
+        style={mergeStyle(tokenStyle, props.style, props.styles?.root)}
+        onClick={(event) => {
+          event.stopPropagation();
         }}
         onBlur={(event) => {
-          const raw = event.target.value.trim();
-          const parsed = Number(raw);
-          if (raw !== '' && Number.isFinite(parsed)) {
-            commitSnapped(parsed);
-            setInputKey((value) => value + 1);
-          } else {
-            restoreIfEmpty();
+          const next = event.relatedTarget;
+          if (next instanceof Node && event.currentTarget.contains(next)) {
+            return;
           }
-          props.onBlur?.(event);
+          restoreIfEmpty();
         }}
-        onFocus={props.onFocus}
-      />
-      <Button
-        className={props.classNames?.increase}
-        style={props.styles?.increase}
-        size={size}
-        disabled={increaseDisabled}
-        icon={<PlusOutlined aria-hidden />}
-        aria-label={translate('increase')}
-        onClick={() => {
-          stepBy(1);
-        }}
-      />
-    </Space.Compact>
+      >
+        <Button
+          className={props.classNames?.decrease}
+          style={props.styles?.decrease}
+          size={size}
+          disabled={decreaseDisabled}
+          icon={<MinusOutlined aria-hidden />}
+          aria-label={translate('decrease')}
+          onClick={() => {
+            stepBy(-1);
+          }}
+        />
+        <InputNumber
+          key={inputKey}
+          id={props.id}
+          className={props.classNames?.input}
+          style={props.styles?.input}
+          classNames={{ input: 'antd-ui-quantity-input-field' }}
+          value={mergedValue}
+          min={min}
+          max={max}
+          step={step}
+          precision={precision}
+          disabled={disabled}
+          readOnly={readOnly}
+          size={size}
+          status={props.status}
+          variant={props.variant}
+          placeholder={props.placeholder}
+          changeOnBlur={props.changeOnBlur ?? false}
+          keyboard={props.keyboard ?? true}
+          autoFocus={props.autoFocus}
+          controls={false}
+          inputMode={precision > 0 ? 'decimal' : 'numeric'}
+          onChange={(next) => {
+            if (next == null) {
+              if (allowEmpty) {
+                commit(null);
+              }
+              return;
+            }
+            if (typeof next === 'number') {
+              commit(next);
+            }
+          }}
+          onBlur={(event) => {
+            const raw = event.target.value.trim();
+            const parsed = Number(raw);
+            if (raw !== '' && Number.isFinite(parsed)) {
+              commitSnapped(parsed);
+              setInputKey((value) => value + 1);
+            } else {
+              restoreIfEmpty();
+            }
+            props.onBlur?.(event);
+          }}
+          onFocus={props.onFocus}
+        />
+        <Button
+          className={props.classNames?.increase}
+          style={props.styles?.increase}
+          size={size}
+          disabled={increaseDisabled}
+          icon={<PlusOutlined aria-hidden />}
+          aria-label={translate('increase')}
+          onClick={() => {
+            stepBy(1);
+          }}
+        />
+      </Space.Compact>
+    </>
   );
 };

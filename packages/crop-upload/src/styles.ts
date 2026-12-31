@@ -1,7 +1,7 @@
 import type { GlobalToken } from 'antd';
 import type { CSSProperties } from 'react';
 
-const STYLE_ID = 'antd-ui-crop-upload-style';
+export const STYLE_ID = 'antd-ui-crop-upload-style';
 
 function px(value: number): string {
   return `${value}px`;
@@ -17,19 +17,8 @@ export function createCropUploadTokenStyle(token: GlobalToken): CSSProperties {
   } as CSSProperties;
 }
 
-/** 注入裁剪弹层与缩放条样式。 */
-export function ensureCropUploadStyles(): void {
-  if (typeof document === 'undefined') {
-    return;
-  }
-
-  let style = document.getElementById(STYLE_ID);
-  if (!style) {
-    style = document.createElement('style');
-    style.id = STYLE_ID;
-    document.head.appendChild(style);
-  }
-  style.textContent = `
+/** 组件样式。渲染时写入页面，SSR 首屏也能用到。 */
+export const cropUploadCss = `
 .antd-ui-crop-upload-dialog-body {
   display: flex;
   flex-direction: column;
@@ -90,4 +79,18 @@ export function ensureCropUploadStyles(): void {
   height: 50vh;
 }
 `;
+
+/** 客户端补齐样式。重复调用只会插入一次。 */
+export function ensureCropUploadStyles(): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  let style = document.getElementById(STYLE_ID);
+  if (!style) {
+    style = document.createElement('style');
+    style.id = STYLE_ID;
+    document.head.appendChild(style);
+  }
+  style.textContent = cropUploadCss;
 }

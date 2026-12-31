@@ -1,3 +1,5 @@
+'use client';
+
 export { AmountInput } from './amount-input';
 export {
   clampStoredAmount,

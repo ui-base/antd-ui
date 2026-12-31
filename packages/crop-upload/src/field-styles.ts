@@ -1,7 +1,7 @@
 import type { GlobalToken } from 'antd';
 import type { CSSProperties } from 'react';
 
-const STYLE_ID = 'antd-ui-crop-upload-field-style';
+export const STYLE_ID = 'antd-ui-crop-upload-field-style';
 
 function px(value: number): string {
   return `${value}px`;
@@ -22,19 +22,8 @@ export function createCropUploadFieldTokenStyle(token: GlobalToken): CSSProperti
   } as CSSProperties;
 }
 
-/** 注入预览与按钮布局样式。 */
-export function ensureCropUploadFieldStyles(): void {
-  if (typeof document === 'undefined') {
-    return;
-  }
-
-  let style = document.getElementById(STYLE_ID);
-  if (!style) {
-    style = document.createElement('style');
-    style.id = STYLE_ID;
-    document.head.appendChild(style);
-  }
-  style.textContent = `
+/** 组件样式。渲染时写入页面，SSR 首屏也能用到。 */
+export const cropUploadFieldCss = `
 .antd-ui-crop-upload-field-card {
   display: flex;
   flex-wrap: wrap;
@@ -292,4 +281,18 @@ export function ensureCropUploadFieldStyles(): void {
   color: var(--antd-ui-crop-upload-field-error, #ff4d4f);
 }
 `;
+
+/** 客户端补齐样式。重复调用只会插入一次。 */
+export function ensureCropUploadFieldStyles(): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  let style = document.getElementById(STYLE_ID);
+  if (!style) {
+    style = document.createElement('style');
+    style.id = STYLE_ID;
+    document.head.appendChild(style);
+  }
+  style.textContent = cropUploadFieldCss;
 }

@@ -22,6 +22,7 @@ describe('SSR', () => {
     );
 
     expect(html).toContain('ant-select');
+    expect(html).toContain('.antd-ui-adaptive-select-list-item');
     expect(html).toContain('请选择');
   });
 });

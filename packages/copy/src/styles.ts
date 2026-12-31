@@ -1,7 +1,7 @@
 import type { GlobalToken } from 'antd';
 import type { CSSProperties } from 'react';
 
-const STYLE_ID = 'antd-ui-copy-style';
+export const STYLE_ID = 'antd-ui-copy-style';
 
 /** 把当前 antd token 写成复制图标使用的 CSS 变量。 */
 export function createCopyTokenStyle(token: GlobalToken): CSSProperties {
@@ -13,19 +13,8 @@ export function createCopyTokenStyle(token: GlobalToken): CSSProperties {
   } as CSSProperties;
 }
 
-/** 注入复制控件样式。 */
-export function ensureCopyStyles(): void {
-  if (typeof document === 'undefined') {
-    return;
-  }
-
-  let style = document.getElementById(STYLE_ID);
-  if (!style) {
-    style = document.createElement('style');
-    style.id = STYLE_ID;
-    document.head.appendChild(style);
-  }
-  style.textContent = `
+/** 组件样式。渲染时写入页面，SSR 首屏也能用到。 */
+export const copyCss = `
 .antd-ui-copy {
   box-sizing: border-box;
   display: inline-flex;
@@ -110,4 +99,18 @@ html .antd-ui-copy.antd-ui-copy-disabled .antd-ui-copy-btn:active {
   }
 }
 `;
+
+/** 客户端补齐样式。重复调用只会插入一次。 */
+export function ensureCopyStyles(): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  let style = document.getElementById(STYLE_ID);
+  if (!style) {
+    style = document.createElement('style');
+    style.id = STYLE_ID;
+    document.head.appendChild(style);
+  }
+  style.textContent = copyCss;
 }

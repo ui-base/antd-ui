@@ -1,14 +1,7 @@
-const STYLE_ID = 'antd-ui-amount-input-style';
+export const STYLE_ID = 'antd-ui-amount-input-style';
 
-/** 注入金额输入样式。 */
-export function ensureAmountInputStyles(): void {
-  if (typeof document === 'undefined' || document.getElementById(STYLE_ID)) {
-    return;
-  }
-
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = `
+/** 组件样式。渲染时写入页面，SSR 首屏也能用到。 */
+export const amountInputCss = `
 .antd-ui-amount-input-wrap {
   box-sizing: border-box;
   position: relative;
@@ -43,5 +36,15 @@ export function ensureAmountInputStyles(): void {
   visibility: hidden;
 }
 `;
+
+/** 客户端补齐样式。重复调用只会插入一次。 */
+export function ensureAmountInputStyles(): void {
+  if (typeof document === 'undefined' || document.getElementById(STYLE_ID)) {
+    return;
+  }
+
+  const style = document.createElement('style');
+  style.id = STYLE_ID;
+  style.textContent = amountInputCss;
   document.head.appendChild(style);
 }

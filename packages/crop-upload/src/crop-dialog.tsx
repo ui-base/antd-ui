@@ -1,12 +1,17 @@
 import { AdaptiveSelectOverlay } from '@antd-ui/adaptive-select-overlay';
-import { useIsMobile, useTranslate } from '@antd-ui/config-provider';
+import { InlineStyle, useIsMobile, useTranslate } from '@antd-ui/config-provider';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import { Modal, Slider, theme } from 'antd';
 import { useEffect, useMemo } from 'react';
 import type { CSSProperties, FC, ReactNode } from 'react';
 import Cropper, { type Area } from 'react-easy-crop';
 import { i18n } from './i18n/index';
-import { createCropUploadTokenStyle, ensureCropUploadStyles } from './styles';
+import {
+  createCropUploadTokenStyle,
+  cropUploadCss,
+  ensureCropUploadStyles,
+  STYLE_ID,
+} from './styles';
 import type { CropShape } from './types';
 
 const ZOOM_STEP = 0.1;
@@ -62,6 +67,7 @@ const CropDialogBody: FC<CropDialogProps> = (props) => {
         .join(' ')}
       style={{ ...tokenStyle, ...props.dialogStyle }}
     >
+      <InlineStyle id={STYLE_ID} css={cropUploadCss} />
       <div
         className={['antd-ui-crop-upload-cropper', props.cropperClassName]
           .filter(Boolean)

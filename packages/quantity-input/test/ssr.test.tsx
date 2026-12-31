@@ -27,6 +27,7 @@ describe('SSR', () => {
     );
 
     expect(html).toContain('数量');
+    expect(html).toContain('.antd-ui-quantity-input');
     expect(html).toContain('减少数量');
     expect(html).toContain('增加数量');
     expect(() => ensureQuantityInputStyles()).not.toThrow();

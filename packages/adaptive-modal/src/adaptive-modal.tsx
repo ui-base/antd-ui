@@ -1,12 +1,14 @@
-import { useIsMobile } from '@antd-ui/config-provider';
+import { InlineStyle, useIsMobile } from '@antd-ui/config-provider';
 import { usePageLock } from '@antd-ui/use-page-lock';
 import { Button, ConfigProvider, Drawer, Modal, theme } from 'antd';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, FC, ReactNode } from 'react';
 import {
+  adaptiveModalCss,
   createAdaptiveModalMaxHeightStyle,
   createAdaptiveModalTokenStyle,
   ensureAdaptiveModalStyles,
+  STYLE_ID,
 } from './styles';
 import type { AdaptiveModalSemanticName, OwnProps } from './types';
 
@@ -151,77 +153,83 @@ export const AdaptiveModal: FC<OwnProps> = (props) => {
     const drawerClassNames = pickClassNames(props.classNames, DRAWER_SEMANTIC);
     const drawerStyles = pickStyles(props.styles, DRAWER_SEMANTIC);
     return (
-      <Drawer
-        className={mergeClassName('antd-ui-adaptive-modal', props.className)}
-        title={props.title}
-        placement="bottom"
-        size="auto"
-        open={open}
-        onClose={() => {
-          props.onCancel?.();
-        }}
-        closable={{ placement: 'end' }}
-        destroyOnHidden={destroyOnHidden}
-        mask={mask}
-        push={false}
-        footer={drawerFooter}
-        classNames={{
-          ...drawerClassNames,
-          wrapper: mergeClassName(
-            'antd-ui-adaptive-modal-wrapper',
-            drawerClassNames?.wrapper,
-          ),
-        }}
-        styles={{
-          ...drawerStyles,
-          wrapper: {
-            ...tokenStyle,
-            ...maxHeightStyle,
-            ...drawerStyles?.wrapper,
-          } as CSSProperties,
-          body: {
-            ...drawerStyles?.body,
-          },
-        }}
-      >
-        {props.children}
-      </Drawer>
+      <>
+        <InlineStyle id={STYLE_ID} css={adaptiveModalCss} />
+        <Drawer
+          className={mergeClassName('antd-ui-adaptive-modal', props.className)}
+          title={props.title}
+          placement="bottom"
+          size="auto"
+          open={open}
+          onClose={() => {
+            props.onCancel?.();
+          }}
+          closable={{ placement: 'end' }}
+          destroyOnHidden={destroyOnHidden}
+          mask={mask}
+          push={false}
+          footer={drawerFooter}
+          classNames={{
+            ...drawerClassNames,
+            wrapper: mergeClassName(
+              'antd-ui-adaptive-modal-wrapper',
+              drawerClassNames?.wrapper,
+            ),
+          }}
+          styles={{
+            ...drawerStyles,
+            wrapper: {
+              ...tokenStyle,
+              ...maxHeightStyle,
+              ...drawerStyles?.wrapper,
+            } as CSSProperties,
+            body: {
+              ...drawerStyles?.body,
+            },
+          }}
+        >
+          {props.children}
+        </Drawer>
+      </>
     );
   }
 
   const modalStyles = pickStyles(props.styles, MODAL_SEMANTIC);
 
   return (
-    <Modal
-      open={open}
-      title={props.title}
-      onCancel={() => {
-        props.onCancel?.();
-      }}
-      onOk={() => {
-        void handleOk();
-      }}
-      okText={okText}
-      cancelText={props.cancelText}
-      confirmLoading={loading}
-      okButtonProps={props.okButtonProps}
-      cancelButtonProps={props.cancelButtonProps}
-      width={props.width ?? 400}
-      centered={props.centered ?? false}
-      destroyOnHidden={destroyOnHidden}
-      mask={mask}
-      className={mergeClassName('antd-ui-adaptive-modal', props.className)}
-      classNames={pickClassNames(props.classNames, MODAL_SEMANTIC)}
-      styles={{
-        ...modalStyles,
-        root: {
-          ...tokenStyle,
-          ...modalStyles?.root,
-        },
-      }}
-      footer={modalFooter}
-    >
-      {props.children}
-    </Modal>
+    <>
+      <InlineStyle id={STYLE_ID} css={adaptiveModalCss} />
+      <Modal
+        open={open}
+        title={props.title}
+        onCancel={() => {
+          props.onCancel?.();
+        }}
+        onOk={() => {
+          void handleOk();
+        }}
+        okText={okText}
+        cancelText={props.cancelText}
+        confirmLoading={loading}
+        okButtonProps={props.okButtonProps}
+        cancelButtonProps={props.cancelButtonProps}
+        width={props.width ?? 400}
+        centered={props.centered ?? false}
+        destroyOnHidden={destroyOnHidden}
+        mask={mask}
+        className={mergeClassName('antd-ui-adaptive-modal', props.className)}
+        classNames={pickClassNames(props.classNames, MODAL_SEMANTIC)}
+        styles={{
+          ...modalStyles,
+          root: {
+            ...tokenStyle,
+            ...modalStyles?.root,
+          },
+        }}
+        footer={modalFooter}
+      >
+        {props.children}
+      </Modal>
+    </>
   );
 };

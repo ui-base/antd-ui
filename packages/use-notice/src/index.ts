@@ -1,3 +1,5 @@
+'use client';
+
 export { useNotice } from './use-notice';
 export type {
   AlertOptions,

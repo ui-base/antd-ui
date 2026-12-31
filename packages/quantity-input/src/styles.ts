@@ -1,7 +1,7 @@
 import type { GlobalToken } from 'antd';
 import type { CSSProperties } from 'react';
 
-const STYLE_ID = 'antd-ui-quantity-input-style';
+export const STYLE_ID = 'antd-ui-quantity-input-style';
 
 function px(value: number): string {
   return `${value}px`;
@@ -17,19 +17,8 @@ export function createQuantityInputTokenStyle(token: GlobalToken): CSSProperties
   } as CSSProperties;
 }
 
-/** 注入数量输入样式。 */
-export function ensureQuantityInputStyles(): void {
-  if (typeof document === 'undefined') {
-    return;
-  }
-
-  let style = document.getElementById(STYLE_ID);
-  if (!style) {
-    style = document.createElement('style');
-    style.id = STYLE_ID;
-    document.head.appendChild(style);
-  }
-  style.textContent = `
+/** 组件样式。渲染时写入页面，SSR 首屏也能用到。 */
+export const quantityInputCss = `
 .antd-ui-quantity-input {
   box-sizing: border-box;
   display: inline-flex;
@@ -63,4 +52,18 @@ export function ensureQuantityInputStyles(): void {
   }
 }
 `;
+
+/** 客户端补齐样式。重复调用只会插入一次。 */
+export function ensureQuantityInputStyles(): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  let style = document.getElementById(STYLE_ID);
+  if (!style) {
+    style = document.createElement('style');
+    style.id = STYLE_ID;
+    document.head.appendChild(style);
+  }
+  style.textContent = quantityInputCss;
 }

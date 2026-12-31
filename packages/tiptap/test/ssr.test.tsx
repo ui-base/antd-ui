@@ -28,6 +28,7 @@ describe('SSR', () => {
     );
 
     expect(html).toContain('antd-ui-tiptap');
+    expect(html).toContain('.antd-ui-tiptap');
     expect(html).toContain('请输入正文');
     expect(html).toContain('预览内容');
     expect(html).not.toContain('<script>');

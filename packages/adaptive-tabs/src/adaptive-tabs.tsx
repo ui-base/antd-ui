@@ -1,10 +1,15 @@
-import { useIsMobile } from '@antd-ui/config-provider';
+import { InlineStyle, useIsMobile } from '@antd-ui/config-provider';
 import { Tabs, theme } from 'antd';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, FC } from 'react';
 import type { TabsRef } from 'antd';
 import { collectTabMetas, findAdjacentTabKey, resolveActiveKey } from './tabs';
-import { createAdaptiveTabsTokenStyle, ensureAdaptiveTabsStyles } from './styles';
+import {
+  adaptiveTabsCss,
+  createAdaptiveTabsTokenStyle,
+  ensureAdaptiveTabsStyles,
+  STYLE_ID,
+} from './styles';
 import { useTabSwipe } from './swipe';
 import type { OwnProps } from './types';
 
@@ -64,21 +69,24 @@ const AdaptiveTabsRoot: FC<OwnProps> = (props) => {
   });
 
   return (
-    <Tabs
-      {...tabsProps}
-      ref={setTabsRef}
-      {...(controlled ? { activeKey: currentKey } : { defaultActiveKey })}
-      more={isMobile ? { trigger: 'click', ...more } : more}
-      className={mergeClassName(
-        'antd-ui-adaptive-tabs',
-        isMobile ? 'antd-ui-adaptive-tabs-mobile' : undefined,
-        className,
-      )}
-      style={{ ...tokenStyle, ...style } as CSSProperties}
-      onChange={(next) => {
-        activate(next);
-      }}
-    />
+    <>
+      <InlineStyle id={STYLE_ID} css={adaptiveTabsCss} />
+      <Tabs
+        {...tabsProps}
+        ref={setTabsRef}
+        {...(controlled ? { activeKey: currentKey } : { defaultActiveKey })}
+        more={isMobile ? { trigger: 'click', ...more } : more}
+        className={mergeClassName(
+          'antd-ui-adaptive-tabs',
+          isMobile ? 'antd-ui-adaptive-tabs-mobile' : undefined,
+          className,
+        )}
+        style={{ ...tokenStyle, ...style } as CSSProperties}
+        onChange={(next) => {
+          activate(next);
+        }}
+      />
+    </>
   );
 };
 

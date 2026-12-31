@@ -166,6 +166,26 @@ describe('rewriteHoverCssText', () => {
 });
 
 describe('触屏反馈', () => {
+  test('包上后给页面加上基础样式', async () => {
+    render(
+      <Wrapper>
+        <p>说明</p>
+        <Button>保存</Button>
+      </Wrapper>,
+    );
+
+    await waitFor(() => {
+      expect(readStyleText()).toContain('-webkit-font-smoothing:antialiased');
+    });
+    expect(readStyleText()).toContain('-moz-osx-font-smoothing:grayscale');
+    expect(readStyleText()).toMatch(
+      /body\s*\{[^}]*-webkit-font-smoothing:\s*antialiased/,
+    );
+    expect(readStyleText()).toMatch(/p\s*\{[^}]*margin:\s*0/);
+    expect(getComputedStyle(screen.getByText('说明')).marginTop).toBe('0px');
+    expect(getComputedStyle(screen.getByText('说明')).marginBottom).toBe('0px');
+  });
+
   test('移动端挂上 antd-ui-mobile，并注入反馈样式', async () => {
     render(
       <Wrapper isMobile>

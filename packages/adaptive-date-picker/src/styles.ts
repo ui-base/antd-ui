@@ -1,7 +1,7 @@
 import type { GlobalToken } from 'antd';
 import type { CSSProperties } from 'react';
 
-const STYLE_ID = 'antd-ui-adaptive-date-picker-style';
+export const STYLE_ID = 'antd-ui-adaptive-date-picker-style';
 
 function px(value: number): string {
   return `${value}px`;
@@ -25,19 +25,8 @@ export function createAdaptiveDatePickerTokenStyle(token: GlobalToken): CSSPrope
   } as CSSProperties;
 }
 
-/** 注入 H5 日期时间面板样式。面板铺满抽屉宽度。 */
-export function ensureAdaptiveDatePickerStyles(): void {
-  if (typeof document === 'undefined') {
-    return;
-  }
-
-  let style = document.getElementById(STYLE_ID);
-  if (!style) {
-    style = document.createElement('style');
-    style.id = STYLE_ID;
-    document.head.appendChild(style);
-  }
-  style.textContent = `
+/** 组件样式。渲染时写入页面，SSR 首屏也能用到。 */
+export const adaptiveDatePickerCss = `
 .antd-ui-adaptive-date-picker-panel {
   box-sizing: border-box;
   display: flex;
@@ -244,4 +233,18 @@ export function ensureAdaptiveDatePickerStyles(): void {
   color: var(--antd-ui-adaptive-date-picker-color-primary, #1677ff);
 }
 `;
+
+/** 客户端补齐样式。重复调用只会插入一次。 */
+export function ensureAdaptiveDatePickerStyles(): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  let style = document.getElementById(STYLE_ID);
+  if (!style) {
+    style = document.createElement('style');
+    style.id = STYLE_ID;
+    document.head.appendChild(style);
+  }
+  style.textContent = adaptiveDatePickerCss;
 }

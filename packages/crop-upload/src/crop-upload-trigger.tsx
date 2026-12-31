@@ -1,10 +1,13 @@
+import { InlineStyle } from '@antd-ui/config-provider';
 import { theme, Upload } from 'antd';
 import type { CSSProperties, FC } from 'react';
 import { useEffect, useMemo } from 'react';
 import { CropUploadInterceptor } from './crop-upload-interceptor';
 import {
   createCropUploadFieldTokenStyle,
+  cropUploadFieldCss,
   ensureCropUploadFieldStyles,
+  STYLE_ID,
 } from './field-styles';
 import { resolvePreviewSize } from './preview-size';
 import { CropUploadTriggerContent } from './trigger-content';
@@ -58,7 +61,7 @@ export const CropUploadTrigger: FC<CropUploadTriggerProps> = (props) => {
   }, []);
 
   if (listMode && reachedLimit) {
-    return null;
+    return <InlineStyle id={STYLE_ID} css={cropUploadFieldCss} />;
   }
 
   const uploadNode =
@@ -101,11 +104,17 @@ export const CropUploadTrigger: FC<CropUploadTriggerProps> = (props) => {
   );
 
   if (!cardLike) {
-    return upload;
+    return (
+      <>
+        <InlineStyle id={STYLE_ID} css={cropUploadFieldCss} />
+        {upload}
+      </>
+    );
   }
 
   return (
     <span className="antd-ui-crop-upload-select-wrap" style={wrapStyle}>
+      <InlineStyle id={STYLE_ID} css={cropUploadFieldCss} />
       {upload}
     </span>
   );

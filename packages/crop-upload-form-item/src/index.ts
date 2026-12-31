@@ -1,3 +1,5 @@
+'use client';
+
 export { CropUploadFormItem } from './crop-upload-form-item';
 export type {
   CropUploadFormItemFieldProps,

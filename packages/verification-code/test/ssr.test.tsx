@@ -34,6 +34,7 @@ describe('SSR', () => {
     expect(html).toContain('1234');
     expect(html).toContain('获取验证码');
     expect(html.match(/class="antd-ui-verification-code-cell"/g)).toHaveLength(6);
+    expect(html).toContain('.antd-ui-verification-code');
     expect(extractStyle(cache, true)).toContain('.antd-ui-verification-code{');
     expect(extractStyle(cache, true)).not.toContain(':where(.antd-ui');
   });

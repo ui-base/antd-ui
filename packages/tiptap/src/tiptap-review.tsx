@@ -1,8 +1,14 @@
+import { InlineStyle } from '@antd-ui/config-provider';
 import { theme } from 'antd';
 import { useEffect, useMemo } from 'react';
 import type { FC } from 'react';
 import { sanitizeReviewHtml } from './html/sanitize';
-import { createTiptapTokenStyle, ensureTiptapStyles } from './styles';
+import {
+  createTiptapTokenStyle,
+  ensureTiptapStyles,
+  STYLE_ID,
+  tiptapCss,
+} from './styles';
 import type { TiptapReviewProps } from './types';
 import { mergeClassName, mergeStyle } from './utils';
 
@@ -16,10 +22,13 @@ export const TiptapReview: FC<TiptapReviewProps> = (props) => {
   }, []);
 
   return (
-    <div
-      className={mergeClassName('antd-ui-tiptap-review', props.className)}
-      style={mergeStyle(tokenStyle, props.style)}
-      dangerouslySetInnerHTML={{ __html: sanitizeReviewHtml(props.html) }}
-    />
+    <>
+      <InlineStyle id={STYLE_ID} css={tiptapCss} />
+      <div
+        className={mergeClassName('antd-ui-tiptap-review', props.className)}
+        style={mergeStyle(tokenStyle, props.style)}
+        dangerouslySetInnerHTML={{ __html: sanitizeReviewHtml(props.html) }}
+      />
+    </>
   );
 };

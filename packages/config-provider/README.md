@@ -43,7 +43,7 @@ createRoot(document.getElementById('root')!).render(
 );
 ```
 
-刷新后，原来的页面应能正常显示。窗口收到手机宽度时，按钮和文字会比电脑上大一些。后面用到提示、复制、上传时，需要外面这层 antd `App`。
+刷新后，原来的页面应能正常显示。页面文字会按 antd 组件同样的方式做平滑，`p` 默认不再带外边距。窗口收到手机宽度时，按钮和文字会比电脑上大一些。后面用到提示、复制、上传时，需要外面这层 antd `App`。
 
 ## 最小示例
 
@@ -178,7 +178,7 @@ html.antd-ui-mobile .page-title {
 
 ### SSR
 
-可以在 Next.js 这类项目里用。希望首屏就按真实设备显示时，同时传入 `isMobile` 和 `language`：
+可以在 Next.js 这类项目里用。首屏会带上当前语言和端类型的结构、样式。希望按真实设备显示时，同时传入 `isMobile` 和 `language`：
 
 ```tsx
 <ConfigProvider isMobile={false} language="zh-CN" locale={zhCN}>
@@ -186,7 +186,7 @@ html.antd-ui-mobile .page-title {
 </ConfigProvider>
 ```
 
-传入 `language` 后，本仓库组件的内置文案在服务端就会按该语言输出。antd 组件的文案仍跟随传入的 `locale`。
+传入 `language` 后，本仓库组件的内置文案在服务端就会按该语言输出。antd 组件的文案仍跟随传入的 `locale`。不传 `isMobile` 时，服务端先按电脑输出，到手机上水合后会再切到手机布局。
 
 ## 常用参数
 

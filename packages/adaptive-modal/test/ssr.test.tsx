@@ -20,6 +20,7 @@ describe('SSR', () => {
       </AntdConfigProvider>,
     );
 
-    expect(html).not.toContain('内容');
+    expect(html).toContain('.antd-ui-adaptive-modal');
+    expect(html).not.toContain('>内容<');
   });
 });

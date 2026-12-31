@@ -1,4 +1,7 @@
+'use client';
+
 export { ConfigProvider } from './config-provider';
+export { InlineStyle } from './inline-style';
 export { mergeAmountConfig } from './amount';
 export type { AmountConfig } from './amount';
 export { useConfig, useIsMobile, useLanguage } from './use-config';

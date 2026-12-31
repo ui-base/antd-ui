@@ -20,6 +20,7 @@ describe('SSR', () => {
     );
 
     expect(html).toContain('ant-picker');
+    expect(html).toContain('.antd-ui-adaptive-date-picker-panel');
     expect(html).toContain('请选择日期');
   });
 });

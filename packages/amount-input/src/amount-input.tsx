@@ -1,4 +1,4 @@
-import { useLanguage } from '@antd-ui/config-provider';
+import { InlineStyle, useLanguage } from '@antd-ui/config-provider';
 import { InputNumber, theme } from 'antd';
 import {
   useCallback,
@@ -32,7 +32,7 @@ import {
   toPlainNumberText,
 } from './format';
 import { measureClampHintLeft } from './measure';
-import { ensureAmountInputStyles } from './styles';
+import { amountInputCss, ensureAmountInputStyles, STYLE_ID } from './styles';
 import type { AmountInputValue, OwnProps } from './types';
 
 const useIsomorphicLayoutEffect =
@@ -408,6 +408,7 @@ export const AmountInput: FC<OwnProps> = (props) => {
         beginEditing();
       }}
     >
+      <InlineStyle id={STYLE_ID} css={amountInputCss} />
       <InputNumber<string>
         id={props.id}
         name={props.name}

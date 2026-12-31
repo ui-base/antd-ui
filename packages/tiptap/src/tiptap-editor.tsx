@@ -1,5 +1,10 @@
 import { AdaptiveModal } from '@antd-ui/adaptive-modal';
-import { useIsMobile, useLanguage, useTranslate } from '@antd-ui/config-provider';
+import {
+  InlineStyle,
+  useIsMobile,
+  useLanguage,
+  useTranslate,
+} from '@antd-ui/config-provider';
 import { useNotice } from '@antd-ui/use-notice';
 import { isAllowedUri } from '@tiptap/extension-link';
 import { isValidYoutubeUrl } from '@tiptap/extension-youtube';
@@ -35,7 +40,12 @@ import {
   createZhFontFamilyOptions,
   toCssSize,
 } from './options';
-import { createTiptapTokenStyle, ensureTiptapStyles } from './styles';
+import {
+  createTiptapTokenStyle,
+  ensureTiptapStyles,
+  STYLE_ID,
+  tiptapCss,
+} from './styles';
 import { TiptapToolbar } from './toolbar/toolbar';
 import type { OwnProps, TiptapToolbarPosition } from './types';
 import { mergeClassName, mergeStyle } from './utils';
@@ -447,6 +457,7 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
         '--antd-ui-tiptap-min-height': minHeight,
       } as CSSProperties)}
     >
+      <InlineStyle id={STYLE_ID} css={tiptapCss} />
       <input
         ref={fileRef}
         type="file"

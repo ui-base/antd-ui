@@ -1,8 +1,11 @@
-import { StyleContext, StyleProvider } from '@ant-design/cssinjs';
+import { createCache, StyleContext, StyleProvider } from '@ant-design/cssinjs';
 import { ConfigProvider as AntdConfigProvider, type ConfigProviderProps } from 'antd';
 import { useContext, useMemo, useRef } from 'react';
 import type { FC } from 'react';
+import { CssinjsStyle } from './cssinjs-style';
+import { InlineStyle } from './inline-style';
 import { mergeHostTheme, resolveHostFontSize } from './merge-theme';
+import { PageStyle } from './page-style';
 import { acquireRootFontSize, releaseRootFontSize } from './root-font-size';
 import { hoverTransformer, MOBILE_CLASS } from './touch-hover';
 import { acquireHoverStyleWatch, releaseHoverStyleWatch } from './touch-hover-watch';
@@ -18,20 +21,9 @@ type OwnProps = ConfigProviderProps & {
 
 const STYLE_ID = 'antd-ui-touch-feedback-style';
 
-function ensureTouchStyles(prefixCls: string): void {
-  if (typeof document === 'undefined') {
-    return;
-  }
-
+function getTouchFeedbackCss(prefixCls: string): string {
   const btn = `.${prefixCls}-btn`;
-  let style = document.getElementById(STYLE_ID);
-  if (!style) {
-    style = document.createElement('style');
-    style.id = STYLE_ID;
-    document.head.appendChild(style);
-  }
-
-  style.textContent = `
+  return `
 /* 去掉浏览器和 antd 的焦点 outline。antd 的 :focus-visible 特异性更高，这里用 !important。 */
 :focus,
 :focus-visible {
@@ -86,6 +78,25 @@ html.${MOBILE_CLASS} .${prefixCls}-picker:not(${btn}):not([class*='antd-ui-notic
 }
 `;
 }
+
+function ensureTouchStyles(prefixCls: string): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  let style = document.getElementById(STYLE_ID);
+  if (!style) {
+    style = document.createElement('style');
+    style.id = STYLE_ID;
+    document.head.appendChild(style);
+  }
+
+  style.textContent = getTouchFeedbackCss(prefixCls);
+}
+
+const TouchStyle: FC<{ prefixCls: string }> = (props) => {
+  return <InlineStyle id={STYLE_ID} css={getTouchFeedbackCss(props.prefixCls)} />;
+};
 
 let touchCount = 0;
 let stopIosActiveFix: (() => void) | null = null;
@@ -199,17 +210,20 @@ export const MobileAntdHost: FC<OwnProps> = (props) => {
       ? parent
       : [...parent, hoverTransformer];
   }, [touch, styleContext.transformers]);
+  const ownedCache = useMemo(() => createCache(), []);
+  const prefixCls = antdConfig.getPrefixCls();
+  const fontSize = resolveHostFontSize({
+    isMobile,
+    theme: props.theme,
+    parentTheme: antdConfig.theme,
+  });
 
   usePageEffects({
     enabled: root,
     touch,
     isMobile,
-    prefixCls: antdConfig.getPrefixCls(),
-    fontSize: resolveHostFontSize({
-      isMobile,
-      theme: props.theme,
-      parentTheme: antdConfig.theme,
-    }),
+    prefixCls,
+    fontSize,
   });
 
   const host = (
@@ -219,9 +233,21 @@ export const MobileAntdHost: FC<OwnProps> = (props) => {
       theme={hostTheme}
       wave={touch && isMobile ? { disabled: true } : wave}
     >
+      {root ? <PageStyle fontSize={fontSize} isMobile={isMobile} /> : null}
+      {touch ? <TouchStyle prefixCls={prefixCls} /> : null}
       {children}
     </AntdConfigProvider>
   );
 
-  return root ? <StyleProvider transformers={transformers}>{host}</StyleProvider> : host;
+  return root ? (
+    <StyleProvider
+      cache={styleContext.defaultCache ? ownedCache : styleContext.cache}
+      transformers={transformers}
+    >
+      {host}
+      <CssinjsStyle />
+    </StyleProvider>
+  ) : (
+    host
+  );
 };

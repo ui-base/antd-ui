@@ -1,10 +1,16 @@
+import { InlineStyle } from '@antd-ui/config-provider';
 import { AdaptiveSelectOverlay } from '@antd-ui/adaptive-select-overlay';
 import { ConfigProvider, Input, Select, theme } from 'antd';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 import { OptionList } from './option-list';
 import { filterOptions, flattenOptions } from './options';
-import { createAdaptiveSelectTokenStyle, ensureAdaptiveSelectStyles } from './styles';
+import {
+  adaptiveSelectCss,
+  createAdaptiveSelectTokenStyle,
+  ensureAdaptiveSelectStyles,
+  STYLE_ID,
+} from './styles';
 import type { OwnProps, SelectOption } from './types';
 
 type RawValue = string | number;
@@ -159,6 +165,7 @@ export const MobileSelect: FC<OwnProps> = (props) => {
 
   return (
     <>
+      <InlineStyle id={STYLE_ID} css={adaptiveSelectCss} />
       <Select
         {...selectProps}
         open={false}

@@ -1,4 +1,4 @@
-import { useTranslate } from '@antd-ui/config-provider';
+import { InlineStyle, useTranslate } from '@antd-ui/config-provider';
 import { DeleteOutlined } from '@ant-design/icons';
 import { theme } from 'antd';
 import { useEffect, useMemo } from 'react';
@@ -7,7 +7,9 @@ import { CropUploadPreview } from './crop-upload-preview';
 import { CropUploadTrigger } from './crop-upload-trigger';
 import {
   createCropUploadFieldTokenStyle,
+  cropUploadFieldCss,
   ensureCropUploadFieldStyles,
+  STYLE_ID as FIELD_STYLE_ID,
 } from './field-styles';
 import { canRemoveCount } from './count';
 import { i18n } from './i18n/index';
@@ -61,6 +63,7 @@ const PictureListLayout: FC<{ variant: 'card' | 'circle' }> = (props) => {
 
   return (
     <div className="antd-ui-crop-upload-field-card" style={tokenStyle}>
+      <InlineStyle id={FIELD_STYLE_ID} css={cropUploadFieldCss} />
       {field.values.map((url, index) => (
         <PictureThumb key={`${index}-${url}`} index={index} shape={shape} />
       ))}
@@ -90,6 +93,7 @@ const DraggerLayout: FC = () => {
 
   return (
     <div className="antd-ui-crop-upload-field-dragger" style={tokenStyle}>
+      <InlineStyle id={FIELD_STYLE_ID} css={cropUploadFieldCss} />
       {field.values.length > 0 ? (
         <div className="antd-ui-crop-upload-field-dragger-list">
           {field.values.map((url, index) => (
@@ -115,6 +119,7 @@ const ButtonLayout: FC = () => {
 
   return (
     <div className="antd-ui-crop-upload-field-button" style={tokenStyle}>
+      <InlineStyle id={FIELD_STYLE_ID} css={cropUploadFieldCss} />
       {field.values.map((url, index) => (
         <PictureThumb key={`${index}-${url}`} index={index} />
       ))}

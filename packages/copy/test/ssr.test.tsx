@@ -22,6 +22,8 @@ describe('SSR', () => {
     );
 
     expect(html).toContain('antd-ui-copy');
+    expect(html).toContain('.antd-ui-copy');
+    expect(html).toContain('.ant-btn');
     expect(html).toContain('复制');
   });
 

@@ -9,6 +9,8 @@
 - 包之间互相依赖时使用 `workspace:^`
 - 组件需同时考虑桌面与移动端交互，不要做成仅 PC 可用的封装
 - 组件和钩子**必须支持 SSR**：模块顶层和渲染阶段不要直接访问 `window` / `document`，浏览器 API 放到 effect 或事件里，并做好 `typeof window === 'undefined'` 防护。每个包补 `test/ssr.test.tsx`，用 `@vitest-environment node` 和 `renderToString` 验证无 DOM 时可渲染
+- **需要支持主流 SSR 框架。** Next.js App Router、Next.js Pages Router、Remix、Vite SSR 都要能用。包入口要能被这些框架直接引用；交互组件按客户端组件发布。构建产物不能依赖 Vite 专有 API。首屏文案和样式要在 `renderToString` 和流式 SSR 里进入 HTML。不要把 Next.js、Remix 这类框架的专用 API 写进组件包
+- **SSR 进入页面不能闪。** 首屏 HTML 就要带上当前语言文案、当前端该有的结构和样式。语言包同步打进主包。组件样式在渲染时写进 HTML，不要等挂载后再往 `document` 里插 `<style>`。会改排版的页面状态，比如 `html` 根字号和 `antd-ui-mobile`，首屏也要生效。服务端看不到视口宽度，调用方传入 `isMobile`；语言传入 `language`。没传时服务端按电脑、回退语言输出，水合后再切换，页面会跳。SSR 用例要断言首屏 HTML 含关键文案和样式，不能只验证不抛错
 - 样式优先消费 antd token；允许用户通过 ConfigProvider、组件 props 或单次调用覆盖 `className` / `classNames` / `styles`
 - 不要再做一个聚合全部组件的 `@antd-ui/antd-ui` 总包
 
@@ -31,6 +33,7 @@ export const Xxxx: FC<OwnProps> = (props) => {};
 - `OwnProps` 表示该组件自身 props；需要对外暴露时再导出
 - 参数统一写成 `(props) =>`，在函数体内读取 `props.xxx`
 - Hook 仍用函数声明，例如 `export function useNotice()`
+- 各包 `src/index.ts` 第一行写 `'use client'`，让 Next.js App Router 的服务端组件可以直接引用
 - 静态 `import` / `export ... from` 不写 `.ts` / `.tsx` 后缀。动态 `import()` 和 `import.meta.glob` 需要带后缀：源码是 `.ts`。根目录 `tsdown.config.ts` 由 Node 直接加载
 
 ## 文档与文案
@@ -43,7 +46,7 @@ export const Xxxx: FC<OwnProps> = (props) => {};
 - 安装命令只写本仓包，以及项目里不一定有的依赖。`antd`、`@ant-design/icons`、`react`、`react-dom` 默认已经装好，不要再写进安装命令
 - `README.md` 只写使用者需要知道的内容：怎么装、怎么用、有哪些参数、默认表现、用法上的限制。实现原理、内部机制、兼容性处理过程、构建与语言包加载细节不要写进 README
 - `README.md` 不写开发模式：不要写本地开发、安装依赖、预览、测试、构建、changeset、发布或仓库维护步骤
-- 根目录 `README.md` 写所有包的通用特性，说明解决了什么痛点，并明确写出支持 SSR；各包自己的差异写在对应包的 README 里
+- 根目录 `README.md` 写所有包的通用特性，说明解决了什么痛点，并明确写出支持 SSR、首屏不闪；各包自己的差异写在对应包的 README 里
 - 回复维护者时，需要动手的步骤也写成保姆级教程：按顺序写清打开哪里、点什么、执行哪条命令、成功后看到什么。技术细节留在代码和注释里，回复里只保留完成这件事所必需的信息
 - **不要**由 Agent 主动生成或改写 `CHANGELOG.md`；由 Changesets 在 `pnpm version` 时写入
 

@@ -1,7 +1,7 @@
 import type { GlobalToken } from 'antd';
 import type { CSSProperties } from 'react';
 
-const STYLE_ID = 'antd-ui-adaptive-modal-style';
+export const STYLE_ID = 'antd-ui-adaptive-modal-style';
 
 function px(value: number): string {
   return `${value}px`;
@@ -42,19 +42,8 @@ export function createAdaptiveModalMaxHeightStyle(
   } as CSSProperties;
 }
 
-/** 注入 H5 底部抽屉与 PC 弹窗样式。 */
-export function ensureAdaptiveModalStyles(): void {
-  if (typeof document === 'undefined') {
-    return;
-  }
-
-  let style = document.getElementById(STYLE_ID);
-  if (!style) {
-    style = document.createElement('style');
-    style.id = STYLE_ID;
-    document.head.appendChild(style);
-  }
-  style.textContent = `
+/** 组件样式。渲染时写入页面，SSR 首屏也能用到。 */
+export const adaptiveModalCss = `
 .antd-ui-adaptive-modal {
   box-sizing: border-box;
 }
@@ -173,4 +162,18 @@ export function ensureAdaptiveModalStyles(): void {
   padding-inline: var(--antd-ui-adaptive-modal-pc-padding-inline, 24px);
 }
 `;
+
+/** 客户端补齐样式。重复调用只会插入一次。 */
+export function ensureAdaptiveModalStyles(): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  let style = document.getElementById(STYLE_ID);
+  if (!style) {
+    style = document.createElement('style');
+    style.id = STYLE_ID;
+    document.head.appendChild(style);
+  }
+  style.textContent = adaptiveModalCss;
 }

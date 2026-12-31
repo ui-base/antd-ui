@@ -28,6 +28,7 @@ describe('SSR', () => {
     );
 
     expect(html).toContain('金额');
+    expect(html).toContain('.antd-ui-amount-input');
     expect(html).toContain('88.85');
     expect(() => ensureAmountInputStyles()).not.toThrow();
   });
@@ -44,6 +45,7 @@ describe('SSR', () => {
     expect(html).toContain('¥');
     expect(html).toContain('1,234');
     expect(html).toContain('.56');
+    expect(html).toContain('.antd-ui-amount-text');
     expect(extractStyle(cache, true)).toContain(
       '.antd-ui-amount-text{white-space:nowrap;',
     );

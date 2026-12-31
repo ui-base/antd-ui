@@ -27,6 +27,7 @@ describe('SSR', () => {
 
     expect(html).toContain('ant-tabs');
     expect(html).toContain('antd-ui-adaptive-tabs');
+    expect(html).toContain('.antd-ui-adaptive-tabs');
     expect(html).toContain('苹果');
     expect(html).toContain('苹果内容');
     expect(() => ensureAdaptiveTabsStyles()).not.toThrow();

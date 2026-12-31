@@ -12,7 +12,7 @@ function show(props: AmountTextProps, language = 'zh-CN') {
       <AmountText {...props} />
     </ConfigProvider>,
   );
-  return container.firstElementChild as HTMLElement;
+  return container.querySelector('.antd-ui-amount-text') as HTMLElement;
 }
 
 describe('formatAmount', () => {

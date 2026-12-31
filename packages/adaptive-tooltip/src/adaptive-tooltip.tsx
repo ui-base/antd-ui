@@ -1,4 +1,4 @@
-import { useIsMobile } from '@antd-ui/config-provider';
+import { InlineStyle, useIsMobile } from '@antd-ui/config-provider';
 import { useNotice } from '@antd-ui/use-notice';
 import { Tooltip } from 'antd';
 import {
@@ -10,7 +10,7 @@ import {
   useState,
 } from 'react';
 import type { FC, MouseEvent, PointerEvent, ReactElement, ReactNode } from 'react';
-import { ensureAdaptiveTooltipStyles } from './styles';
+import { adaptiveTooltipCss, ensureAdaptiveTooltipStyles, STYLE_ID } from './styles';
 import type { OwnProps } from './types';
 
 const LONG_PRESS_DELAY = 500;
@@ -276,21 +276,34 @@ export const AdaptiveTooltip: FC<OwnProps> = (props) => {
         : undefined,
   });
 
+  const style = <InlineStyle id={STYLE_ID} css={adaptiveTooltipCss} />;
+
   if (!titleReady || toastMode || hiddenMode) {
-    return trigger;
+    return (
+      <>
+        {style}
+        {trigger}
+      </>
+    );
   }
 
   if (timedOpen) {
     return (
-      <Tooltip title={props.title} placement={placement} open={open} trigger={[]}>
-        {trigger}
-      </Tooltip>
+      <>
+        {style}
+        <Tooltip title={props.title} placement={placement} open={open} trigger={[]}>
+          {trigger}
+        </Tooltip>
+      </>
     );
   }
 
   return (
-    <Tooltip title={props.title} placement={placement} trigger={['hover', 'focus']}>
-      {trigger}
-    </Tooltip>
+    <>
+      {style}
+      <Tooltip title={props.title} placement={placement} trigger={['hover', 'focus']}>
+        {trigger}
+      </Tooltip>
+    </>
   );
 };

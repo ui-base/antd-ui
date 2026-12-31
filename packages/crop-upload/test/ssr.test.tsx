@@ -22,6 +22,7 @@ describe('SSR', () => {
     );
 
     expect(html).toContain('上传');
+    expect(html).toContain('.antd-ui-crop-upload-field-card');
   });
 
   test('指定 language 时首屏输出对应文案', () => {

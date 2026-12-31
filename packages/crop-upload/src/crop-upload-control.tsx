@@ -1,11 +1,15 @@
-import { useIsMobile } from '@antd-ui/config-provider';
+import { InlineStyle, useIsMobile } from '@antd-ui/config-provider';
 import { Image } from 'antd';
 import type { UploadFile } from 'antd';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FC } from 'react';
 import { canRemoveCount, fromValues, resolveCountLimits, toValues } from './count';
 import { CropUploadFieldContext } from './context';
-import { ensureCropUploadFieldStyles } from './field-styles';
+import {
+  cropUploadFieldCss,
+  ensureCropUploadFieldStyles,
+  STYLE_ID,
+} from './field-styles';
 import { resolveAccept } from './formats';
 import { CropUploadLayoutView } from './layouts';
 import type { CropUploadPreset, OwnProps } from './types';
@@ -202,6 +206,7 @@ export const CropUploadControl: FC<OwnProps> = (props) => {
 
   return (
     <CropUploadFieldContext.Provider value={contextValue}>
+      <InlineStyle id={STYLE_ID} css={cropUploadFieldCss} />
       {props.children ?? <CropUploadLayoutView preset={resolvePreset(props)} />}
       {values.length > 0 ? (
         <Image.PreviewGroup

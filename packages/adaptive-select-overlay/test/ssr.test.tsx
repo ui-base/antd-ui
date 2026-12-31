@@ -22,6 +22,7 @@ describe('SSR', () => {
       </AntdConfigProvider>,
     );
 
+    expect(html).toContain('.antd-ui-adaptive-select-overlay');
     expect(html).not.toContain('内容');
   });
 });

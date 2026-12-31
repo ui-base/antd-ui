@@ -1,7 +1,7 @@
 import type { GlobalToken } from 'antd';
 import type { CSSProperties } from 'react';
 
-const STYLE_ID = 'antd-ui-tiptap-style';
+export const STYLE_ID = 'antd-ui-tiptap-style';
 
 function px(value: number): string {
   return `${value}px`;
@@ -30,19 +30,8 @@ export function createTiptapTokenStyle(token: GlobalToken): CSSProperties {
   } as CSSProperties;
 }
 
-/** 注入编辑器与内容预览样式。 */
-export function ensureTiptapStyles(): void {
-  if (typeof document === 'undefined') {
-    return;
-  }
-
-  let style = document.getElementById(STYLE_ID);
-  if (!style) {
-    style = document.createElement('style');
-    style.id = STYLE_ID;
-    document.head.appendChild(style);
-  }
-  style.textContent = `
+/** 组件样式。渲染时写入页面，SSR 首屏也能用到。 */
+export const tiptapCss = `
 .antd-ui-tiptap {
   box-sizing: border-box;
   position: relative;
@@ -553,4 +542,18 @@ ${[1, 2, 3, 4, 5, 6, 7, 8]
   pointer-events: none;
 }
 `;
+
+/** 客户端补齐样式。重复调用只会插入一次。 */
+export function ensureTiptapStyles(): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  let style = document.getElementById(STYLE_ID);
+  if (!style) {
+    style = document.createElement('style');
+    style.id = STYLE_ID;
+    document.head.appendChild(style);
+  }
+  style.textContent = tiptapCss;
 }

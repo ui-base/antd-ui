@@ -1,7 +1,7 @@
 import type { GlobalToken } from 'antd';
 import type { CSSProperties } from 'react';
 
-const STYLE_ID = 'antd-ui-adaptive-select-style';
+export const STYLE_ID = 'antd-ui-adaptive-select-style';
 
 function px(value: number): string {
   return `${value}px`;
@@ -31,19 +31,8 @@ export function createAdaptiveSelectTokenStyle(token: GlobalToken): CSSPropertie
   } as CSSProperties;
 }
 
-/** 注入 H5 选择器列表样式。 */
-export function ensureAdaptiveSelectStyles(): void {
-  if (typeof document === 'undefined') {
-    return;
-  }
-
-  let style = document.getElementById(STYLE_ID);
-  if (!style) {
-    style = document.createElement('style');
-    style.id = STYLE_ID;
-    document.head.appendChild(style);
-  }
-  style.textContent = `
+/** 组件样式。渲染时写入页面，SSR 首屏也能用到。 */
+export const adaptiveSelectCss = `
 .antd-ui-adaptive-select-search,
 .antd-ui-adaptive-select-empty,
 .antd-ui-adaptive-select-list-item {
@@ -139,4 +128,18 @@ export function ensureAdaptiveSelectStyles(): void {
   cursor: not-allowed;
 }
 `;
+
+/** 客户端补齐样式。重复调用只会插入一次。 */
+export function ensureAdaptiveSelectStyles(): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  let style = document.getElementById(STYLE_ID);
+  if (!style) {
+    style = document.createElement('style');
+    style.id = STYLE_ID;
+    document.head.appendChild(style);
+  }
+  style.textContent = adaptiveSelectCss;
 }

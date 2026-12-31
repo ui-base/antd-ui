@@ -1,3 +1,5 @@
+'use client';
+
 export { CropUpload } from './crop-upload';
 export { CropUploadPreview } from './crop-upload-preview';
 export { CropUploadRemove } from './crop-upload-remove';
