@@ -20,40 +20,18 @@ export const adaptiveSelectOverlayCss = `
   box-sizing: border-box;
 }
 
-/* 最高高度含标题栏。默认 70dvh，可由调用方覆盖。同时避开顶部安全区，避免顶到刘海。 */
-.ant-drawer:has(.antd-ui-adaptive-select-overlay) .ant-drawer-content-wrapper {
-  max-height: min(
-    var(--antd-ui-adaptive-select-overlay-max-height-fallback, 70vh),
-    calc(100vh - env(safe-area-inset-top, 0px))
-  );
-  max-height: min(
-    var(--antd-ui-adaptive-select-overlay-max-height, 70dvh),
-    calc(100dvh - env(safe-area-inset-top, 0px))
-  );
-}
-
 .antd-ui-adaptive-select-overlay {
   display: flex;
   flex-direction: column;
-  max-height: min(
-    var(--antd-ui-adaptive-select-overlay-max-height-fallback, 70vh),
-    calc(100vh - env(safe-area-inset-top, 0px))
-  );
-  max-height: min(
-    var(--antd-ui-adaptive-select-overlay-max-height, 70dvh),
-    calc(100dvh - env(safe-area-inset-top, 0px))
-  );
   overflow: hidden;
 }
 
-.antd-ui-adaptive-select-overlay .ant-drawer-body {
+.antd-ui-adaptive-drawer .antd-ui-adaptive-select-overlay .ant-drawer-body {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
   padding: 0;
-  padding-bottom: constant(safe-area-inset-bottom);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
   overflow: hidden;
 }
 

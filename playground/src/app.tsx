@@ -22,6 +22,7 @@ import {
 import type { ConfigProviderProps } from 'antd';
 import { useEffect, useState } from 'react';
 import type { FC, ReactNode } from 'react';
+import { AdaptiveDrawerDemo } from './adaptive-drawer-demo';
 import { AdaptiveModalDemo } from './adaptive-modal-demo';
 import { AdaptiveSelectDemo } from './adaptive-select-demo';
 import { AdaptivePaginationDemo } from './adaptive-pagination-demo';
@@ -231,6 +232,11 @@ export function App() {
                     key: 'adaptive-tooltip',
                     label: '提示 · adaptive-tooltip',
                     children: <AdaptiveTooltipDemo />,
+                  },
+                  {
+                    key: 'adaptive-drawer',
+                    label: '抽屉 · adaptive-drawer',
+                    children: <AdaptiveDrawerDemo />,
                   },
                   {
                     key: 'adaptive-modal',

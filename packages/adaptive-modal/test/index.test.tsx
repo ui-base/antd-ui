@@ -84,15 +84,16 @@ describe('AdaptiveModal', () => {
 
     expect(screen.getByText('只读')).toBeInTheDocument();
     expect(document.querySelector('.ant-drawer-footer')).toBeNull();
+    expect(document.querySelector('.antd-ui-adaptive-modal-with-footer')).toBeNull();
     const css =
       document.getElementById('antd-ui-adaptive-modal-style')?.textContent ?? '';
+    const drawerCss =
+      document.getElementById('antd-ui-adaptive-drawer-style')?.textContent ?? '';
     expect(css).toContain(
-      'padding-bottom: max(\n    var(--antd-ui-adaptive-modal-padding, 16px),\n    env(safe-area-inset-bottom, 0px)\n  )',
+      'padding-bottom: max(\n    0px,\n    calc(\n      var(--antd-ui-adaptive-modal-padding, 16px) - env(safe-area-inset-bottom, 0px)\n    )\n  )',
     );
-    expect(css).toContain(
-      'max(\n      var(--antd-ui-adaptive-modal-padding, 16px),\n      env(safe-area-inset-bottom, 0px)\n    )',
-    );
-    expect(css).toContain(':has(.ant-drawer-footer)');
+    expect(css).not.toContain('ant-drawer-header');
+    expect(drawerCss).toContain('safe-area-inset-bottom');
   });
 
   test('可传入自定义底栏', () => {
@@ -128,6 +129,7 @@ describe('AdaptiveModal', () => {
     expect(screen.getByText('编辑')).toBeInTheDocument();
     expect(screen.getByText('内容')).toBeInTheDocument();
     expect(document.querySelector('.antd-ui-adaptive-modal')).toBeTruthy();
+    expect(document.querySelector('.antd-ui-adaptive-modal-with-footer')).toBeTruthy();
     expect(document.querySelector('.ant-drawer')).toBeTruthy();
     expect(document.querySelector('.ant-modal')).toBeNull();
     expect(document.querySelector('.antd-ui-adaptive-select-overlay')).toBeNull();
@@ -137,17 +139,26 @@ describe('AdaptiveModal', () => {
 
     const css =
       document.getElementById('antd-ui-adaptive-modal-style')?.textContent ?? '';
-    expect(css).toContain('safe-area-inset-bottom');
-    expect(css).toContain('safe-area-inset-top');
-    expect(css).toContain('85vh');
-    expect(css).toContain('85dvh');
+    const drawerCss =
+      document.getElementById('antd-ui-adaptive-drawer-style')?.textContent ?? '';
+    expect(drawerCss).toContain('safe-area-inset-bottom');
+    expect(drawerCss).toContain('safe-area-inset-top');
+    expect(
+      document
+        .querySelector<HTMLElement>('.ant-drawer-content-wrapper')
+        ?.getAttribute('style') ?? '',
+    ).toContain('85dvh');
     expect(css).toContain('min-height: 0');
     expect(css).toContain('overflow: auto');
     expect(css).toContain('100dvh - 124px');
-    expect(css).toContain('text-align: start');
-    expect(css).toContain('12px');
-    expect(css).toContain('16px');
+    expect(css).not.toContain('ant-drawer-header');
+    expect(css).toContain(
+      '.antd-ui-adaptive-modal-with-footer.ant-drawer-section .ant-drawer-body {\n  padding-bottom: 0;\n}',
+    );
     expect(css).toContain('margin-top: var(--antd-ui-adaptive-modal-padding, 16px)');
+    expect(css).toContain('16px');
+    expect(drawerCss).toContain('padding-inline: var(--ant-padding, 16px)');
+    expect(document.querySelector('.ant-drawer-footer')).toBeTruthy();
 
     const okButton = screen.getByRole('button', { name: buttonName('确定') });
     expect(okButton.className).toContain('ant-btn-block');

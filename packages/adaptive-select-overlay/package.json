@@ -36,10 +36,10 @@
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "dependencies": {
-    "@antd-ui/use-page-lock": "workspace:^"
+    "@antd-ui/adaptive-drawer": "workspace:^"
   },
   "devDependencies": {
-    "@antd-ui/use-page-lock": "workspace:^",
+    "@antd-ui/adaptive-drawer": "workspace:^",
     "antd": "^6.7.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

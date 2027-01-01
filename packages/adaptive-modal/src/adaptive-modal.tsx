@@ -1,11 +1,10 @@
 import { InlineStyle, useIsMobile } from '@antd-ui/config-provider';
-import { usePageLock } from '@antd-ui/use-page-lock';
-import { Button, ConfigProvider, Drawer, Modal, theme } from 'antd';
+import { AdaptiveDrawer } from '@antd-ui/adaptive-drawer';
+import { Button, ConfigProvider, Modal, theme } from 'antd';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, FC, ReactNode } from 'react';
 import {
   adaptiveModalCss,
-  createAdaptiveModalMaxHeightStyle,
   createAdaptiveModalTokenStyle,
   ensureAdaptiveModalStyles,
   STYLE_ID,
@@ -99,10 +98,6 @@ export const AdaptiveModal: FC<OwnProps> = (props) => {
   const defaultOkText = readLocaleText(locale?.Modal?.okText, '确定');
   const okText = props.okText ?? defaultOkText;
   const tokenStyle = useMemo(() => createAdaptiveModalTokenStyle(token), [token]);
-  const maxHeightStyle = useMemo(
-    () => createAdaptiveModalMaxHeightStyle(props.maxHeight),
-    [props.maxHeight],
-  );
   const hasDefaultFooter = props.footer === undefined && props.onOk != null;
   const modalFooter =
     props.footer !== undefined ? props.footer : hasDefaultFooter ? undefined : null;
@@ -126,8 +121,6 @@ export const AdaptiveModal: FC<OwnProps> = (props) => {
   useEffect(() => {
     ensureAdaptiveModalStyles();
   }, []);
-
-  usePageLock(isMobile && open);
 
   async function handleOk() {
     if (!props.onOk) {
@@ -153,11 +146,16 @@ export const AdaptiveModal: FC<OwnProps> = (props) => {
     return (
       <>
         <InlineStyle id={STYLE_ID} css={adaptiveModalCss} />
-        <Drawer
-          className={mergeClassName('antd-ui-adaptive-modal', props.className)}
+        <AdaptiveDrawer
+          className={mergeClassName(
+            'antd-ui-adaptive-modal',
+            drawerFooter != null ? 'antd-ui-adaptive-modal-with-footer' : undefined,
+            props.className,
+          )}
           title={props.title}
           placement="bottom"
           size="auto"
+          maxHeight={props.maxHeight ?? '85dvh'}
           open={open}
           onClose={() => {
             props.onCancel?.();
@@ -178,7 +176,6 @@ export const AdaptiveModal: FC<OwnProps> = (props) => {
             ...drawerStyles,
             wrapper: {
               ...tokenStyle,
-              ...maxHeightStyle,
               ...drawerStyles?.wrapper,
             } as CSSProperties,
             body: {
@@ -187,7 +184,7 @@ export const AdaptiveModal: FC<OwnProps> = (props) => {
           }}
         >
           {props.children}
-        </Drawer>
+        </AdaptiveDrawer>
       </>
     );
   }

@@ -1,7 +1,7 @@
-import { usePageLock } from '@antd-ui/use-page-lock';
-import { ConfigProvider, Drawer, theme } from 'antd';
+import { AdaptiveDrawer } from '@antd-ui/adaptive-drawer';
+import { ConfigProvider, theme } from 'antd';
 import { useContext, useEffect, useMemo } from 'react';
-import type { CSSProperties, FC, ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 import {
   adaptiveSelectOverlayCss,
   createAdaptiveSelectOverlayTokenStyle,
@@ -14,23 +14,11 @@ function readLocaleText(localeText: ReactNode | undefined, fallback: string): Re
   return localeText ?? fallback;
 }
 
-function readMaxHeight(maxHeight: string | undefined): {
-  value: string;
-  fallback: string;
-} {
-  const value = maxHeight ?? '70dvh';
-  return {
-    value,
-    fallback: value.replace(/dvh$/i, 'vh'),
-  };
-}
-
 /** H5 选择确认层：取消 / 标题 / 确定，底部留安全区。最高高度含标题栏，默认 70dvh。 */
 export const AdaptiveSelectOverlay: FC<OwnProps> = (props) => {
   const { locale, csp } = useContext(ConfigProvider.ConfigContext);
   const { token } = theme.useToken();
   const tokenStyle = useMemo(() => createAdaptiveSelectOverlayTokenStyle(token), [token]);
-  const maxHeight = readMaxHeight(props.maxHeight);
   const cancelText =
     props.cancelText ?? readLocaleText(locale?.Modal?.cancelText, '取消');
   const okText = props.okText ?? readLocaleText(locale?.Modal?.okText, '确定');
@@ -39,33 +27,28 @@ export const AdaptiveSelectOverlay: FC<OwnProps> = (props) => {
     ensureAdaptiveSelectOverlayStyles();
   }, []);
 
-  usePageLock(props.open);
-
   return (
     <>
       <style id={STYLE_ID} data-antd-ui-style={STYLE_ID} nonce={csp?.nonce}>
         {adaptiveSelectOverlayCss}
       </style>
-      <Drawer
+      <AdaptiveDrawer
         className={['antd-ui-adaptive-select-overlay', props.className]
           .filter(Boolean)
           .join(' ')}
         placement="bottom"
         size="auto"
+        maxHeight={props.maxHeight ?? '70dvh'}
         open={props.open}
         onClose={props.onClose}
         closeIcon={null}
         destroyOnHidden
         mask={props.mask ?? { closable: true }}
         styles={{
-          wrapper: {
-            '--antd-ui-adaptive-select-overlay-max-height-fallback': maxHeight.fallback,
-            '--antd-ui-adaptive-select-overlay-max-height': maxHeight.value,
-          } as CSSProperties,
           body: {
             paddingTop: 0,
             paddingRight: 0,
-            paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+            paddingBottom: 0,
             paddingLeft: 0,
             ...tokenStyle,
             ...props.styles?.body,
@@ -103,7 +86,7 @@ export const AdaptiveSelectOverlay: FC<OwnProps> = (props) => {
           </div>
         </div>
         {props.children}
-      </Drawer>
+      </AdaptiveDrawer>
     </>
   );
 };

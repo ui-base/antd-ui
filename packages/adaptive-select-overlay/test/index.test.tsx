@@ -34,14 +34,14 @@ describe('AdaptiveSelectOverlay', () => {
     expect(screen.getByText('内容')).toBeInTheDocument();
     const css =
       document.getElementById('antd-ui-adaptive-select-overlay-style')?.textContent ?? '';
+    const drawerCss =
+      document.getElementById('antd-ui-adaptive-drawer-style')?.textContent ?? '';
     const bodyStyle =
       document
         .querySelector('.antd-ui-adaptive-select-overlay .ant-drawer-body')
         ?.getAttribute('style') ?? '';
-    expect(css).toContain('safe-area-inset-bottom');
-    expect(css).toContain('safe-area-inset-top');
-    expect(css).toContain('70vh');
-    expect(css).toContain('70dvh');
+    expect(drawerCss).toContain('safe-area-inset-bottom');
+    expect(drawerCss).toContain('safe-area-inset-top');
     expect(css).toContain('min-height: 56px');
     expect(css).toContain('antd-ui-adaptive-select-overlay-balance');
     expect(
@@ -52,7 +52,7 @@ describe('AdaptiveSelectOverlay', () => {
         .querySelector<HTMLElement>('.ant-drawer-content-wrapper')
         ?.getAttribute('style') ?? '',
     ).toContain('70dvh');
-    expect(bodyStyle).not.toContain('padding: 0');
+    expect(bodyStyle).toContain('padding: 0');
     expect(bodyStyle).toContain('--antd-ui-adaptive-select-overlay-color-bg');
     expect(swipeBlocked(document.querySelector('.ant-drawer-mask')!)).toBe(true);
     expect(document.body.style.position).toBe('');

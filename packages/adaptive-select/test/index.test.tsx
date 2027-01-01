@@ -141,7 +141,7 @@ describe('AdaptiveSelect', () => {
     const css =
       document.getElementById('antd-ui-adaptive-select-style')?.textContent ?? '';
     const drawerCss =
-      document.getElementById('antd-ui-adaptive-select-overlay-style')?.textContent ?? '';
+      document.getElementById('antd-ui-adaptive-drawer-style')?.textContent ?? '';
     const bodyStyle =
       document
         .querySelector('.antd-ui-adaptive-select-drawer .ant-drawer-body')
@@ -150,7 +150,6 @@ describe('AdaptiveSelect', () => {
     expect(css).toContain('box-sizing: content-box');
     expect(drawerCss).toContain('safe-area-inset-bottom');
     expect(drawerCss).toContain('safe-area-inset-top');
-    expect(drawerCss).toContain('70dvh');
     expect(
       document
         .querySelector<HTMLElement>('.ant-drawer-content-wrapper')
@@ -167,7 +166,7 @@ describe('AdaptiveSelect', () => {
       '.antd-ui-adaptive-select-list-item.is-active:active:not(.is-disabled)',
     );
     expect(css).not.toContain('option-selected-hover-bg');
-    expect(bodyStyle).not.toContain('padding: 0');
+    expect(bodyStyle).toContain('padding: 0');
     expect(bodyStyle).toContain('--antd-ui-adaptive-select-color-text');
     expect(bodyStyle).toContain('--antd-ui-adaptive-select-color-bg');
     expect(bodyStyle).toContain('--antd-ui-adaptive-select-option-height: 52px');

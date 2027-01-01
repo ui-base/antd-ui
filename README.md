@@ -18,6 +18,7 @@ antd 在电脑上够用，到手机上经常别扭：下拉和弹窗难点，提
 | [`use-notice`](./packages/use-notice)                           | 轻提示、确认框、通知     |
 | [`adaptive-select`](./packages/adaptive-select)                 | 选择器                   |
 | [`adaptive-date-picker`](./packages/adaptive-date-picker)       | 日期时间选择             |
+| [`adaptive-drawer`](./packages/adaptive-drawer)                 | 抽屉                     |
 | [`adaptive-modal`](./packages/adaptive-modal)                   | 弹窗                     |
 | [`adaptive-tooltip`](./packages/adaptive-tooltip)               | 文字提示                 |
 | [`adaptive-tabs`](./packages/adaptive-tabs)                     | 标签页                   |
@@ -34,4 +35,4 @@ antd 在电脑上够用，到手机上经常别扭：下拉和弹窗难点，提
 | [`adaptive-select-overlay`](./packages/adaptive-select-overlay) | 自定义手机确认面板       |
 | [`use-page-lock`](./packages/use-page-lock)                     | 自定义弹层时锁住背景滑动 |
 
-后两个是自己做弹层时用的。已经在用本仓库的弹窗、选择器，就不用再装。
+后两个是自己做弹层时用的。已经在用本仓库的抽屉、弹窗、选择器，就不用再装。

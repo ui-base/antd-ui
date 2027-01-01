@@ -23,6 +23,8 @@ describe('SSR', () => {
     );
 
     expect(html).toContain('.antd-ui-adaptive-select-overlay');
+    expect(html).toContain('.antd-ui-adaptive-drawer');
+    expect(html).toContain('safe-area-inset-bottom');
     expect(html).not.toContain('内容');
   });
 });
