@@ -29,6 +29,7 @@ antd 在电脑上够用，到手机上经常别扭：下拉和弹窗难点，提
 | [`crop-upload`](./packages/crop-upload)                         | 裁剪上传                 |
 | [`crop-upload-form-item`](./packages/crop-upload-form-item)     | 表单里的裁剪上传         |
 | [`copy`](./packages/copy)                                       | 复制                     |
+| [`scrollview`](./packages/scrollview)                           | 滚动视图                 |
 | [`tiptap`](./packages/tiptap)                                   | 富文本编辑器             |
 | [`adaptive-select-overlay`](./packages/adaptive-select-overlay) | 自定义手机确认面板       |
 | [`use-page-lock`](./packages/use-page-lock)                     | 自定义弹层时锁住背景滑动 |

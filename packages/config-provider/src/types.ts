@@ -37,7 +37,7 @@ export type OwnProps = ConfigProviderProps & {
    */
   touchFeedback?: boolean;
   /**
-   * 组件局部样式配置。主题色、圆角、字号等通过 `theme` 配置。嵌套时与外层合并。
+   * 各组件的默认配置。主题色、圆角、字号等通过 `theme` 配置。嵌套时与外层合并。
    */
   components?: ComponentConfig;
   /**
@@ -54,7 +54,7 @@ export type ConfigContextValue = {
   language: I18nLanguage;
   /** 无法识别当前语言，或当前语言没有对应文案时使用的回退语言。 */
   fallbackLanguage: I18nLanguage;
-  /** 组件局部样式配置。 */
+  /** 各组件的默认配置。 */
   components?: ComponentConfig;
   /** 金额换算配置。 */
   amount?: AmountConfig;

@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import type { ScrollViewConfig } from './scrollview';
 
 /**
  * 反馈组件可覆盖的语义化节点。
@@ -40,17 +41,55 @@ export type NoticeStyleConfig = {
   styles?: SemanticStyles<NoticeSemanticName>;
 };
 
-/** 各组件包的局部样式配置。 */
+/** 各组件包的默认配置。 */
 export type ComponentConfig = {
   /** `useNotice` 的默认样式覆盖。 */
   notice?: NoticeStyleConfig;
+  /** `ScrollView` 的默认行为和外观。 */
+  ScrollView?: ScrollViewConfig;
 };
 
 function joinClassName(outer?: string, inner?: string): string | undefined {
   return [outer, inner].filter(Boolean).join(' ') || undefined;
 }
 
-/** 合并内外两层组件样式配置，内层优先。 */
+/** 合并内外两层滚动视图配置，内层优先。 */
+function mergeScrollViewConfig(
+  outer: ScrollViewConfig | undefined,
+  inner: ScrollViewConfig | undefined,
+): ScrollViewConfig | undefined {
+  if (!outer && !inner) {
+    return undefined;
+  }
+  const next: ScrollViewConfig = {};
+  const showScrollbar = inner?.showScrollbar ?? outer?.showScrollbar;
+  const thickness = inner?.thickness ?? outer?.thickness;
+  const thumbColor = inner?.thumbColor ?? outer?.thumbColor;
+  const thumbHoverColor = inner?.thumbHoverColor ?? outer?.thumbHoverColor;
+  const thumbActiveColor = inner?.thumbActiveColor ?? outer?.thumbActiveColor;
+  const thumbRadius = inner?.thumbRadius ?? outer?.thumbRadius;
+  if (showScrollbar != null) {
+    next.showScrollbar = showScrollbar;
+  }
+  if (thickness != null) {
+    next.thickness = thickness;
+  }
+  if (thumbColor != null) {
+    next.thumbColor = thumbColor;
+  }
+  if (thumbHoverColor != null) {
+    next.thumbHoverColor = thumbHoverColor;
+  }
+  if (thumbActiveColor != null) {
+    next.thumbActiveColor = thumbActiveColor;
+  }
+  if (thumbRadius != null) {
+    next.thumbRadius = thumbRadius;
+  }
+  return next;
+}
+
+/** 合并内外两层组件配置，内层优先。 */
 export function mergeComponentConfig(
   outer: ComponentConfig | undefined,
   inner: ComponentConfig | undefined,
@@ -60,8 +99,9 @@ export function mergeComponentConfig(
   }
   const a = outer.notice;
   const b = inner.notice;
+  const ScrollView = mergeScrollViewConfig(outer.ScrollView, inner.ScrollView);
   if (!a || !b) {
-    return { ...outer, ...inner, notice: b ?? a };
+    return { ...outer, ...inner, notice: b ?? a, ScrollView };
   }
   const classNames = { ...a.classNames };
   for (const name of Object.keys(b.classNames ?? {}) as NoticeSemanticName[]) {
@@ -75,5 +115,6 @@ export function mergeComponentConfig(
     ...outer,
     ...inner,
     notice: { className: joinClassName(a.className, b.className), classNames, styles },
+    ScrollView,
   };
 }

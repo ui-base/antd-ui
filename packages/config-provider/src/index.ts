@@ -4,6 +4,7 @@ export { ConfigProvider } from './config-provider';
 export { InlineStyle } from './inline-style';
 export { mergeAmountConfig } from './amount';
 export type { AmountConfig } from './amount';
+export type { ScrollViewConfig, ScrollViewShowScrollbar } from './scrollview';
 export { useConfig, useIsMobile, useLanguage } from './use-config';
 export { createI18n, translateWithFallback } from './i18n/create-i18n';
 export {

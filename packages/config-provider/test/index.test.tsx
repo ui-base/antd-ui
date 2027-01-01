@@ -350,7 +350,10 @@ describe('ConfigProvider', () => {
           language="ja-JP"
           fallbackLanguage="en-US"
           locale={zhCN}
-          components={{ notice: { className: 'a', styles: { root: { color: 'red' } } } }}
+          components={{
+            notice: { className: 'a', styles: { root: { color: 'red' } } },
+            ScrollView: { showScrollbar: 'system', thickness: 10, thumbColor: '#999' },
+          }}
           amount={{ scale: 1, rate: 2, currency: 'USD', precision: 3 }}
         >
           <ConfigProvider
@@ -368,6 +371,7 @@ describe('ConfigProvider', () => {
       fallbackLanguage: 'en-US',
       components: {
         notice: { className: 'a b', styles: { root: { color: 'red', margin: 0 } } },
+        ScrollView: { showScrollbar: 'system', thickness: 10, thumbColor: '#999' },
       },
       amount: { scale: 1, rate: 7, currency: 'USD', precision: 3 },
     });
@@ -380,8 +384,14 @@ describe('ConfigProvider', () => {
           isMobile
           language="ja-JP"
           amount={{ scale: 1, currency: 'USD', precision: 3 }}
+          components={{ ScrollView: { showScrollbar: 'system', thickness: 10 } }}
         >
-          <ConfigProvider isMobile={false} locale={enUS} amount={{ currency: 'EUR' }}>
+          <ConfigProvider
+            isMobile={false}
+            locale={enUS}
+            amount={{ currency: 'EUR' }}
+            components={{ ScrollView: { showScrollbar: 'always', thumbColor: '#333' } }}
+          >
             {children}
           </ConfigProvider>
         </ConfigProvider>
@@ -390,6 +400,11 @@ describe('ConfigProvider', () => {
     expect(result.current.isMobile).toBe(false);
     expect(result.current.language).toBe('en-US');
     expect(result.current.amount).toEqual({ scale: 1, currency: 'EUR' });
+    expect(result.current.components?.ScrollView).toEqual({
+      showScrollbar: 'always',
+      thickness: 10,
+      thumbColor: '#333',
+    });
   });
 
   test('未传 language 时跟随自身 locale', () => {

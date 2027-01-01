@@ -1,4 +1,5 @@
 import { AdaptiveTable } from '@antd-ui/adaptive-table';
+import { ScrollView } from '@antd-ui/scrollview';
 import { Button, Space, Typography } from 'antd';
 import { useState } from 'react';
 import type { FC } from 'react';
@@ -156,12 +157,9 @@ export const AdaptiveTableDemo: FC = () => {
         <Typography.Text type="secondary">
           在下面这个盒子里往下滚，表头会留在盒子顶部。滚页面时，整块盒子会一起移动。手机上仍可左右滑动。
         </Typography.Text>
-        <div
-          style={{
-            height: 280,
-            overflow: 'auto',
-            border: '1px solid var(--ant-color-border, #d9d9d9)',
-          }}
+        <ScrollView
+          height={280}
+          style={{ border: '1px solid var(--ant-color-border, #d9d9d9)' }}
         >
           <AdaptiveTable
             sticky
@@ -170,7 +168,7 @@ export const AdaptiveTableDemo: FC = () => {
             pagination={false}
             mobileXScroll={[1, 4]}
           />
-        </div>
+        </ScrollView>
       </Space>
     </Space>
   );

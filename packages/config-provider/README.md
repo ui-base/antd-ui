@@ -134,6 +134,28 @@ import enUS from 'antd/locale/en_US';
 </ConfigProvider>
 ```
 
+### 统一滚动条外观
+
+`@antd-ui/scrollview` 在电脑上默认 `'system'`：与原生滚动条保持一致。`'always'` 超出后一直显示。`'overlay'` 移入或滚动时显示，离开后收起，不跟随原生滚动条。要固定显示方式，或改粗细、颜色：
+
+```tsx
+<ConfigProvider
+  components={{
+    ScrollView: {
+      showScrollbar: 'always',
+      thickness: 10,
+      thumbColor: 'rgba(0, 0, 0, 0.35)',
+    },
+  }}
+>
+  {children}
+</ConfigProvider>
+```
+
+`thumbHoverColor`、`thumbActiveColor` 分别是悬停和拖动时的滑块颜色。只传 `thumbColor` 时，这两种状态也用 `thumbColor`。`thumbRadius` 是滑块圆角。
+
+某个页面要单独改时再包一层，没写的项沿用外层。单个 `ScrollView` 上的 `showScrollbar` 优先于这里。
+
 ### 在组件里读取配置
 
 ```tsx
@@ -204,6 +226,6 @@ html.antd-ui-mobile .page-title {
 | `fallbackLanguage` | 语言识别失败或缺少文案时使用 | `zh-CN`                     |
 | `touchFeedback`    | 是否启用手机触屏反馈         | `true`                      |
 | `amount`           | 金额单位、汇率、小数位、币种 | -                           |
-| `components`       | 个别组件的局部样式           | -                           |
+| `components`       | 个别组件的默认配置           | -                           |
 
 手机模式下，默认字号是 `16`，按钮高度是 `40`。电脑模式保持 antd 原来的尺寸。

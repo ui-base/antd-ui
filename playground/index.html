@@ -22,16 +22,21 @@
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
         touch-action: manipulation;
+        height: 100%;
+        overflow: hidden;
       }
 
-      body {
+      body,
+      #root,
+      #root .ant-app {
+        height: 100%;
         margin: 0;
+        overflow: hidden;
         background: #fff;
       }
 
       .playground-layout {
-        min-height: 100vh;
-        min-height: 100dvh;
+        min-height: 100%;
         padding: 24px;
         background: var(--ant-color-bg-container, #fff);
       }
@@ -40,6 +45,15 @@
         .playground-layout {
           padding: 12px;
         }
+      }
+
+      html.antd-ui-mobile,
+      html.antd-ui-mobile body,
+      html.antd-ui-mobile #root,
+      html.antd-ui-mobile #root .ant-app {
+        height: auto;
+        min-height: 100%;
+        overflow: visible;
       }
     </style>
   </head>
