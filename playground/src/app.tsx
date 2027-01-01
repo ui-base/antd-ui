@@ -23,6 +23,8 @@ import type { ConfigProviderProps } from 'antd';
 import { useEffect, useState } from 'react';
 import { AdaptiveModalDemo } from './adaptive-modal-demo';
 import { AdaptiveSelectDemo } from './adaptive-select-demo';
+import { AdaptivePaginationDemo } from './adaptive-pagination-demo';
+import { AdaptiveTableDemo } from './adaptive-table-demo';
 import { AdaptiveTabsDemo } from './adaptive-tabs-demo';
 import { AdaptiveTooltipDemo } from './adaptive-tooltip-demo';
 import { AmountInputDemo } from './amount-input-demo';
@@ -227,6 +229,16 @@ export function App() {
                   key: 'adaptive-tabs',
                   label: '标签页 · adaptive-tabs',
                   children: <AdaptiveTabsDemo />,
+                },
+                {
+                  key: 'adaptive-table',
+                  label: '表格 · adaptive-table',
+                  children: <AdaptiveTableDemo />,
+                },
+                {
+                  key: 'adaptive-pagination',
+                  label: '分页 · adaptive-pagination',
+                  children: <AdaptivePaginationDemo />,
                 },
                 {
                   key: 'crop-upload',

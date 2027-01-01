@@ -21,6 +21,8 @@ antd 在电脑上够用，到手机上经常别扭：下拉和弹窗难点，提
 | [`adaptive-modal`](./packages/adaptive-modal)                   | 弹窗                     |
 | [`adaptive-tooltip`](./packages/adaptive-tooltip)               | 文字提示                 |
 | [`adaptive-tabs`](./packages/adaptive-tabs)                     | 标签页                   |
+| [`adaptive-table`](./packages/adaptive-table)                   | 表格                     |
+| [`adaptive-pagination`](./packages/adaptive-pagination)         | 分页                     |
 | [`quantity-input`](./packages/quantity-input)                   | 数量输入                 |
 | [`amount-input`](./packages/amount-input)                       | 金额输入和展示           |
 | [`verification-code`](./packages/verification-code)             | 验证码                   |
