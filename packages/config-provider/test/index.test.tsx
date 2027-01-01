@@ -18,24 +18,26 @@ import {
 import { i18nLanguageAlias, resolveI18nLanguage } from '../src/i18n/languages';
 import { normalizeLanguage, resolveLanguage } from '../src/language';
 
-function mockMatchMedia(matches: boolean) {
-  Object.defineProperty(window, 'matchMedia', {
-    writable: true,
-    value: (query: string) => ({
-      matches,
-      media: query,
-      onchange: null,
-      addListener: () => {},
-      removeListener: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      dispatchEvent: () => false,
-    }),
+const IPHONE_UA =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const IPAD_UA =
+  'Mozilla/5.0 (iPad; CPU OS 12_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1.2 Mobile/15E148 Safari/604.1';
+const DESKTOP_UA =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const ANDROID_TV_UA =
+  'Mozilla/5.0 (Linux; Android 12; SMART-TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+const defaultUserAgent = window.navigator.userAgent;
+
+function mockUserAgent(userAgent: string) {
+  Object.defineProperty(window.navigator, 'userAgent', {
+    configurable: true,
+    get: () => userAgent,
   });
 }
 
 afterEach(() => {
-  mockMatchMedia(false);
+  mockUserAgent(defaultUserAgent);
   document.documentElement.style.fontSize = '';
 });
 
@@ -379,11 +381,7 @@ describe('ConfigProvider', () => {
           language="ja-JP"
           amount={{ scale: 1, currency: 'USD', precision: 3 }}
         >
-          <ConfigProvider
-            mobileBreakpoint={500}
-            locale={enUS}
-            amount={{ currency: 'EUR' }}
-          >
+          <ConfigProvider isMobile={false} locale={enUS} amount={{ currency: 'EUR' }}>
             {children}
           </ConfigProvider>
         </ConfigProvider>
@@ -446,8 +444,8 @@ describe('ConfigProvider', () => {
     expect(screen.getByText('sq-AL')).toBeInTheDocument();
   });
 
-  test('视口变化时自动判断 isMobile', () => {
-    mockMatchMedia(true);
+  test('按 User-Agent 自动判断 isMobile', () => {
+    mockUserAgent(IPHONE_UA);
 
     function Demo() {
       return <span>{useIsMobile() ? 'H5' : 'PC'}</span>;
@@ -459,6 +457,48 @@ describe('ConfigProvider', () => {
       </ConfigProvider>,
     );
     expect(screen.getByText('H5')).toBeInTheDocument();
+  });
+
+  test('平板按移动端处理，电视按电脑处理', () => {
+    function Demo() {
+      return <span>{useIsMobile() ? 'H5' : 'PC'}</span>;
+    }
+
+    const { rerender } = render(
+      <ConfigProvider userAgent={IPAD_UA}>
+        <Demo />
+      </ConfigProvider>,
+    );
+    expect(screen.getByText('H5')).toBeInTheDocument();
+
+    rerender(
+      <ConfigProvider userAgent={ANDROID_TV_UA}>
+        <Demo />
+      </ConfigProvider>,
+    );
+    expect(screen.getByText('PC')).toBeInTheDocument();
+  });
+
+  test('传入 userAgent 时按这段字符串判断，isMobile 仍可覆盖', () => {
+    mockUserAgent(DESKTOP_UA);
+
+    function Demo() {
+      return <span>{useIsMobile() ? 'H5' : 'PC'}</span>;
+    }
+
+    const { rerender } = render(
+      <ConfigProvider userAgent={IPHONE_UA}>
+        <Demo />
+      </ConfigProvider>,
+    );
+    expect(screen.getByText('H5')).toBeInTheDocument();
+
+    rerender(
+      <ConfigProvider userAgent={IPHONE_UA} isMobile={false}>
+        <Demo />
+      </ConfigProvider>,
+    );
+    expect(screen.getByText('PC')).toBeInTheDocument();
   });
 });
 

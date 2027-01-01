@@ -450,6 +450,9 @@ importers:
       '@i18nx/react':
         specifier: ^0.3.1
         version: 0.3.1(react@19.3.1)
+      useragent-detector:
+        specifier: ^0.1.0
+        version: 0.1.0(react@19.3.1)
     devDependencies:
       antd:
         specifier: ^6.7.5
@@ -3387,6 +3390,18 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
+  useragent-detector@0.1.0:
+    resolution: {integrity: sha512-nW37uuho6jw0PzFqKet61DimSs7FFFDnUFMcWspHMh28QY+/q1ylVkh8cLtRhmlmYvyXr7beXosg6Krs1u6sQw==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      react: '>=18'
+      vue: '>=3'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      vue:
+        optional: true
+
   verkit@0.5.0:
     resolution: {integrity: sha512-u4J1hr6Y+C/hit34GwL3eIcUf3wngT8TlYUjK7tk0jxydKLAq3sYvifjdTDA6U3KCKRcQCQDGf/srjxfZF3l7g==}
     engines: {node: '>=18.12.0'}
@@ -6001,6 +6016,10 @@ snapshots:
 
   use-sync-external-store@1.7.0(react@19.3.1):
     dependencies:
+      react: 19.3.1
+
+  useragent-detector@0.1.0(react@19.3.1):
+    optionalDependencies:
       react: 19.3.1
 
   verkit@0.5.0: {}

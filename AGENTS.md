@@ -10,7 +10,7 @@
 - 组件需同时考虑桌面与移动端交互，不要做成仅 PC 可用的封装
 - 组件和钩子**必须支持 SSR**：模块顶层和渲染阶段不要直接访问 `window` / `document`，浏览器 API 放到 effect 或事件里，并做好 `typeof window === 'undefined'` 防护。每个包补 `test/ssr.test.tsx`，用 `@vitest-environment node` 和 `renderToString` 验证无 DOM 时可渲染
 - **需要支持主流 SSR 框架。** Next.js App Router、Next.js Pages Router、Remix、Vite SSR 都要能用。包入口要能被这些框架直接引用；交互组件按客户端组件发布。构建产物不能依赖 Vite 专有 API。首屏文案和样式要在 `renderToString` 和流式 SSR 里进入 HTML。不要把 Next.js、Remix 这类框架的专用 API 写进组件包
-- **SSR 进入页面不能闪。** 首屏 HTML 就要带上当前语言文案、当前端该有的结构和样式。语言包同步打进主包。组件样式在渲染时写进 HTML，不要等挂载后再往 `document` 里插 `<style>`。会改排版的页面状态，比如 `html` 根字号和 `antd-ui-mobile`，首屏也要生效。服务端看不到视口宽度，调用方传入 `isMobile`；语言传入 `language`。没传时服务端按电脑、回退语言输出，水合后再切换，页面会跳。SSR 用例要断言首屏 HTML 含关键文案和样式，不能只验证不抛错
+- **SSR 进入页面不能闪。** 首屏 HTML 就要带上当前语言文案、当前端该有的结构和样式。语言包同步打进主包。组件样式在渲染时写进 HTML，不要等挂载后再往 `document` 里插 `<style>`。会改排版的页面状态，比如 `html` 根字号和 `antd-ui-mobile`，首屏也要生效。服务端默认读不到当前浏览器 UA，调用方传入 `isMobile` 或 `userAgent`；语言传入 `language`。没传时服务端按电脑、回退语言输出，水合后再切换，页面会跳。SSR 用例要断言首屏 HTML 含关键文案和样式，不能只验证不抛错
 - 样式优先消费 antd token；允许用户通过 ConfigProvider、组件 props 或单次调用覆盖 `className` / `classNames` / `styles`
 - 不要再做一个聚合全部组件的 `@antd-ui/antd-ui` 总包
 - **不允许使用 deprecated 的属性或方法。** 依赖库、本仓组件、playground 和文档都用当前 API。发现旧写法就改成替代写法，不要继续调用、透传，也不要再包一层旧名字

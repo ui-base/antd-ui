@@ -31,19 +31,14 @@ function inAct<T>(call: () => T): T {
   return value;
 }
 
-function mockMatchMedia(matches: boolean) {
-  Object.defineProperty(window, 'matchMedia', {
-    writable: true,
-    value: (query: string) => ({
-      matches,
-      media: query,
-      onchange: null,
-      addListener: () => {},
-      removeListener: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      dispatchEvent: () => false,
-    }),
+const IPHONE_UA =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const defaultUserAgent = window.navigator.userAgent;
+
+function mockUserAgent(userAgent: string) {
+  Object.defineProperty(window.navigator, 'userAgent', {
+    configurable: true,
+    get: () => userAgent,
   });
 }
 
@@ -52,7 +47,7 @@ function buttonName(text: string) {
 }
 
 afterEach(() => {
-  mockMatchMedia(false);
+  mockUserAgent(defaultUserAgent);
   act(() => {
     Modal.destroyAll();
   });
@@ -169,7 +164,7 @@ describe('useNotice', () => {
   });
 
   test('移动端 confirm 打开时锁住页面滚动', async () => {
-    mockMatchMedia(true);
+    mockUserAgent(IPHONE_UA);
     const user = userEvent.setup();
     // 关掉动画，让弹窗在测试环境里能正常关闭。
     const { result } = renderHook(() => useNotice(), {
@@ -236,7 +231,7 @@ describe('useNotice', () => {
   });
 
   test('移动端挂载后切换语言，alert 与 confirm 按钮跟随新语言', async () => {
-    mockMatchMedia(true);
+    mockUserAgent(IPHONE_UA);
     const user = userEvent.setup();
 
     function NoticeButtons() {
@@ -281,7 +276,7 @@ describe('useNotice', () => {
   });
 
   test('移动端挂载后切换到日文，alert 按钮跟随新语言', async () => {
-    mockMatchMedia(true);
+    mockUserAgent(IPHONE_UA);
     const user = userEvent.setup();
 
     function AlertButton() {
@@ -395,7 +390,7 @@ describe('useNotice', () => {
   });
 
   test('移动端 confirm danger 时确认文字为错误色', async () => {
-    mockMatchMedia(true);
+    mockUserAgent(IPHONE_UA);
     const user = userEvent.setup();
     const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
 
@@ -446,7 +441,7 @@ describe('useNotice', () => {
   });
 
   test('H5 toast duration 按毫秒关闭', async () => {
-    mockMatchMedia(true);
+    mockUserAgent(IPHONE_UA);
     const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
 
     await waitFor(() => {
@@ -468,7 +463,7 @@ describe('useNotice', () => {
   });
 
   test('移动端 alert 使用自定义底部按钮', async () => {
-    mockMatchMedia(true);
+    mockUserAgent(IPHONE_UA);
     const user = userEvent.setup();
     const { result } = renderHook(() => useNotice({ locale: 'zh-CN' }), {
       wrapper: createWrapper(),
@@ -487,7 +482,7 @@ describe('useNotice', () => {
   });
 
   test('移动端 notification 使用顶部铺满容器', async () => {
-    mockMatchMedia(true);
+    mockUserAgent(IPHONE_UA);
     const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
 
     await waitFor(() => {
@@ -505,7 +500,7 @@ describe('useNotice', () => {
   });
 
   test('移动端 toast 渲染居中轻提示', async () => {
-    mockMatchMedia(true);
+    mockUserAgent(IPHONE_UA);
     const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
 
     await waitFor(() => {
@@ -518,7 +513,7 @@ describe('useNotice', () => {
   });
 
   test('移动端对话框写入 antd token 变量，并允许 className 覆盖', async () => {
-    mockMatchMedia(true);
+    mockUserAgent(IPHONE_UA);
     const { result } = renderHook(
       () =>
         useNotice({ className: 'custom-notice', classNames: { okButton: 'custom-ok' } }),
@@ -537,7 +532,7 @@ describe('useNotice', () => {
   });
 
   test('移动端可用 styles.root 覆盖对话框宽度', async () => {
-    mockMatchMedia(true);
+    mockUserAgent(IPHONE_UA);
     const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
 
     await waitFor(() => {
@@ -575,7 +570,7 @@ describe('useNotice', () => {
   });
 
   test('单次调用可覆盖 toast 样式', async () => {
-    mockMatchMedia(true);
+    mockUserAgent(IPHONE_UA);
     const { result } = renderHook(() => useNotice(), { wrapper: createWrapper() });
 
     await waitFor(() => {
@@ -597,7 +592,7 @@ describe('useNotice', () => {
   });
 
   test('修改 antd token 后反馈样式跟随变化', async () => {
-    mockMatchMedia(true);
+    mockUserAgent(IPHONE_UA);
     const wrapper = (props: { children: ReactNode }) => (
       <ConfigProvider locale={zhCN} theme={{ token: { colorInfo: '#123456' } }}>
         <AntdUiConfigProvider>
@@ -617,7 +612,7 @@ describe('useNotice', () => {
   });
 
   test('ConfigProvider 可局部覆盖 notice 样式', async () => {
-    mockMatchMedia(true);
+    mockUserAgent(IPHONE_UA);
     const wrapper = (props: { children: ReactNode }) => (
       <ConfigProvider locale={zhCN}>
         <AntdUiConfigProvider components={{ notice: { className: 'provider-notice' } }}>

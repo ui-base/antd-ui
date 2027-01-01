@@ -40,6 +40,18 @@ describe('SSR', () => {
     expect(html).toContain('你好');
   });
 
+  test('传入手机 userAgent 时首屏按移动端输出', () => {
+    const html = renderToString(
+      <ConfigProvider userAgent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1">
+        <Probe />
+      </ConfigProvider>,
+    );
+
+    expect(html).toContain('H5');
+    expect(html).toContain('font-size: 16px');
+    expect(html).toContain("classList.add('antd-ui-mobile')");
+  });
+
   test('显式 language 与 isMobile 会进入首屏 HTML', () => {
     const html = renderToString(
       <ConfigProvider isMobile language="en-US">

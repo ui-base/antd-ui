@@ -2,6 +2,7 @@ import { ConfigProvider as AntdConfigProvider } from 'antd';
 import { I18n } from '@i18nx/react';
 import { useContext, useEffect, useMemo } from 'react';
 import type { FC, ReactNode } from 'react';
+import { useIsMobile as useUserAgentIsMobile } from 'useragent-detector/react';
 import { mergeAmountConfig } from './amount';
 import { ConfigContext } from './context';
 import { normalizeLanguage } from './language';
@@ -9,7 +10,6 @@ import { mergeComponentConfig } from './style';
 import { MobileAntdHost } from './touch-feedback';
 import type { OwnProps } from './types';
 import { useDetectLanguage } from './use-detect-language';
-import { useDetectMobile } from './use-detect-mobile';
 
 type I18nBridgeProps = {
   language: string;
@@ -30,9 +30,9 @@ const I18nBridge: FC<I18nBridgeProps> = (props) => {
 const ConfigProviderRoot: FC<OwnProps> = (props) => {
   const {
     isMobile: isMobileProp,
+    userAgent: userAgentProp,
     language: languageProp,
     fallbackLanguage: fallbackLanguageProp,
-    mobileBreakpoint,
     touchFeedback,
     components: componentsProp,
     amount: amountProp,
@@ -46,7 +46,7 @@ const ConfigProviderRoot: FC<OwnProps> = (props) => {
       console.warn('[ConfigProvider] touchFeedback 只能在最外层设置，已忽略');
     }
   }, [ignoredTouchFeedback]);
-  const detectedMobile = useDetectMobile(mobileBreakpoint ?? 768);
+  const detectedMobile = useUserAgentIsMobile(userAgentProp);
   const fallbackLanguage = normalizeLanguage(
     fallbackLanguageProp,
     parent?.fallbackLanguage,
@@ -61,8 +61,7 @@ const ConfigProviderRoot: FC<OwnProps> = (props) => {
       ? parent.language
       : detectedLanguage;
   const isMobile =
-    isMobileProp ??
-    (parent && mobileBreakpoint == null ? parent.isMobile : detectedMobile);
+    isMobileProp ?? (parent && userAgentProp == null ? parent.isMobile : detectedMobile);
   const parentComponents = parent?.components;
   const components = useMemo(
     () => mergeComponentConfig(parentComponents, componentsProp),

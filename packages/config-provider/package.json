@@ -42,6 +42,7 @@
   },
   "dependencies": {
     "@ant-design/cssinjs": "^2.1.2",
-    "@i18nx/react": "^0.3.1"
+    "@i18nx/react": "^0.3.1",
+    "useragent-detector": "^0.1.0"
   }
 }

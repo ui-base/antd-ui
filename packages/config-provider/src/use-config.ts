@@ -1,18 +1,18 @@
 import { useContext } from 'react';
+import { useIsMobile as useUserAgentIsMobile } from 'useragent-detector/react';
 import { ConfigContext } from './context';
 import type { I18nLanguage } from './i18n/languages';
 import type { ConfigContextValue } from './types';
 import { DEFAULT_FALLBACK_LANGUAGE } from './language';
 import { useDetectLanguage } from './use-detect-language';
-import { useDetectMobile } from './use-detect-mobile';
 
 /**
  * 读取全局 `isMobile`、`language` 与 `fallbackLanguage`。
- * 未包裹 `ConfigProvider` 时，仍会按视口和语言环境自动判断。
+ * 未包裹 `ConfigProvider` 时，仍会按 User-Agent 和语言环境自动判断。
  */
 export function useConfig(): ConfigContextValue {
   const context = useContext(ConfigContext);
-  const detectedMobile = useDetectMobile(768);
+  const detectedMobile = useUserAgentIsMobile();
   const detectedLanguage = useDetectLanguage();
 
   if (context) {

@@ -11,10 +11,15 @@ import type { ComponentConfig } from './style';
 export type OwnProps = ConfigProviderProps & {
   children?: ReactNode;
   /**
-   * 是否移动端。未传时继承外层；没有外层或本层传了 `mobileBreakpoint` 时按视口宽度自动判断。
-   * 触屏反馈和 `html` 上的 class、根字号只跟随最外层。
+   * 是否移动端。未传时继承外层；没有外层或本层传了 `userAgent` 时按 User-Agent 自动判断。
+   * 手机和平板视为移动端。触屏反馈和 `html` 上的 class、根字号只跟随最外层。
    */
   isMobile?: boolean;
+  /**
+   * 用来判断移动端的 User-Agent。未传时读取当前浏览器 UA。
+   * 传入后，服务端也按这段字符串判断。内层传入时会按这段 UA 重新判断，不再跟随外层 `isMobile`。
+   */
+  userAgent?: string;
   /**
    * 语言。未传时依次跟随本层 `locale`、外层 `ConfigProvider`、antd `locale`、浏览器语言。
    * 默认值：跟随上下文，最终回退 `fallbackLanguage`
@@ -25,11 +30,6 @@ export type OwnProps = ConfigProviderProps & {
    * 默认值：`zh-CN`
    */
   fallbackLanguage?: string;
-  /**
-   * 移动端断点，单位 px。视口宽度小于该值时视为移动端。
-   * 默认值：`768`
-   */
-  mobileBreakpoint?: number;
   /**
    * 是否启用触屏反馈。关闭后不再注入全局触屏样式、改写 `:hover` 或关闭水波纹，全局去掉焦点框的样式也不生效。
    * 只能在最外层设置，内层传入会被忽略。

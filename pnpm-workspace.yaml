@@ -5,6 +5,9 @@ packages:
 allowBuilds:
   esbuild: true
 
+minimumReleaseAgeExclude:
+  - useragent-detector@0.1.0
+
 permissions:
   tsdown:
     skills: false

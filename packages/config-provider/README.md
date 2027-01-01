@@ -43,7 +43,7 @@ createRoot(document.getElementById('root')!).render(
 );
 ```
 
-刷新后，原来的页面应能正常显示。页面文字会按 antd 组件同样的方式做平滑，`p` 默认不再带外边距。窗口收到手机宽度时，按钮和文字会比电脑上大一些。后面用到提示、复制、上传时，需要外面这层 antd `App`。
+刷新后，原来的页面应能正常显示。页面文字会按 antd 组件同样的方式做平滑，`p` 默认不再带外边距。在手机或平板上打开时，按钮和文字会比电脑上大一些。后面用到提示、复制、上传时，需要外面这层 antd `App`。
 
 ## 最小示例
 
@@ -73,13 +73,13 @@ export function Demo() {
 }
 ```
 
-把窗口拉窄，文字会从「当前是电脑」变成「当前是手机」。
+电脑上会看到「当前是电脑」。用手机或平板打开，会看到「当前是手机」。
 
 ## 常见用法
 
 ### 指定电脑或手机
 
-默认按窗口宽度判断，窄于 `768` 像素当作手机。要固定时直接传：
+默认按浏览器 User-Agent 判断，手机和平板当作手机。要固定时直接传：
 
 ```tsx
 <ConfigProvider isMobile locale={zhCN}>
@@ -178,15 +178,19 @@ html.antd-ui-mobile .page-title {
 
 ### SSR
 
-可以在 Next.js 这类项目里用。首屏会带上当前语言和端类型的结构、样式。希望按真实设备显示时，同时传入 `isMobile` 和 `language`：
+可以在 Next.js 这类项目里用。首屏会带上当前语言和端类型的结构、样式。希望按真实设备显示时，把请求头里的 User-Agent 传进去，并传入 `language`：
 
 ```tsx
-<ConfigProvider isMobile={false} language="zh-CN" locale={zhCN}>
+<ConfigProvider
+  userAgent={request.headers.get('user-agent') ?? ''}
+  language="zh-CN"
+  locale={zhCN}
+>
   {children}
 </ConfigProvider>
 ```
 
-传入 `language` 后，本仓库组件的内置文案在服务端就会按该语言输出。antd 组件的文案仍跟随传入的 `locale`。不传 `isMobile` 时，服务端先按电脑输出，到手机上水合后会再切到手机布局。
+也可以直接传 `isMobile`。传入 `language` 后，本仓库组件的内置文案在服务端就会按该语言输出。antd 组件的文案仍跟随传入的 `locale`。不传 `isMobile` 和 `userAgent` 时，服务端先按电脑输出，到手机上水合后会再切到手机布局。
 
 ## 常用参数
 
@@ -194,10 +198,10 @@ html.antd-ui-mobile .page-title {
 
 | 参数               | 说明                         | 默认值                      |
 | ------------------ | ---------------------------- | --------------------------- |
-| `isMobile`         | 是否按手机显示               | 窗口宽度小于断点时为手机    |
+| `isMobile`         | 是否按手机显示               | 按 User-Agent 判断          |
+| `userAgent`        | 用来判断移动端的 User-Agent  | 当前浏览器 UA               |
 | `language`         | 语言，如 `zh-CN`、`en-US`    | 跟随 `locale`，再跟随浏览器 |
 | `fallbackLanguage` | 语言识别失败或缺少文案时使用 | `zh-CN`                     |
-| `mobileBreakpoint` | 当作手机的宽度，单位像素     | `768`                       |
 | `touchFeedback`    | 是否启用手机触屏反馈         | `true`                      |
 | `amount`           | 金额单位、汇率、小数位、币种 | -                           |
 | `components`       | 个别组件的局部样式           | -                           |
