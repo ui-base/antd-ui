@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/amount-input",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "金额输入与展示：按展示金额编辑和显示，按记账金额收发，支持单位缩放、换算倍率、精度与 PC / H5",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

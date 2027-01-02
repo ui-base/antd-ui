@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/scrollview",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "滚动视图。用法接近普通 div，高度可随内容和父容器自适应",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/use-notice",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "响应式反馈 Hook，自动适配 PC 与 H5，提供 alert、confirm、toast 与 notification",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

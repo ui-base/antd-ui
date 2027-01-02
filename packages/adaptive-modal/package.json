@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/adaptive-modal",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "响应式弹窗：PC 端居中 Modal，H5 端底部 Drawer",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

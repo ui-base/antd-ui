@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/adaptive-table",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "响应式表格：PC 保持 antd Table，H5 自动横向滚动，支持拖动行排序",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

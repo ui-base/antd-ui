@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/adaptive-select",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "响应式选择器：PC 端下拉，H5 端底部抽屉与选项列表",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

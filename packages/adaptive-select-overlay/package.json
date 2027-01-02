@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/adaptive-select-overlay",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "H5 选择确认层：取消 / 标题 / 确定，安全区与页面滚动锁定",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

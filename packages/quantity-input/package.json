@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/quantity-input",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "电商数量输入：加减按钮与数字输入，支持步进、上下限与 PC / H5",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/crop-upload-form-item",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "将 crop-upload 接入 Form.Item 的表单字段",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

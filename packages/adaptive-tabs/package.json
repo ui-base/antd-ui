@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/adaptive-tabs",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "响应式标签页：普通模式标签之间不留间隙，H5 支持滑动切换与点击展开溢出菜单",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",
