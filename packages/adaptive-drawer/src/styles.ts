@@ -32,7 +32,8 @@ export const adaptiveDrawerCss = `
   box-sizing: border-box;
 }
 
-.antd-ui-adaptive-drawer .ant-drawer-section {
+/* 提高优先级，盖过 antd 给 section 的 overflow: auto，避免外壳滚动却被 wrapper 裁掉滚动条。 */
+.ant-drawer.antd-ui-adaptive-drawer .ant-drawer-section {
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -43,15 +44,23 @@ export const adaptiveDrawerCss = `
   flex: none;
 }
 
+.ant-drawer.antd-ui-adaptive-drawer .ant-drawer-mask,
+.ant-drawer.antd-ui-adaptive-drawer .ant-drawer-header,
+.ant-drawer.antd-ui-adaptive-drawer .ant-drawer-footer {
+  touch-action: none;
+}
+
 /* 左右内边距用 padding，关闭按钮与弹窗一样靠右。antd 抽屉标题栏默认用 paddingLG。 */
 .ant-drawer.antd-ui-adaptive-drawer .ant-drawer-header {
   padding-inline: var(--ant-padding, 16px);
 }
 
-.antd-ui-adaptive-drawer .ant-drawer-body {
+.ant-drawer.antd-ui-adaptive-drawer .ant-drawer-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
 }
 
 .antd-ui-adaptive-drawer-wrapper-auto {

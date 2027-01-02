@@ -30,7 +30,7 @@ export const adaptiveModalCss = `
     var(--antd-ui-adaptive-modal-border-radius, 8px) 0 0;
 }
 
-.antd-ui-adaptive-modal.ant-drawer-section {
+.ant-drawer .antd-ui-adaptive-modal.ant-drawer-section {
   display: flex;
   flex-direction: column;
   height: auto;
@@ -44,6 +44,7 @@ export const adaptiveModalCss = `
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: var(--antd-ui-adaptive-modal-padding, 16px);
   /* 抽屉底部已留安全区时，去掉内容自身底边距，避免叠出过大空隙。 */
   padding-bottom: max(

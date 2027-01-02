@@ -1,5 +1,5 @@
-import { renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, test } from 'vitest';
+import { cleanup, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { usePageLock } from '../src/index';
 
 /** 模拟滑动，返回这次滑动是否被拦截。 */
@@ -15,7 +15,13 @@ function swipeBlocked(target: Element, dx = 0, dy = -100, fingers = 1): boolean 
   return send('touchmove', 200 + dx, 200 + dy);
 }
 
-function createBox(overflow: string): HTMLElement {
+function mountLayer(): HTMLElement {
+  const layer = document.createElement('div');
+  layer.style.position = 'fixed';
+  return document.body.appendChild(layer);
+}
+
+function createBox(overflow: string, parent: HTMLElement = mountLayer()): HTMLElement {
   const box = document.createElement('div');
   box.style.overflowX = overflow;
   box.style.overflowY = overflow;
@@ -25,12 +31,14 @@ function createBox(overflow: string): HTMLElement {
     clientWidth: { value: 100 },
     scrollWidth: { value: 300 },
   });
-  return document.body.appendChild(box);
+  return parent.appendChild(box);
 }
 
 afterEach(() => {
+  cleanup();
   window.getSelection()?.removeAllRanges();
   document.body.innerHTML = '';
+  window.scrollTo(0, 0);
 });
 
 describe('usePageLock', () => {
@@ -42,6 +50,7 @@ describe('usePageLock', () => {
 
     expect(swipeBlocked(box)).toBe(true);
     expect(document.body.getAttribute('style')).toBeNull();
+    expect(document.documentElement.style.overflow).toBe('');
 
     rerender({ open: false });
     expect(swipeBlocked(box)).toBe(false);
@@ -111,14 +120,82 @@ describe('usePageLock', () => {
   });
 
   test('弹层挂在页面滚动容器里时，不放行背景容器', () => {
-    const layout = createBox('auto');
+    const layout = createBox('auto', document.body);
     const overlay = layout.appendChild(document.createElement('div'));
     overlay.style.position = 'fixed';
-    const inner = overlay.appendChild(createBox('auto'));
+    const inner = overlay.appendChild(createBox('auto', overlay));
     renderHook(() => usePageLock(true));
 
     expect(swipeBlocked(overlay)).toBe(true);
     expect(swipeBlocked(inner)).toBe(false);
+    expect(swipeBlocked(layout)).toBe(true);
+  });
+
+  test('背景页上的滚动区域也不能滑', () => {
+    const background = createBox('auto', document.body);
+    renderHook(() => usePageLock(true));
+
+    expect(swipeBlocked(background)).toBe(true);
+  });
+
+  test('起手位移很小时先不拦截，避免锁死后续滑动', () => {
+    const box = createBox('auto');
+    box.scrollTop = 50;
+    box.scrollLeft = 50;
+    renderHook(() => usePageLock(true));
+
+    expect(swipeBlocked(box, 3, -2)).toBe(false);
+    expect(swipeBlocked(box, 4, 3)).toBe(false);
+  });
+
+  test('不能滚动的区域起手就拦截', () => {
+    const box = createBox('hidden');
+    renderHook(() => usePageLock(true));
+
+    expect(swipeBlocked(box, 3, -2)).toBe(true);
+  });
+
+  test('判定为内部滚动后，同一次滑动不再拦截', () => {
+    const box = createBox('auto');
+    const child = box.appendChild(document.createElement('span'));
+    renderHook(() => usePageLock(true));
+
+    const send = (type: string, clientX: number, clientY: number) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'touches', { value: [{ clientX, clientY }] });
+      child.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    send('touchstart', 200, 200);
+    expect(send('touchmove', 200, 160)).toBe(false);
+    box.scrollTop = 80;
+    expect(send('touchmove', 200, 120)).toBe(false);
+  });
+
+  test('内部滚动顶到头后，继续滑动不再带动背景', () => {
+    const box = createBox('auto');
+    const child = box.appendChild(document.createElement('span'));
+    renderHook(() => usePageLock(true));
+
+    const send = (type: string, clientX: number, clientY: number) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'touches', { value: [{ clientX, clientY }] });
+      child.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    send('touchstart', 200, 200);
+    expect(send('touchmove', 200, 160)).toBe(false);
+    box.scrollTop = 200;
+    expect(send('touchmove', 200, 80)).toBe(true);
+  });
+
+  test('已经顶到头时，起手反向滑动立刻拦截', () => {
+    const box = createBox('auto');
+    renderHook(() => usePageLock(true));
+
+    expect(swipeBlocked(box, 0, 4)).toBe(true);
   });
 
   test('内部元素阻止冒泡时仍然拦截', () => {
@@ -128,6 +205,18 @@ describe('usePageLock', () => {
     renderHook(() => usePageLock(true));
 
     expect(swipeBlocked(box)).toBe(true);
+  });
+
+  test('页面被边缘滑动带走时，滚回打开前的位置', async () => {
+    window.scrollTo(0, 120);
+    renderHook(() => usePageLock(true));
+
+    window.scrollTo(0, 240);
+    await vi.waitFor(() => {
+      expect(window.scrollY).toBe(120);
+    });
+    expect(document.documentElement.style.overflow).toBe('');
+    expect(document.body.getAttribute('style')).toBeNull();
   });
 
   test('多层叠加时，最后一层关闭后才恢复', () => {

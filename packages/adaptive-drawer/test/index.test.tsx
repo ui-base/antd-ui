@@ -44,6 +44,9 @@ describe('AdaptiveDrawer', () => {
     expect(css).toContain('safe-area-inset-left');
     expect(css).toContain('safe-area-inset-right');
     expect(css).toContain('padding-inline: var(--ant-padding, 16px)');
+    expect(css).toContain('overscroll-behavior: contain');
+    expect(css).toContain('.ant-drawer.antd-ui-adaptive-drawer .ant-drawer-section');
+    expect(css).toContain('touch-action: pan-x pan-y');
 
     await user.click(screen.getByRole('button', { name: /close|关闭/i }));
     expect(onClose).toHaveBeenCalled();
