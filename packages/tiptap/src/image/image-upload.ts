@@ -7,7 +7,10 @@ import {
 
 export type TiptapImageUploadHandlers = {
   uploadImage: (file: File) => Promise<string>;
-  /** 通过 URL 导入图片（前端 fetch 后上传；失败时可返回原 URL） */
+  /**
+   * 通过 URL 导入图片。传入后由调用方解析并保存，例如交给自己的服务器转存。
+   * 未传时由浏览器抓取图片，再走 `uploadImage`。失败时可返回原 URL。
+   */
   uploadImageFromUrl?: (url: string) => Promise<string>;
   onUploadError: (message: string) => void;
   /** 判断图片 URL 是否已是本站资源，无需重复上传 */
@@ -248,6 +251,59 @@ function dataUrlToFile(src: string): File | null {
   return new File([bytes], `pasted-image.${extension}`, { type: mime });
 }
 
+function resolveAbsoluteImageUrl(src: string): string | null {
+  const origin =
+    typeof window === 'undefined' ? 'http://localhost' : window.location.origin;
+  try {
+    return new URL(src, origin).href;
+  } catch {
+    return null;
+  }
+}
+
+function filenameFromImageUrl(href: string, mime: string): string {
+  try {
+    const base = new URL(href).pathname.split('/').filter(Boolean).at(-1);
+    if (base && /\.[a-z0-9]+$/i.test(base)) return base;
+  } catch {
+    // 地址解析失败时用默认文件名
+  }
+  const extension = mime.split('/')[1] || 'png';
+  return `image-from-url.${extension}`;
+}
+
+function isFetchableImageBlob(blob: Blob): boolean {
+  if (blob.size <= 0) return false;
+  const type = blob.type.toLowerCase();
+  return !type || type.startsWith('image/') || type === 'application/octet-stream';
+}
+
+/** 浏览器抓取链接图片。跨域或非图片时返回 `null`，调用方保留原地址。 */
+async function fetchImageFileFromUrl(href: string): Promise<File | null> {
+  if (typeof fetch !== 'function') return null;
+
+  let protocol = '';
+  try {
+    protocol = new URL(href).protocol;
+  } catch {
+    return null;
+  }
+  if (protocol !== 'http:' && protocol !== 'https:' && protocol !== 'blob:') {
+    return null;
+  }
+
+  try {
+    const response = await fetch(href);
+    if (!response.ok) return null;
+    const blob = await response.blob();
+    if (!isFetchableImageBlob(blob)) return null;
+    const type = blob.type.startsWith('image/') ? blob.type : 'image/png';
+    return new File([blob], filenameFromImageUrl(href, type), { type });
+  } catch {
+    return null;
+  }
+}
+
 async function resolveUploadedImageSrc(
   src: string,
   handlers: TiptapImageUploadHandlers,
@@ -255,12 +311,16 @@ async function resolveUploadedImageSrc(
   const dataFile = dataUrlToFile(src);
   if (dataFile) return handlers.uploadImage(dataFile);
 
+  const href = resolveAbsoluteImageUrl(src);
+  if (!href) return src;
+
   if (handlers.uploadImageFromUrl) {
-    const origin =
-      typeof window === 'undefined' ? 'http://localhost' : window.location.origin;
-    return handlers.uploadImageFromUrl(new URL(src, origin).href);
+    return handlers.uploadImageFromUrl(href);
   }
-  return src;
+
+  const file = await fetchImageFileFromUrl(href);
+  if (!file) return src;
+  return handlers.uploadImage(file);
 }
 
 async function uploadTiptapImageAtPos(

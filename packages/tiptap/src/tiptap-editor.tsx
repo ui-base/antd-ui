@@ -368,10 +368,8 @@ export const TiptapEditor: FC<OwnProps> = (props) => {
     }
     setImageUrlOpen(false);
     setImageUrl('');
-    if (props.uploadImage || props.uploadImageFromUrl) {
-      void reuploadExternalImagesInDocument(currentEditor.view, imageHandlersRef.current);
-    }
-  }, [imageUrl, notice, props.uploadImage, props.uploadImageFromUrl, translate]);
+    void reuploadExternalImagesInDocument(currentEditor.view, imageHandlersRef.current);
+  }, [imageUrl, notice, translate]);
 
   const applyYoutube = useCallback(() => {
     const currentEditor = editorRef.current;

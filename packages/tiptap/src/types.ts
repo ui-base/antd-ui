@@ -110,7 +110,11 @@ export type TiptapEditorSemanticName = 'root' | 'toolbar' | 'content' | 'editor'
 export type TiptapImageUploadHandlers = {
   /** 上传本地图片，返回可访问地址。 */
   uploadImage: (file: File) => Promise<string>;
-  /** 通过 URL 导入图片。失败时可返回原 URL。 */
+  /**
+   * 通过 URL 导入图片。粘贴含 `img` 的内容，或插入图片链接时调用。
+   * 传入后由调用方解析并保存，例如交给自己的服务器转存。
+   * 未传时由浏览器抓取图片，再走 `uploadImage`。失败时可返回原 URL。
+   */
   uploadImageFromUrl?: (url: string) => Promise<string>;
   /** 判断图片 URL 是否已是本站资源，无需重复上传。 */
   isUploadedImageUrl?: (src: string) => boolean;
@@ -176,7 +180,11 @@ export type OwnProps = {
   maxHeight?: number | string;
   /** 上传本地图片。未传时写入 data URL。 */
   uploadImage?: (file: File) => Promise<string>;
-  /** 通过 URL 导入图片。 */
+  /**
+   * 转存链接图片。粘贴内容里带 `img`，或通过链接插入图片时调用。
+   * 传入后由你的服务器解析并保存，返回可访问地址。
+   * 未传时由浏览器抓取图片，再交给 `uploadImage`。抓取失败时保留原链接。
+   */
   uploadImageFromUrl?: (url: string) => Promise<string>;
   /** 判断图片是否已上传。 */
   isUploadedImageUrl?: (src: string) => boolean;
