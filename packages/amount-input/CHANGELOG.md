@@ -1,5 +1,12 @@
 # @antd-ui/amount-input
 
+## 2.0.0
+
+### Patch Changes
+
+- Updated dependencies [[`ae2a85e`](https://github.com/ui-base/antd-ui/commit/ae2a85e8ee8411e05cae6a77c4b90b5c424c1382)]:
+  - @antd-ui/config-provider@0.2.0
+
 ## 1.0.0
 
 ### Minor Changes

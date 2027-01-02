@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/crop-upload",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "内置 Upload 的裁剪上传，支持 PC 与 H5 手势缩放",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

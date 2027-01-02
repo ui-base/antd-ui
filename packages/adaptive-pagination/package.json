@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/adaptive-pagination",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "响应式分页：PC 保持 antd Pagination，H5 使用左右箭头和当前页",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/use-page-lock",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "弹层打开时锁住背景页面的触摸滚动，弹层内可滚动的区域照常滚动",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

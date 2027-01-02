@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/adaptive-drawer",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "抽屉。打开后锁住背景滑动，并按滑出方向避开安全区",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",

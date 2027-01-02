@@ -1,6 +1,6 @@
 {
   "name": "@antd-ui/tiptap",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "基于 Tiptap 与 Ant Design 的可配置富文本编辑器，兼容 PC 与 H5",
   "repository": "git@github.com:ui-base/antd-ui.git",
   "homepage": "https://github.com/ui-base/antd-ui",
