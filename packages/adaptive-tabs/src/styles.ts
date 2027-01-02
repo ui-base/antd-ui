@@ -24,6 +24,40 @@ export const adaptiveTabsCss = `
   width: 100%;
 }
 
+/*
+ * H5 顶部 / 底部标签栏改走原生横向滚动，点击标签后才能用 scrollIntoView 滚到中间。
+ * 覆盖 antd 写在 nav-list 上的行内 transform，避免和 scrollLeft 叠在一起。
+ * 更多菜单按 transform 计算可见范围，和原生滚动对不上，所以这里藏掉。
+ */
+.antd-ui-adaptive-tabs-mobile.ant-tabs-top .ant-tabs-nav-wrap,
+.antd-ui-adaptive-tabs-mobile.ant-tabs-bottom .ant-tabs-nav-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.antd-ui-adaptive-tabs-mobile.ant-tabs-top .ant-tabs-nav-wrap::-webkit-scrollbar,
+.antd-ui-adaptive-tabs-mobile.ant-tabs-bottom .ant-tabs-nav-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.antd-ui-adaptive-tabs-mobile.ant-tabs-top .ant-tabs-nav-wrap::before,
+.antd-ui-adaptive-tabs-mobile.ant-tabs-top .ant-tabs-nav-wrap::after,
+.antd-ui-adaptive-tabs-mobile.ant-tabs-bottom .ant-tabs-nav-wrap::before,
+.antd-ui-adaptive-tabs-mobile.ant-tabs-bottom .ant-tabs-nav-wrap::after {
+  display: none;
+}
+
+.antd-ui-adaptive-tabs-mobile.ant-tabs-top .ant-tabs-nav-list,
+.antd-ui-adaptive-tabs-mobile.ant-tabs-bottom .ant-tabs-nav-list {
+  transform: none !important;
+}
+
+.antd-ui-adaptive-tabs-mobile.ant-tabs-top .ant-tabs-nav-operations,
+.antd-ui-adaptive-tabs-mobile.ant-tabs-bottom .ant-tabs-nav-operations {
+  display: none;
+}
+
 /* PC 普通模式：标签贴齐，间距改由左右 padding 提供。卡片模式保留 antd 默认 gutter。 */
 .antd-ui-adaptive-tabs:not(.antd-ui-adaptive-tabs-mobile):not(.ant-tabs-card) .ant-tabs-tab {
   margin: 0 !important;

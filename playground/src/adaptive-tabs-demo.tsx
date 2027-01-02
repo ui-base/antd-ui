@@ -41,7 +41,7 @@ export const AdaptiveTabsDemo: FC = () => {
       </Scene>
       <Scene
         title="溢出"
-        desc="标签较多时，PC 用更多菜单；手机上可左右滑动标签栏，桌面窄屏的更多按钮改为点击打开。"
+        desc="标签较多时，PC 用更多菜单；手机上可左右滑动标签栏。点某个标签后，它会滚到栏的中间。桌面窄屏的更多按钮改为点击打开。"
       >
         <div style={{ maxWidth: 360 }}>
           <AdaptiveTabs items={overflowItems} />

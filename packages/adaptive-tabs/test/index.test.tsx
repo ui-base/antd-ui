@@ -281,4 +281,52 @@ describe('AdaptiveTabs', () => {
     expect(outerChange).not.toHaveBeenCalled();
     expect(screen.getByText('内层乙内容')).toBeInTheDocument();
   });
+
+  test('标签栏溢出时点击标签会滚到中间', async () => {
+    const user = userEvent.setup();
+    const scrollIntoView = vi.fn();
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    const overflowItems = Array.from({ length: 8 }, (_, index) => ({
+      key: `city-${index + 1}`,
+      label: `城市 ${index + 1}`,
+      children: `城市 ${index + 1} 内容`,
+    }));
+
+    try {
+      const { container } = render(
+        <Wrapper isMobile>
+          <AdaptiveTabs items={overflowItems} />
+        </Wrapper>,
+      );
+
+      const wrap = container.querySelector<HTMLElement>('.ant-tabs-nav-wrap');
+      expect(wrap).not.toBeNull();
+      Object.defineProperty(wrap!, 'scrollWidth', {
+        configurable: true,
+        value: 800,
+      });
+      Object.defineProperty(wrap!, 'clientWidth', {
+        configurable: true,
+        value: 320,
+      });
+      expect(
+        document.getElementById('antd-ui-adaptive-tabs-style')?.textContent,
+      ).toContain('overflow-x: auto');
+
+      scrollIntoView.mockClear();
+      await user.click(screen.getByRole('tab', { name: '城市 4' }));
+      await vi.waitFor(() => {
+        expect(scrollIntoView).toHaveBeenCalled();
+      });
+      expect(scrollIntoView.mock.calls.at(-1)?.[0]).toEqual({
+        behavior: 'smooth',
+        block: 'nearest',
+        inline: 'center',
+      });
+      expect(screen.getByText('城市 4 内容')).toBeInTheDocument();
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
+  });
 });
